@@ -245,7 +245,7 @@ window.addEventListener('load', function () { $('nm').addEventListener('input', 
 V.brands.forEach(function (b) {
   var e = document.createElement('button'); e.type = 'button'; e.setAttribute('aria-pressed', 'false');
   e.innerHTML = '<b><img alt="" width="36" height="36"></b><span></span>'; e.firstChild.firstChild.src = LG[b.k] || ''; if (BCOL[b.k]) e.firstChild.style.setProperty('--bc', BCOL[b.k]); e.lastChild.textContent = b.n;
-  e.onclick = function () { S.k = b.k; [].forEach.call($('br').children, function (x) { var on = x === e; x.className = on ? 'on' : ''; x.setAttribute('aria-pressed', on); }); chk(); };
+  e.onclick = function () { S.k = b.k; lsSet('vsv_k', b.k); [].forEach.call($('br').children, function (x) { var on = x === e; x.className = on ? 'on' : ''; x.setAttribute('aria-pressed', on); }); chk(); };
   $('br').appendChild(e);
 });
 // เลขขั้นตอนเรียงใหม่ตามการ์ดที่มองเห็นอยู่ (ไม่มีเลขขาดเมื่อซ่อนการ์ดจุดติดตั้ง)
@@ -277,8 +277,9 @@ function chk() {
   $('pg').style.width = ((u ? 15 : 0) + (a ? 20 : 0) + (b ? 20 : 0) + (nmOk ? 10 : 0) + (m ? 20 : 0) + (S.photos.length >= 1 ? 15 : 0)) + '%';
   $('go').disabled = S.busy || !(u && a && b && nmOk && m && S.team && ptsOk() && (S.media !== true || S.mt.length > 0) && S.photos.length >= 1);
 }
-function setPos(la, lo, acc, txt) { S.posAt = Date.now(); S.lat = la; S.lng = lo; S.acc = acc || 0; $('gm').className = 'm ok'; $('gm').textContent = '✓ ' + txt + ' · ' + la.toFixed(5) + ', ' + lo.toFixed(5); chk(); }
-function posErr(t) { $('gm').className = 'm er'; $('gm').textContent = t; }
+function setPos(la, lo, acc, txt) { S.posAt = Date.now(); S.lat = la; S.lng = lo; S.acc = acc || 0; $('gm').style.color = ''; $('gm').className = 'm ok'; $('gm').textContent = '✓ ' + txt + ' · ' + la.toFixed(5) + ', ' + lo.toFixed(5); chk(); }
+function posErr(t) {
+  $('gm').style.color = ''; $('gm').className = 'm er'; $('gm').textContent = t; }
 
 // เข้าสู่ระบบด้วย Google (ID token ส่งไปตรวจที่ Server ทุกครั้งที่ส่ง · ไม่เก็บรหัสผ่าน)
 function jwt(t) { try { return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return {}; } }
@@ -288,12 +289,17 @@ function ckGet(k) { var m = document.cookie.match(new RegExp('(?:^|; )' + k + '=
 function ckSet(k, v) { try { document.cookie = k + '=' + (v ? encodeURIComponent(v) : '') + '; path=/vantage/survey/; max-age=' + (v ? 31536000 : 0) + '; SameSite=Lax; Secure'; } catch (e) {} }
 function lsGet(k) { var v = ''; try { v = localStorage.getItem(k) || ''; } catch (e) {} if (!v) { v = ckGet(k); if (v) { try { localStorage.setItem(k, v); } catch (e) {} } } return v; }
 function lsSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} ckSet(k, v); try { if (v && navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} }
+function quickStart() {
+  var k = lsGet('vsv_k'), i = -1; V.brands.forEach(function (b, j) { if (b.k === k) i = j; });
+  if (i >= 0 && !S.k) $('br').children[i].onclick();
+  if (S.lat == null && !$('gps').disabled && navigator.geolocation) $('gps').onclick();
+}
 function enter(email) {
   $('who').className = 'm ok'; $('who').textContent = '✓ ' + (email || 'เข้าสู่ระบบแล้ว'); $('gbtn').style.display = 'none'; $('alt').style.display = 'none';
   var lo = document.createElement('button'); lo.type = 'button'; lo.className = 'lo'; lo.textContent = 'ออกจากระบบ'; lo.onclick = logout; $('who').appendChild(lo);
   document.body.classList.remove('out'); window.scrollTo(0, 0); chk();
   $('mapb').className = 'adm on'; document.body.classList.add('hasmap');
-  mpWarm();
+  mpWarm(); setTimeout(quickStart, 400);
   hb(); if (!window._hb) window._hb = setInterval(hb, 45000);
   api({ act: 'isadmin', sess: S.sess }).then(function (x) { if (x && x.ok && x.admin) $('adm').className = 'adm on'; }).catch(function () {});
 }
@@ -507,7 +513,7 @@ $('gps').onclick = function () {
   $('gm').className = 'm'; $('gm').textContent = 'กำลังหาตำแหน่ง… (ยืนนิ่ง ๆ สักครู่)';
   GP.id = navigator.geolocation.watchPosition(function (p) {
     if (!GP.best || p.coords.accuracy < GP.best.coords.accuracy) GP.best = p;
-    $('gm').className = 'm'; $('gm').textContent = 'กำลังหาตำแหน่ง… ความแม่นยำตอนนี้ ±' + Math.round(GP.best.coords.accuracy) + ' ม.';
+    var ac = Math.round(GP.best.coords.accuracy); $('gm').className = 'm'; $('gm').style.color = ac <= 50 ? '#FFD36B' : ''; $('gm').textContent = 'กำลังหาตำแหน่ง… ความแม่นยำตอนนี้ ±' + ac + ' ม. (ต้อง ≤30 ม.)';
     if (GP.best.coords.accuracy <= 30) gpDone();
   }, function (e) {
     gpStop(); posErr(e && e.code === 1 ? 'ไม่ได้รับอนุญาตใช้ตำแหน่ง — เปิดสิทธิ์ตำแหน่งให้เบราว์เซอร์ แล้วกดใหม่' : 'หาตำแหน่งไม่ได้ — ตรวจว่าเปิด GPS แล้วกดใหม่');
@@ -579,6 +585,6 @@ $('again').onclick = function () {
   [].forEach.call($('mc').children, function (y) { y.className = ''; y.setAttribute('aria-pressed', 'false'); });
   $('nm').value = ''; $('nt').value = ''; $('gps').textContent = '📍 ยืนอยู่หน้าร้าน · กดใช้ตำแหน่งปัจจุบัน'; $('gm').className = 'm'; $('gm').textContent = 'ยังไม่ระบุตำแหน่ง · ต้องอยู่หน้าร้านจริงเท่านั้น';
   [].forEach.call($('br').children, function (x) { x.className = ''; x.setAttribute('aria-pressed', 'false'); });
-  $('dn').style.display = 'none'; $('fm').style.display = ''; $('bar').style.display = ''; chk(); window.scrollTo(0, 0);
+  $('dn').style.display = 'none'; $('fm').style.display = ''; $('bar').style.display = ''; chk(); window.scrollTo(0, 0); quickStart();
 };
 </script></body></html>
