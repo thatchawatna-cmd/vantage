@@ -69,6 +69,7 @@ body.noteam #gbtn,body.noteam #alt{opacity:.35;pointer-events:none}
 .bar>div{pointer-events:auto;max-width:520px;margin:0 auto;padding:8px;border-radius:20px;background:rgba(16,24,48,.55);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 12px 40px -12px rgba(0,0,0,.8)}
 .go{min-height:50px;border:0;font-size:17px;color:#fff;background:linear-gradient(90deg,var(--cy),var(--bl));box-shadow:0 10px 30px -10px rgba(10,99,232,.8)}
 .go:disabled{background:rgba(255,255,255,.12);box-shadow:none;color:var(--sub);opacity:1}
+.sg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sg button{min-height:40px;max-width:100%;padding:0 12px;border-radius:999px;border:1.5px solid rgba(53,208,255,.55);background:rgba(53,208,255,.12);color:var(--ink);font:600 13px Anuphan,sans-serif;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sg button small{font:500 11px Montserrat,sans-serif;color:var(--sub);margin-left:6px}.sg:empty{display:none}.st.miss{color:#FFD36B;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .st{min-height:16px;text-align:center;font-size:13px;margin-bottom:4px}
 .done{display:none;text-align:center;padding:36px 16px}
 .done .ck{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:40px;color:#06122B;background:linear-gradient(135deg,var(--ok),var(--cy));box-shadow:0 0 40px rgba(92,242,168,.4)}
@@ -167,7 +168,7 @@ body.hasmap header{padding-right:84px}
   <button class="btn" id="gps" type="button">📍 ยืนอยู่หน้าร้าน · กดใช้ตำแหน่งปัจจุบัน</button>
   <div class="m" id="gm">ยังไม่ระบุตำแหน่ง · ต้องอยู่หน้าร้านจริงเท่านั้น</div></section>
 
-<section class="c"><div class="h"><em id="e3">3</em>ชื่อสาขา <span>จำเป็น</span></div><input type="text" id="nm" maxlength="80" aria-label="ชื่อสาขา" placeholder="เช่น ถนนสุขุมวิท 21"></section>
+<section class="c"><div class="h"><em id="e3">3</em>ชื่อสาขา <span>จำเป็น</span></div><input type="text" id="nm" maxlength="80" aria-label="ชื่อสาขา" placeholder="เช่น ถนนสุขุมวิท 21"><div class="sg" id="sg" aria-label="ชื่อสาขาใกล้ตำแหน่งนี้"></div></section>
 
 <section class="c"><div class="h"><em id="e4">4</em>สื่อในร้านคู่แข่ง</div>
   <div class="mc" id="mc"><button type="button" data-m="1" aria-pressed="false">✅ มีสื่อ</button><button type="button" data-m="0" aria-pressed="false">🚫 ไม่มีสื่อ</button></div></section>
@@ -275,7 +276,36 @@ function chk() {
   var u = !!(S.tok || S.sess); $('e0').className = u ? 'd' : '';
   $('e1').className = a ? 'd' : ''; $('e2').className = b ? 'd' : ''; $('e4').className = m ? 'd' : ''; $('ptc').style.display = S.media === true ? '' : 'none'; $('mtc').style.display = S.media === true ? '' : 'none'; $('e5a').className = S.mt.length ? 'd' : ''; $('e5').className = ptsOk() ? 'd' : ''; $('e6').className = S.photos.length >= 1 ? 'd' : ''; renum();
   $('pg').style.width = ((u ? 15 : 0) + (a ? 20 : 0) + (b ? 20 : 0) + (nmOk ? 10 : 0) + (m ? 20 : 0) + (S.photos.length >= 1 ? 15 : 0)) + '%';
-  $('go').disabled = S.busy || !(u && a && b && nmOk && m && S.team && ptsOk() && (S.media !== true || S.mt.length > 0) && S.photos.length >= 1);
+  var ready = u && a && b && nmOk && m && S.team && ptsOk() && (S.media !== true || S.mt.length > 0) && S.photos.length >= 1;
+  $('go').disabled = S.busy || !ready;
+  // บอกว่ายังขาดอะไร (แตะข้อความเพื่อเลื่อนไปช่องนั้น)
+  var st = $('st'), ms = [['เลือกทีม', !S.team, 'tmb'], ['แบรนด์ร้าน', !a, 'br'], ['ตำแหน่งร้าน', !b, 'gps'], ['ชื่อสาขา', !nmOk, 'nm'], ['สื่อในร้าน', !m, 'mc'], ['ประเภทสื่อ', S.media === true && !S.mt.length, 'mt'], ['จุดติดตั้ง', S.media === true && !ptsOk(), 'pb'], ['รูปถ่าย', S.photos.length < 1, 'fb']].filter(function (x) { return x[1]; });
+  if (u && !S.busy && (!st.textContent || st.getAttribute('data-miss'))) {
+    if (ms.length) { st.className = 'st miss'; st.style.color = ''; st.setAttribute('data-miss', ms[0][2]); st.textContent = 'ยังขาด: ' + ms[0][0] + (ms.length > 1 ? ' และอีก ' + (ms.length - 1) + ' รายการ' : '') + ' ›'; }
+    else { st.className = 'st'; st.removeAttribute('data-miss'); st.textContent = ''; }
+  }
+  sgDraw();
+}
+$('st').onclick = function () { var t = this.getAttribute('data-miss'); if (t && $(t)) { $(t).scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
+// แนะนำชื่อสาขาจากหมุดใกล้ตัว (ข้อมูลจากแผนที่ที่โหลดไว้แล้ว ไม่ต้องเรียก Server เพิ่ม) · รัศมี 150 ม. · ตามแบรนด์ที่เลือก
+var SG = { key: '' };
+function sgDraw() {
+  var box = $('sg'), key = (S.k || '') + '|' + (S.lat == null ? '' : S.lat.toFixed(4) + S.lng.toFixed(4)) + '|' + ($('nm').value ? 1 : 0);
+  if (key === SG.key) return; SG.key = key;
+  box.innerHTML = '';
+  if (!S.k || S.lat == null || $('nm').value.trim()) return;
+  if (!MP.d) { mpData(function () { SG.key = ''; sgDraw(); }); return; }
+  var br = (MP.d.b || []).filter(function (x) { return x.k === S.k; })[0]; if (!br) return;
+  var R = 6371000, rad = Math.PI / 180, near = [];
+  br.r.forEach(function (a) {
+    if (!a[2] || Math.abs(a[0] - S.lat) > 0.0015 || Math.abs(a[1] - S.lng) > 0.0015) return;
+    var dp = (a[0] - S.lat) * rad, dl = (a[1] - S.lng) * rad, h = Math.sin(dp / 2) * Math.sin(dp / 2) + Math.cos(S.lat * rad) * Math.cos(a[0] * rad) * Math.sin(dl / 2) * Math.sin(dl / 2), d = 2 * R * Math.asin(Math.sqrt(h));
+    if (d <= 150) near.push([d, a[2]]);
+  });
+  near.sort(function (x, y) { return x[0] - y[0]; }).slice(0, 3).forEach(function (n) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = n[1]; var sm = document.createElement('small'); sm.textContent = Math.round(n[0]) + ' ม.'; b.appendChild(sm);
+    b.onclick = function () { $('nm').value = n[1]; chk(); }; box.appendChild(b);
+  });
 }
 function setPos(la, lo, acc, txt) { S.posAt = Date.now(); S.lat = la; S.lng = lo; S.acc = acc || 0; $('gm').style.color = ''; $('gm').className = 'm ok'; $('gm').textContent = '✓ ' + txt + ' · ' + la.toFixed(5) + ', ' + lo.toFixed(5); chk(); }
 function posErr(t) {
@@ -555,7 +585,7 @@ function draw() {
 
 // ส่ง · รหัสส่ง (cid) คงเดิมจนกว่าสำเร็จ → เน็ตหลุดแล้วกดส่งใหม่ = ไม่เกิดหมุดซ้ำ
 $('go').onclick = function () {
-  S.busy = true; chk(); $('st').style.color = 'var(--sub)'; $('st').textContent = 'กำลังส่ง…';
+  S.busy = true; $('st').removeAttribute('data-miss'); $('st').className = 'st'; chk(); $('st').style.color = 'var(--sub)'; $('st').textContent = 'กำลังส่ง…';
   function fail(m) { S.busy = false; chk(); $('st').style.color = 'var(--er)'; $('st').textContent = m; }
   fetch(CFG.API, { method: 'POST', body: JSON.stringify({ sess: S.sess, token: S.sess ? '' : S.tok, cid: S.cid, k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, team: S.team, posAge: Math.round((Date.now() - S.posAt) / 1000), name: $('nm').value, media: S.media, pts: S.media ? S.pts : [], mt: S.media ? S.mt : [], cnt: S.media ? S.cnt : {}, ptother: S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: $('nt').value, photos: S.photos }) })
     .then(function (r) { return r.json(); }).then(function (r) {
