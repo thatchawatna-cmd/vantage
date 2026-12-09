@@ -123,21 +123,21 @@ input::placeholder,textarea::placeholder{font-size:13px;white-space:nowrap;overf
 .tl{position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;z-index:30;display:flex;gap:8px}
 .adm{position:static!important}
 body.hasmap header{padding-right:84px}
-#mp[hidden]{display:none}#mp{position:fixed;inset:0;z-index:80;background:#060B18;display:flex;flex-direction:column}
-.mph{display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;font:700 14px Anuphan,Montserrat,sans-serif}
-.mph button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);font-size:14px}
+#mp[hidden]{display:none}#mp{position:fixed;inset:0;z-index:80;background:#F4F4F1;color:#202124;display:flex;flex-direction:column}
+.mph{display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;font:700 14px Anuphan,Montserrat,sans-serif;background:#fff;border-bottom:1px solid #DADCE0}
+.mph button{width:34px;height:34px;border-radius:50%;border:1px solid #DADCE0;background:#fff;color:#3C4043;font-size:14px}
 #mpm{flex:1;min-height:0;position:relative}
-#mpl{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-top:1px solid var(--line);background:rgba(16,24,48,.92);-webkit-overflow-scrolling:touch}
-#mpl button{flex:none;display:flex;align-items:center;gap:6px;min-height:38px;padding:3px 10px 3px 4px;border-radius:999px;border:1.5px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:600 12px Anuphan,Montserrat,sans-serif;white-space:nowrap}
-#mpl button.off{opacity:.38}
+#mpl{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-top:1px solid #DADCE0;background:#fff;-webkit-overflow-scrolling:touch}
+#mpl button{flex:none;display:flex;align-items:center;gap:6px;min-height:38px;padding:3px 10px 3px 4px;border-radius:999px;border:1.5px solid #DADCE0;background:#fff;color:#202124;font:600 12px Anuphan,Montserrat,sans-serif;white-space:nowrap}
+#mpl button.off{opacity:.4}
 #mpl button i{width:28px;height:28px;border-radius:50%;background:var(--bc,#fff);border:2px solid var(--bc,#fff);display:grid;place-items:center;overflow:hidden;font-style:normal}
 #mpl button i img{width:100%;height:100%;object-fit:contain}
-#mpl button small{font:500 11px Montserrat,sans-serif;color:var(--sub)}
-#mps{padding:2px 12px calc(8px + env(safe-area-inset-bottom));font-size:11px;color:var(--sub);background:rgba(16,24,48,.92)}
-.maplibregl-popup .maplibregl-popup-content{background:rgba(16,24,48,.94);color:#E8EEFF;border:1px solid rgba(234,241,255,.15);border-radius:12px;font:700 13px Anuphan,sans-serif;padding:8px 12px;box-shadow:0 8px 24px -8px rgba(0,0,0,.7)}.maplibregl-popup .maplibregl-popup-content span{color:#A9B8D8;font-weight:400;font-size:12px}
-.maplibregl-popup .maplibregl-popup-content a.nv{display:flex;align-items:center;justify-content:center;margin-top:8px;min-height:38px;padding:0 14px;border-radius:999px;background:linear-gradient(90deg,#35D0FF,#0A63E8);color:#fff;font:700 13px Anuphan,sans-serif;text-decoration:none}
-.maplibregl-ctrl-group{background:rgba(16,24,48,.9)!important;border:1px solid rgba(234,241,255,.15);border-radius:10px!important}.maplibregl-ctrl-group button{filter:invert(1) brightness(1.6)}
-.maplibregl-ctrl-attrib{background:rgba(16,24,48,.7)!important;color:#A9B8D8!important}.maplibregl-ctrl-attrib a{color:#A9B8D8!important}
+#mpl button small{font:500 11px Montserrat,sans-serif;color:#5F6368}
+#mps{padding:2px 12px calc(8px + env(safe-area-inset-bottom));font-size:11px;color:#5F6368;background:#fff}
+.maplibregl-popup .maplibregl-popup-content{background:#fff;color:#202124;border:0;border-radius:12px;font:700 13px Anuphan,sans-serif;padding:8px 12px;box-shadow:0 2px 12px rgba(60,64,67,.35)}.maplibregl-popup .maplibregl-popup-content span{color:#5F6368;font-weight:400;font-size:12px}
+.maplibregl-popup .maplibregl-popup-content a.nv{display:flex;align-items:center;justify-content:center;margin-top:8px;min-height:38px;padding:0 14px;border-radius:999px;background:#1A73E8;color:#fff;font:700 13px Anuphan,sans-serif;text-decoration:none}
+.maplibregl-ctrl-group{background:#fff!important;border-radius:10px!important;box-shadow:0 1px 6px rgba(60,64,67,.35)!important}
+.maplibregl-ctrl-attrib{background:rgba(255,255,255,.8)!important}
 .maplibregl-popup-tip{display:none}
 </style></head><body class="out noteam"><div class="w">
 <div class="tl"><button type="button" class="adm" id="mapb" aria-label="แผนที่คู่แข่ง" title="แผนที่คู่แข่ง"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button><a class="adm" id="adm" href="admin/" aria-label="Super Admin" title="Super Admin"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg></a></div>
@@ -406,7 +406,7 @@ function mpBuild(d) {
   var feats = [], cnt = {}, names = {}; V.brands.forEach(function (b) { names[b.k] = b.n; });
   d.b.forEach(function (g) { cnt[g.k] = g.n; MP.on[g.k] = true; g.r.forEach(function (r) { feats.push({ type: 'Feature', properties: { k: g.k, n: r[2] }, geometry: { type: 'Point', coordinates: [r[1], r[0]] } }); }); });
   var ctr = [100.9, 13.2], z = 5.2; if (S.lat != null) { ctr = [S.lng, S.lat]; z = 14; }
-  var style = { version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf', sources: { osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' } }, layers: MP.st.filter(function (l) { return !/^o-(building|path|hn|rail-dash|waterway-name|road-name2|bridge-case|transit|ferry)$/.test(l.id); }) };
+  var style = { version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf', sources: { osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' }, th: { type: 'geojson', data: MP.st.mask }, th2: { type: 'geojson', data: MP.st.line } }, layers: MP.st.layers.filter(function (l) { return !/^o-(building|path|hn|rail-dash|waterway-name|road-name2|bridge-case|transit|ferry)$/.test(l.id); }) };
   var m = new maplibregl.Map({ container: 'mpm', style: style, center: ctr, zoom: z, attributionControl: false, fadeDuration: 0, maxPitch: 0, pitchWithRotate: false, dragRotate: false, minZoom: 5, maxZoom: 18, maxBounds: [[94, 4], [107, 22]], pixelRatio: Math.min(window.devicePixelRatio || 1, 2), renderWorldCopies: false, cancelPendingTileRequestsWhileZooming: true, maxTileCacheSize: 60 });
   m.touchZoomRotate.disableRotation();
   m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right'); m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
