@@ -50,6 +50,7 @@ textarea{min-height:92px;resize:vertical}
 .ph button{position:absolute;top:-8px;right:-8px;width:30px;height:30px;border-radius:50%;border:0;background:#E5484D;color:#fff;font-size:16px;line-height:1}
 .mc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mc button{min-height:56px;padding:8px 12px;color:var(--ink);font:700 15px Anuphan,Montserrat,sans-serif;background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:14px}
+.mc button small{display:block;font:400 12px Anuphan,sans-serif;color:var(--sub)}
 .mc button.on{border-color:var(--cy);background:rgba(53,208,255,.14);box-shadow:0 0 0 3px rgba(53,208,255,.15)}
 .dd{width:100%;display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 16px;color:var(--ink);font:600 15px Anuphan,Montserrat,sans-serif;text-align:left;background:rgba(255,255,255,.05);border:1.5px solid var(--line);border-radius:14px}
 .dd i{font-style:normal;opacity:.7}.pl{margin-top:8px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(8,14,32,.9)}
@@ -91,6 +92,9 @@ textarea{min-height:92px;resize:vertical}
 
 <section class="c"><div class="h"><em id="e4">4</em>สื่อในร้านคู่แข่ง</div>
   <div class="mc" id="mc"><button type="button" data-m="1" aria-pressed="false">✅ มีสื่อ</button><button type="button" data-m="0" aria-pressed="false">🚫 ไม่มีสื่อ</button></div></section>
+
+<section class="c" id="mtc"><div class="h"><em id="e5a">5</em>ประเภทสื่อ <span>เลือกได้มากกว่า 1</span></div>
+  <div class="mc" id="mt"><button type="button" data-t="Multimedia" aria-pressed="false">🖥️ Multimedia<small>ภาพและเสียง</small></button><button type="button" data-t="Radio" aria-pressed="false">🔊 Radio<small>เสียงอย่างเดียว</small></button></div></section>
 
 <section class="c" id="ptc"><div class="h"><em id="e5">5</em>จุดติดตั้งที่พบ <span>เลือกได้หลายจุด</span></div>
   <button type="button" class="dd" id="pb" aria-expanded="false"><span id="pt">เลือกจุดติดตั้ง</span><i>▾</i></button>
@@ -153,7 +157,7 @@ function ptDraw() {
   });
 }
 var $ = function (i) { return document.getElementById(i); };
-var S = { posAt: 0, cnt: {}, pts: [], media: null, sess: '', tok: '', k: '', lat: null, lng: null, acc: 0, photos: [], cid: null, busy: false };
+var S = { mt: [], posAt: 0, cnt: {}, pts: [], media: null, sess: '', tok: '', k: '', lat: null, lng: null, acc: 0, photos: [], cid: null, busy: false };
 function newCid() { S.cid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 newCid();
 
@@ -174,9 +178,9 @@ function renum() {
 function chk() {
   var a = !!S.k, b = S.lat != null, m = S.media !== null;
   var u = !!(S.tok || S.sess); $('e0').className = u ? 'd' : '';
-  $('e1').className = a ? 'd' : ''; $('e2').className = b ? 'd' : ''; $('e4').className = m ? 'd' : ''; $('ptc').style.display = S.media === true ? '' : 'none'; $('e5').className = ptsOk() ? 'd' : ''; $('e6').className = S.photos.length >= 1 ? 'd' : ''; renum();
+  $('e1').className = a ? 'd' : ''; $('e2').className = b ? 'd' : ''; $('e4').className = m ? 'd' : ''; $('ptc').style.display = S.media === true ? '' : 'none'; $('mtc').style.display = S.media === true ? '' : 'none'; $('e5a').className = S.mt.length ? 'd' : ''; $('e5').className = ptsOk() ? 'd' : ''; $('e6').className = S.photos.length >= 1 ? 'd' : ''; renum();
   $('pg').style.width = ((u ? 20 : 0) + (a ? 25 : 0) + (b ? 25 : 0) + (m ? 15 : 0) + (S.photos.length >= 1 ? 15 : 0)) + '%';
-  $('go').disabled = S.busy || !(u && a && b && m && ptsOk() && S.photos.length >= 1);
+  $('go').disabled = S.busy || !(u && a && b && m && ptsOk() && (S.media !== true || S.mt.length > 0) && S.photos.length >= 1);
 }
 function setPos(la, lo, acc, txt) { S.posAt = Date.now(); S.lat = la; S.lng = lo; S.acc = acc || 0; $('gm').className = 'm ok'; $('gm').textContent = '✓ ' + txt + ' · ' + la.toFixed(5) + ', ' + lo.toFixed(5); chk(); }
 function posErr(t) { $('gm').className = 'm er'; $('gm').textContent = t; }
@@ -314,7 +318,7 @@ function draw() {
 $('go').onclick = function () {
   S.busy = true; chk(); $('st').style.color = 'var(--sub)'; $('st').textContent = 'กำลังส่ง…';
   function fail(m) { S.busy = false; chk(); $('st').style.color = 'var(--er)'; $('st').textContent = m; }
-  fetch(CFG.API, { method: 'POST', body: JSON.stringify({ sess: S.sess, token: S.sess ? '' : S.tok, cid: S.cid, k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, posAge: Math.round((Date.now() - S.posAt) / 1000), name: $('nm').value, media: S.media, pts: S.media ? S.pts : [], cnt: S.media ? S.cnt : {}, ptother: S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: $('nt').value, photos: S.photos }) })
+  fetch(CFG.API, { method: 'POST', body: JSON.stringify({ sess: S.sess, token: S.sess ? '' : S.tok, cid: S.cid, k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, posAge: Math.round((Date.now() - S.posAt) / 1000), name: $('nm').value, media: S.media, pts: S.media ? S.pts : [], mt: S.media ? S.mt : [], cnt: S.media ? S.cnt : {}, ptother: S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: $('nt').value, photos: S.photos }) })
     .then(function (r) { return r.json(); }).then(function (r) {
       if (!r || !r.ok) {
         var m = String(r && r.error || 'ไม่ทราบสาเหตุ');
@@ -326,9 +330,16 @@ $('go').onclick = function () {
       $('dm').textContent = r.dup ? 'หมุดนี้เคยส่งแล้ว (ไม่สร้างซ้ำ)' : 'ทีมงานจะเห็นหมุดนี้ใน VANTAGE'; window.scrollTo(0, 0);
     }).catch(function () { fail('ส่งไม่สำเร็จ: เชื่อมต่อไม่ได้ — กดส่งอีกครั้งได้ (ข้อมูลยังอยู่)'); });
 };
+[].forEach.call(document.querySelectorAll('#mt button'), function (x) {
+  x.onclick = function () {
+    var t = x.getAttribute('data-t'), i = S.mt.indexOf(t); if (i < 0) S.mt.push(t); else S.mt.splice(i, 1);
+    var on = S.mt.indexOf(t) >= 0; x.className = on ? 'on' : ''; x.setAttribute('aria-pressed', on ? 'true' : 'false'); chk();
+  };
+});
 $('pb').onclick = function () { var o = $('pl').hidden; $('pl').hidden = !o; $('pb').setAttribute('aria-expanded', o ? 'true' : 'false'); };
 ptDraw();
 $('again').onclick = function () {
+  S.mt = []; [].forEach.call($('mt').children, function (y) { y.className = ''; y.setAttribute('aria-pressed', 'false'); });
   S.pts = []; S.cnt = {}; $('pc').innerHTML = ''; ptDraw(); $('pt').textContent = 'เลือกจุดติดตั้ง'; $('po').value = ''; $('po').hidden = true; $('pl').hidden = true;
   S.k = ''; S.media = null; S.photos = []; S.lat = S.lng = null; newCid(); draw();
   [].forEach.call($('mc').children, function (y) { y.className = ''; y.setAttribute('aria-pressed', 'false'); });
