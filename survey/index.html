@@ -266,6 +266,26 @@ function gStart() {
   location.href = 'https://accounts.google.com/o/oauth2/v2/auth?client_id=' + encodeURIComponent(CFG.CLIENT_ID) + '&redirect_uri=' + encodeURIComponent(location.origin + location.pathname) +
     '&response_type=id_token&scope=' + encodeURIComponent('openid email profile') + '&nonce=' + n + '&prompt=select_account';
 }
+// ดึงรูปโปรไฟล์ Google แบบเงียบ (prompt=none) สำหรับคนที่ล็อกอินค้างไว้ก่อนมีฟีเจอร์รูป · ลองไม่เกิน 1 ครั้ง/7 วัน · ไม่ขอรหัสผ่าน/ไม่แตะเซสชันเดิม
+function picSilent() {
+  var em = lsGet('vsv_em'); if (!em || lsGet('vsv_pic') || !CFG.CLIENT_ID) return;
+  if (Date.now() - Number(lsGet('vsv_picTry') || 0) < 7 * 864e5) return;
+  lsSet('vsv_picTry', String(Date.now()));
+  var n = String(Date.now()) + Math.random(); try { var a = new Uint8Array(16); crypto.getRandomValues(a); n = Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); } catch (e) {}
+  try { sessionStorage.setItem('vsv_nonce', n); sessionStorage.setItem('vsv_silent', '1'); } catch (e) { return; }
+  location.href = 'https://accounts.google.com/o/oauth2/v2/auth?client_id=' + encodeURIComponent(CFG.CLIENT_ID) + '&redirect_uri=' + encodeURIComponent(location.origin + location.pathname) +
+    '&response_type=id_token&scope=' + encodeURIComponent('openid email profile') + '&nonce=' + n + '&prompt=none&login_hint=' + encodeURIComponent(em);
+}
+function picBack() {
+  var h = location.hash || '', sl = ''; try { sl = sessionStorage.getItem('vsv_silent'); } catch (e) {}
+  if (sl !== '1' || !/id_token=|error=/.test(h)) return;
+  try { sessionStorage.removeItem('vsv_silent'); } catch (e) {}
+  var q = {}; h.replace(/^#/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  if (!q.id_token) return;
+  var ok = false; try { ok = jwt(q.id_token).nonce === sessionStorage.getItem('vsv_nonce'); } catch (e) {}
+  if (ok) api({ act: 'login', token: q.id_token }).then(function (x) { if (x && x.ok && x.pic && String(x.email).toLowerCase() === String(lsGet('vsv_em')).toLowerCase()) { lsSet('vsv_pic', x.pic); hb(); } }).catch(function () {});
+}
 function initG() {
   if (S.sess) return;
   if (!CFG.CLIENT_ID || !CFG.API) { $('who').className = 'm er'; $('who').textContent = 'ระบบยังตั้งค่าไม่เสร็จ'; return; }
@@ -275,7 +295,7 @@ function initG() {
 }
 window.addEventListener('load', function () {
   S.team = lsGet('vsv_team') || ''; if (TEAMS.indexOf(S.team) < 0) S.team = ''; teamDraw();
-  var ss = lsGet('vsv_sess'); if (ss) { S.sess = ss; enter(lsGet('vsv_em')); return; }
+  var ss = lsGet('vsv_sess'); if (ss) { S.sess = ss; picBack(); enter(lsGet('vsv_em')); setTimeout(picSilent, 1500); return; }
   initG();
   var h = location.hash || '';
   if (/id_token=|error=/.test(h)) {
