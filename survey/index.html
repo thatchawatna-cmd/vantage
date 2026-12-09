@@ -58,6 +58,8 @@ textarea{min-height:92px;resize:vertical}
 .pl input{width:20px;height:20px;accent-color:#35d0ff}#po{margin-top:10px}
 .cr{margin-top:12px;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}.cr b{display:block;margin-bottom:8px;font-size:14px}.cr div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cr div.one{grid-template-columns:1fr}
 .cr select{width:100%;min-height:48px;padding:0 12px;color:var(--ink);font:600 15px Anuphan,Montserrat,sans-serif;background:rgba(8,14,32,.9);border:1.5px solid var(--line);border-radius:12px}.cr select.bad{border-color:#ff6b6b}
+body.noteam #gbtn,body.noteam #alt{opacity:.35;pointer-events:none}
+.dd.bad{border-color:#ff6b6b}
 .tg{display:flex;gap:12px;align-items:center;font-size:14px;color:var(--sub)}
 .tg input{width:22px;height:22px;accent-color:var(--cy);flex:none}
 .bar{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
@@ -72,12 +74,16 @@ textarea{min-height:92px;resize:vertical}
 /* ผู้ใช้ปิดความโปร่งใส / เบราว์เซอร์ไม่รองรับเบลอ → พื้นทึบอ่านง่าย */
 @media (prefers-reduced-transparency:reduce){.c{background:#101830;-webkit-backdrop-filter:none;backdrop-filter:none}.bar>div{background:#101830;-webkit-backdrop-filter:none;backdrop-filter:none}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.c{background:#101830}.bar>div{background:#101830}}
-</style></head><body class="out"><div class="w">
+</style></head><body class="out noteam"><div class="w">
 <header><svg width="44" height="44" viewBox="-14 -14 820 748" role="img" aria-label="VANTAGE" style="overflow: visible"><defs><linearGradient id="asv" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="420" y2="720"><stop offset="0" stop-color="#F2FDFF"/><stop offset=".45" stop-color="#8FD6FF"/><stop offset="1" stop-color="#3E8CFF"/></linearGradient><linearGradient id="bsv" gradientUnits="userSpaceOnUse" x1="200" y1="0" x2="460" y2="720"><stop offset="0" stop-color="#6CC4FF"/><stop offset=".55" stop-color="#2F73F5"/><stop offset="1" stop-color="#4F46E5"/></linearGradient><linearGradient id="csv" gradientUnits="userSpaceOnUse" x1="640" y1="0" x2="420" y2="700"><stop offset="0" stop-color="#C6F3FF"/><stop offset="1" stop-color="#3C86FF"/></linearGradient><radialGradient id="osv" cx=".38" cy=".34" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#8FE3FF"/><stop offset="1" stop-color="#2F73F5"/></radialGradient></defs><g fill="none" stroke="#0A2A78" stroke-width="34" stroke-linejoin="miter" stroke-miterlimit="2.5"><path d="M65.2 6.0 154.6 6.0 396.4 720.1Z"/><path d="M154.6 6.0 244.3 6.0 440.7 485.8 396.4 720.1Z"/><path d="M396.4 720.1 440.7 485.8 646.7 3.0 708.3 3.0Z"/><path d="M616.9 72.6Q629.7 42.6 614.1 26.3Q598.5 10.0 578.9 10.0H569.9V0.0H776.3L792.3 10.0H775.3Q753.3 10.0 728.6 24.5Q703.9 39.0 678.0 73.0Z"/><path d="M271.9 72.6 96.0 73.0Q80.4 39.0 55.7 24.5Q31.0 10.0 8.0 10.0L-8.0 10.0 L8.0 0.0H318.5V10.0H309.5Q290.5 10.0 276.0 26.3Q261.5 42.6 271.9 72.6Z"/></g><g fill="none" stroke="#0A2A78" stroke-width="34" stroke-linejoin="round"><circle cx="443" cy="218" r="62"/></g><g fill="none" stroke="#7FD4FF" stroke-width="9" stroke-linejoin="miter" stroke-miterlimit="2"><path d="M65.2 6.0 154.6 6.0 396.4 720.1Z"/><path d="M154.6 6.0 244.3 6.0 440.7 485.8 396.4 720.1Z"/><path d="M396.4 720.1 440.7 485.8 646.7 3.0 708.3 3.0Z"/><path d="M616.9 72.6Q629.7 42.6 614.1 26.3Q598.5 10.0 578.9 10.0H569.9V0.0H776.3L792.3 10.0H775.3Q753.3 10.0 728.6 24.5Q703.9 39.0 678.0 73.0Z"/><path d="M271.9 72.6 96.0 73.0Q80.4 39.0 55.7 24.5Q31.0 10.0 8.0 10.0L-8.0 10.0 L8.0 0.0H318.5V10.0H309.5Q290.5 10.0 276.0 26.3Q261.5 42.6 271.9 72.6Z"/></g><path d="M65.2 6.0 154.6 6.0 396.4 720.1Z" fill="url(#asv)"/><path d="M396.4 720.1 440.7 485.8 646.7 3.0 708.3 3.0Z" fill="url(#csv)"/><path d="M154.6 6.0 244.3 6.0 440.7 485.8 396.4 720.1Z" fill="url(#bsv)"/><path d="M616.9 72.6Q629.7 42.6 614.1 26.3Q598.5 10.0 578.9 10.0H569.9V0.0H776.3L792.3 10.0H775.3Q753.3 10.0 728.6 24.5Q703.9 39.0 678.0 73.0Z" fill="url(#csv)"/><path d="M271.9 72.6 96.0 73.0Q80.4 39.0 55.7 24.5Q31.0 10.0 8.0 10.0L-8.0 10.0 L8.0 0.0H318.5V10.0H309.5Q290.5 10.0 276.0 26.3Q261.5 42.6 271.9 72.6Z" fill="url(#asv)"/><circle cx="443" cy="218" r="62" fill="#0A1A44" fill-opacity=".6" stroke="#CFFAF1" stroke-opacity=".85" stroke-width="7"/><circle cx="443" cy="218" r="36" fill="url(#osv)" stroke="#fff" stroke-opacity=".9" stroke-width="4"/><circle cx="443" cy="218" r="36" fill="none" stroke="#35D0FF" stroke-width="6"><animate attributeName="r" values="36;120" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.7;0" dur="2.4s" repeatCount="indefinite"/></circle></svg><div><b>VANTAGE</b><small>Competitor In-Store Media Survey</small></div></header>
 <div class="pg"><i id="pg"></i></div>
 
 <div id="fm">
-<section class="c"><div class="h"><em id="e0">0</em>เข้าสู่ระบบ</div><div id="gbtn" style="min-height:44px"></div><div class="m" id="who">ใช้บัญชี Google อะไรก็ได้ · ไม่ต้องมีรหัสผ่าน</div><div id="alt" style="margin-top:10px"><a href="#" id="altT" onclick="return false" style="color:var(--cy,#7cc4ff);font-size:13px">ใช้ Hotmail / Outlook / Yahoo / อีเมลอื่น</a>
+<section class="c"><div class="h"><em id="e0">0</em>เข้าสู่ระบบ</div>
+  <div class="m" style="margin:0 0 8px">เลือกทีมของคุณก่อน แล้วจึงเลือกอีเมลเพื่อเข้าสู่ระบบ</div>
+  <button type="button" class="dd" id="tmb" aria-expanded="false"><span id="tmt">เลือกทีม</span><i>▾</i></button>
+  <div class="pl" id="tml" hidden></div>
+  <div style="height:12px"></div><div id="gbtn" style="min-height:44px"></div><div class="m" id="who">ใช้บัญชี Google อะไรก็ได้ · ไม่ต้องมีรหัสผ่าน</div><div id="alt" style="margin-top:10px"><a href="#" id="altT" onclick="return false" style="color:var(--cy,#7cc4ff);font-size:13px">ใช้ Hotmail / Outlook / Yahoo / อีเมลอื่น</a>
 <div id="altB" style="display:none;margin-top:8px"><input type="email" id="otpEm" placeholder="อีเมลของคุณ" autocomplete="email" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:inherit;font-size:16px"><button class="btn" id="otpSend" type="button" style="margin-top:8px;width:100%">ส่งรหัส 6 หลักไปที่อีเมล</button>
 <div id="otpCodeW" style="display:none;margin-top:8px"><input type="text" id="otpCode" inputmode="numeric" maxlength="6" placeholder="รหัส 6 หลัก" autocomplete="one-time-code" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:inherit;font-size:16px"><button class="btn go" id="otpGo" type="button" style="margin-top:8px;width:100%">ยืนยันรหัส</button></div>
 <div class="m" id="otpMsg" style="margin-top:6px"></div></div></div></section>
@@ -157,7 +163,7 @@ function ptDraw() {
   });
 }
 var $ = function (i) { return document.getElementById(i); };
-var S = { mt: [], posAt: 0, cnt: {}, pts: [], media: null, sess: '', tok: '', k: '', lat: null, lng: null, acc: 0, photos: [], cid: null, busy: false };
+var S = { team: '', mt: [], posAt: 0, cnt: {}, pts: [], media: null, sess: '', tok: '', k: '', lat: null, lng: null, acc: 0, photos: [], cid: null, busy: false };
 function newCid() { S.cid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 newCid();
 
@@ -175,12 +181,26 @@ function renum() {
     var e = sc.querySelector('.h em'); if (e) e.textContent = ++n;
   });
 }
+// ทีมของผู้ใช้ (เลือกก่อนล็อกอิน · จำไว้ในเครื่อง · ส่งไปกับหมุดทุกอัน)
+var TEAMS = ['MA GBKK', 'MA UPC 1', 'MA UPC 2', 'QC Onsite'];
+function teamDraw() {
+  $('tml').innerHTML = TEAMS.map(function (t, i) { return '<label><input type="radio" name="tm" data-i="' + i + '"' + (t === S.team ? ' checked' : '') + '>' + t + '</label>'; }).join('');
+  [].forEach.call($('tml').querySelectorAll('input'), function (c) {
+    c.onchange = function () { S.team = TEAMS[c.getAttribute('data-i')]; lsSet('vsv_team', S.team); $('tml').hidden = true; $('tmb').setAttribute('aria-expanded', 'false'); teamUi(); chk(); };
+  });
+  teamUi();
+}
+function teamUi() {
+  $('tmt').textContent = S.team || 'เลือกทีม';
+  document.body.classList.toggle('noteam', !S.team);
+  $('tmb').className = 'dd' + (!S.team && (S.sess || S.tok) ? ' bad' : '');
+}
 function chk() {
   var a = !!S.k, b = S.lat != null, m = S.media !== null;
   var u = !!(S.tok || S.sess); $('e0').className = u ? 'd' : '';
   $('e1').className = a ? 'd' : ''; $('e2').className = b ? 'd' : ''; $('e4').className = m ? 'd' : ''; $('ptc').style.display = S.media === true ? '' : 'none'; $('mtc').style.display = S.media === true ? '' : 'none'; $('e5a').className = S.mt.length ? 'd' : ''; $('e5').className = ptsOk() ? 'd' : ''; $('e6').className = S.photos.length >= 1 ? 'd' : ''; renum();
   $('pg').style.width = ((u ? 20 : 0) + (a ? 25 : 0) + (b ? 25 : 0) + (m ? 15 : 0) + (S.photos.length >= 1 ? 15 : 0)) + '%';
-  $('go').disabled = S.busy || !(u && a && b && m && ptsOk() && (S.media !== true || S.mt.length > 0) && S.photos.length >= 1);
+  $('go').disabled = S.busy || !(u && a && b && m && S.team && ptsOk() && (S.media !== true || S.mt.length > 0) && S.photos.length >= 1);
 }
 function setPos(la, lo, acc, txt) { S.posAt = Date.now(); S.lat = la; S.lng = lo; S.acc = acc || 0; $('gm').className = 'm ok'; $('gm').textContent = '✓ ' + txt + ' · ' + la.toFixed(5) + ', ' + lo.toFixed(5); chk(); }
 function posErr(t) { $('gm').className = 'm er'; $('gm').textContent = t; }
@@ -200,7 +220,7 @@ function enter(email) {
 }
 // ออกจากระบบ: ลบเซสชันในเครื่องนี้ แล้วกลับไปหน้าเข้าสู่ระบบ (ไม่ใช้ confirm() เพราะ browser ในแอปมักบล็อก)
 function logout() {
-  lsSet('vsv_sess', ''); lsSet('vsv_em', ''); S.sess = ''; S.tok = '';
+  lsSet('vsv_sess', ''); lsSet('vsv_em', ''); lsSet('vsv_team', ''); S.sess = ''; S.tok = ''; S.team = '';
   try { sessionStorage.removeItem('vsv_nonce'); } catch (e) {}
   location.href = location.pathname;
 }
@@ -246,6 +266,7 @@ function initG() {
   g.firstChild.onclick = gStart;
 }
 window.addEventListener('load', function () {
+  S.team = lsGet('vsv_team') || ''; if (TEAMS.indexOf(S.team) < 0) S.team = ''; teamDraw();
   var ss = lsGet('vsv_sess'); if (ss) { S.sess = ss; enter(lsGet('vsv_em')); return; }
   initG();
   var h = location.hash || '';
@@ -318,7 +339,7 @@ function draw() {
 $('go').onclick = function () {
   S.busy = true; chk(); $('st').style.color = 'var(--sub)'; $('st').textContent = 'กำลังส่ง…';
   function fail(m) { S.busy = false; chk(); $('st').style.color = 'var(--er)'; $('st').textContent = m; }
-  fetch(CFG.API, { method: 'POST', body: JSON.stringify({ sess: S.sess, token: S.sess ? '' : S.tok, cid: S.cid, k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, posAge: Math.round((Date.now() - S.posAt) / 1000), name: $('nm').value, media: S.media, pts: S.media ? S.pts : [], mt: S.media ? S.mt : [], cnt: S.media ? S.cnt : {}, ptother: S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: $('nt').value, photos: S.photos }) })
+  fetch(CFG.API, { method: 'POST', body: JSON.stringify({ sess: S.sess, token: S.sess ? '' : S.tok, cid: S.cid, k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, team: S.team, posAge: Math.round((Date.now() - S.posAt) / 1000), name: $('nm').value, media: S.media, pts: S.media ? S.pts : [], mt: S.media ? S.mt : [], cnt: S.media ? S.cnt : {}, ptother: S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: $('nt').value, photos: S.photos }) })
     .then(function (r) { return r.json(); }).then(function (r) {
       if (!r || !r.ok) {
         var m = String(r && r.error || 'ไม่ทราบสาเหตุ');
@@ -336,6 +357,7 @@ $('go').onclick = function () {
     var on = S.mt.indexOf(t) >= 0; x.className = on ? 'on' : ''; x.setAttribute('aria-pressed', on ? 'true' : 'false'); chk();
   };
 });
+$('tmb').onclick = function () { var o = $('tml').hidden; $('tml').hidden = !o; $('tmb').setAttribute('aria-expanded', o ? 'true' : 'false'); };
 $('pb').onclick = function () { var o = $('pl').hidden; $('pl').hidden = !o; $('pb').setAttribute('aria-expanded', o ? 'true' : 'false'); };
 ptDraw();
 $('again').onclick = function () {

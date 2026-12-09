@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<title>Super Admin · Competitor In-Store Media Survey</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060B18"><meta name="robots" content="noindex">
+<!-- หน้า Super Admin + Dashboard (อ่านอย่างเดียว) · ใช้เซสชันเดียวกับหน้าสำรวจ (localStorage ของโดเมนเดียวกัน) · สิทธิ์ตรวจฝั่ง API ด้วย SUPER_ADMINS -->
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&family=Montserrat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#E8EEFF;--sub:#A9B8D8;--line:rgba(234,241,255,.12);--glass:rgba(16,24,48,.72);--cy:#35D0FF;--bl:#0A63E8;--ok:#5CF2A8;--er:#FF8B94}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100vh;background:radial-gradient(1200px 800px at 8% 0%,#0E2A66 0%,rgba(14,42,102,0) 60%),radial-gradient(1000px 800px at 100% 100%,#0A1F4D 0%,rgba(10,31,77,0) 55%),#060B18;color:var(--ink);font:15px/1.5 Anuphan,Montserrat,sans-serif}
+.w{max-width:1100px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:6px 4px 14px}
+header b{font:700 17px Montserrat,sans-serif;letter-spacing:5px}header small{display:block;color:var(--sub);font-size:12px;letter-spacing:.3px}
+.c{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.015) 55%),var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 30px rgba(0,0,0,.28)}
+@supports not (backdrop-filter:blur(1px)){.c{background:rgba(16,24,48,.95)}}
+.c h2{margin:0 0 10px;font-size:15px}.m{color:var(--sub);font-size:13px}.er{color:var(--er)}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.k div{padding:14px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.04)}
+.k b{display:block;font:700 28px Montserrat,sans-serif;color:var(--cy)}.k span{font-size:12px;color:var(--sub)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}.bar i{flex:none;width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-style:normal}
+.bar u{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;text-decoration:none}
+.bar u s{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--cy),var(--bl))}.bar em{flex:none;width:34px;text-align:right;font:600 13px Montserrat,sans-serif;font-style:normal}
+select,input{min-height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:rgba(6,11,24,.55);color:var(--ink);font:14px Anuphan,sans-serif}
+.f{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.t{overflow:auto;max-height:480px;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:#0B1530;color:var(--sub);font-weight:600}
+td.n{white-space:normal;min-width:200px;max-width:340px}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;border:1px solid var(--line)}.tag.t1{color:#FFD27A;border-color:#FFD27A}
+a{color:var(--cy)}
+.btn{min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);font:600 14px Anuphan,sans-serif;cursor:pointer}
+@media(prefers-reduced-transparency:reduce){.c{background:rgba(16,24,48,.97);-webkit-backdrop-filter:none;backdrop-filter:none}}
+</style></head><body>
+<div class="w">
+<header><div><b>VANTAGE</b><small>Super Admin · Competitor In-Store Media Survey</small></div>
+<div><span class="m" id="me"></span> <button class="btn" id="rf" type="button">รีเฟรช</button> <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="../">หน้าสำรวจ</a></div></header>
+<div class="c" id="msg"><span class="m">กำลังโหลด…</span></div>
+<div id="dash" hidden>
+ <div class="k" id="kp"></div>
+ <div class="g2">
+  <div class="c"><h2>หมุดต่อวัน (14 วันล่าสุด)</h2><div id="chD"></div></div>
+  <div class="c"><h2>แยกตามแบรนด์</h2><div id="chB"></div></div>
+  <div class="c"><h2>แยกตามทีม</h2><div id="chT"></div></div>
+  <div class="c"><h2>แยกตามจุดติดตั้ง · ประเภทสื่อ</h2><div id="chP"></div></div>
+ </div>
+ <div class="c"><h2>ผู้ส่งหมุด (Top 10)</h2><div id="chU"></div></div>
+ <div class="c"><h2>รายการหมุดทั้งหมด</h2>
+  <div class="f"><select id="fb"></select><select id="ft"></select><select id="fm"><option value="">สื่อ: ทั้งหมด</option><option value="1">มีสื่อ</option><option value="0">ไม่มีสื่อ</option></select><input id="fq" type="search" placeholder="ค้นหาชื่อสาขา/ผู้ส่ง/หมายเหตุ"><label class="m" style="align-self:center"><input type="checkbox" id="fx"> รวมข้อมูลจำลอง</label></div>
+  <div class="m" id="cn" style="margin-bottom:6px"></div>
+  <div class="t"><table><thead><tr><th>เวลา</th><th>แบรนด์</th><th>ทีม</th><th>สาขา</th><th>สื่อ</th><th>ประเภท</th><th>จุดติดตั้ง/หมายเหตุ</th><th>รูป</th><th>ผู้ส่ง</th><th>แผนที่</th></tr></thead><tbody id="tb"></tbody></table></div>
+ </div>
+</div>
+</div>
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbxXE8eBH8ampX05W3IoQOY7618Bayoqy0sZqz_BLCCu46_Yr92hR_z4kxBueXqdaWl2cg/exec';
+var D = null;
+function $(i) { return document.getElementById(i); }
+function lsGet(k) { try { var v = localStorage.getItem(k); if (v) return v; } catch (e) {} var m = document.cookie.match(new RegExp('(?:^|; )' + k + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function msg(t, er) { $('msg').hidden = !t; $('msg').innerHTML = '<span class="' + (er ? 'er' : 'm') + '">' + t + '</span>'; }
+function load() {
+  var s = lsGet('vsv_sess');
+  if (!s) { msg('ยังไม่ได้เข้าสู่ระบบ — <a href="../">ไปหน้าสำรวจเพื่อเข้าสู่ระบบก่อน</a> แล้วกลับมาหน้านี้', true); return; }
+  msg('กำลังโหลด…');
+  fetch(API, { method: 'POST', body: JSON.stringify({ act: 'admin', sess: s }) }).then(function (r) { return r.json(); }).then(function (x) {
+    if (!x || !x.ok) { msg(esc(String(x && x.error || 'โหลดไม่สำเร็จ').replace(/^AUTH:\s*/, '')), true); return; }
+    D = x; $('me').textContent = x.me; msg(''); $('dash').hidden = false; init(); draw();
+  }).catch(function () { msg('เชื่อมต่อไม่ได้ — ลองรีเฟรช', true); });
+}
+function opts(el, first, arr) { el.innerHTML = '<option value="">' + first + '</option>' + arr.map(function (a) { return '<option>' + esc(a) + '</option>'; }).join(''); }
+var BN = { lg: 'Lemon Green Mart', mx: 'Max Mart', td: 'Tops Daily', bc: 'Big C Mini', lt: "Lotus's Go Fresh", cj: 'CJ MORE', lw: 'LAWSON 108' };
+function init() {
+  var bk = Object.keys(BN); $('fb').innerHTML = '<option value="">แบรนด์: ทั้งหมด</option>' + bk.map(function (k) { return '<option value="' + k + '">' + BN[k] + '</option>'; }).join('');
+  opts($('ft'), 'ทีม: ทั้งหมด', (D.teams || []).concat(['(ไม่ระบุ)']));
+  ['fb', 'ft', 'fm', 'fx'].forEach(function (i) { $(i).onchange = draw; }); $('fq').oninput = draw;
+}
+function bars(el, rows, max) {
+  var m = max || Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1]));
+  el.innerHTML = rows.length ? rows.map(function (r) { return '<div class="bar"><i title="' + esc(r[0]) + '">' + esc(r[0]) + '</i><u><s style="width:' + Math.round(r[1] / m * 100) + '%"></s></u><em>' + r[1] + '</em></div>'; }).join('') : '<span class="m">ยังไม่มีข้อมูล</span>';
+}
+function cnt(arr, f) { var o = {}; arr.forEach(function (x) { [].concat(f(x)).forEach(function (kk) { if (kk) o[kk] = (o[kk] || 0) + 1; }); }); return Object.keys(o).map(function (k) { return [k, o[k]]; }).sort(function (a, b) { return b[1] - a[1]; }); }
+function pass(p) {
+  if (!$('fx').checked && p.test) return false;
+  if ($('fb').value && p.k !== $('fb').value) return false;
+  var t = $('ft').value; if (t && (p.team || '(ไม่ระบุ)') !== t) return false;
+  var m = $('fm').value; if (m === '1' && p.media !== true) return false; if (m === '0' && p.media !== false) return false;
+  var q = $('fq').value.trim().toLowerCase(); if (q && (p.name + ' ' + p.by + ' ' + p.note).toLowerCase().indexOf(q) < 0) return false;
+  return true;
+}
+function fmt(d) { var x = new Date(d); return isNaN(x) ? '' : x.toLocaleString('th-TH', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }); }
+function day(d) { return new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' }); }
+function draw() {
+  var all = D.pins.filter(function (p) { return $('fx').checked || !p.test; });
+  var L = D.pins.filter(pass).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+  var today = day(Date.now());
+  $('kp').innerHTML = [[all.length, 'หมุดทั้งหมด'], [all.filter(function (p) { return day(p.at) === today; }).length, 'หมุดวันนี้'], [all.filter(function (p) { return p.media === true; }).length, 'ร้านที่มีสื่อ'], [all.filter(function (p) { return p.media === false; }).length, 'ร้านไม่มีสื่อ'], [new Set(all.map(function (p) { return p.by; })).size, 'ผู้ส่งหมุด'], [all.reduce(function (a, p) { return a + (p.nph || 0); }, 0), 'รูปทั้งหมด']].map(function (k) { return '<div><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('');
+  var days = []; for (var i = 13; i >= 0; i--) days.push(day(Date.now() - i * 86400000));
+  var dc = {}; all.forEach(function (p) { var d = day(p.at); dc[d] = (dc[d] || 0) + 1; });
+  bars($('chD'), days.map(function (d) { return [d.slice(5), dc[d] || 0]; }));
+  bars($('chB'), cnt(all, function (p) { return BN[p.k] || p.k; }));
+  bars($('chT'), cnt(all, function (p) { return p.team || '(ไม่ระบุ)'; }));
+  bars($('chP'), cnt(all.filter(function (p) { return p.media === true; }), function (p) { return (p.pts || []).concat(p.mt || []); }));
+  bars($('chU'), cnt(all, function (p) { return p.by; }).slice(0, 10));
+  $('cn').textContent = 'แสดง ' + Math.min(L.length, 300) + ' จาก ' + L.length + ' รายการ · อัปเดตล่าสุด ' + fmt(D.upd);
+  $('tb').innerHTML = L.slice(0, 300).map(function (p) {
+    return '<tr><td>' + fmt(p.at) + '</td><td>' + esc(BN[p.k] || p.k) + (p.test ? ' <span class="tag t1">จำลอง</span>' : '') + '</td><td>' + esc(p.team || '-') + '</td><td>' + esc(p.name || '-') + '</td><td>' + (p.media === true ? 'มี' : p.media === false ? 'ไม่มี' : '-') + '</td><td>' + esc((p.mt || []).join(', ') || '-') + '</td><td class="n">' + esc(p.note || '-') + '</td><td>' + (p.nph || 0) + '</td><td>' + esc(p.by) + '</td><td><a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + p.lat + ',' + p.lng + '">เปิด</a></td></tr>';
+  }).join('');
+}
+$('rf').onclick = load; load();
+</script></body></html>
