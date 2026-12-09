@@ -98,7 +98,7 @@ textarea{min-height:92px;resize:vertical}
   <input type="text" id="po" maxlength="60" placeholder="ระบุจุดอื่นๆ" aria-label="จุดติดตั้งอื่นๆ" hidden>
   <div id="pc"></div></section>
 
-<section class="c"><div class="h"><em id="e6">6</em>รูปถ่าย <span id="pcn">ขั้นต่ำ 6 รูป · สูงสุด 10</span></div>
+<section class="c"><div class="h"><em id="e6">6</em>รูปถ่าย <span id="pcn">ขั้นต่ำ 1 รูป · สูงสุด 10</span></div>
   <input type="file" id="fi" accept="image/*" multiple hidden>
   <button class="btn" id="fb" type="button">📷 ถ่ายรูป / เลือกจากคลังรูป</button><div class="ph" id="ph"></div></section>
 
@@ -175,9 +175,9 @@ function renum() {
 function chk() {
   var a = !!S.k, b = S.lat != null, m = S.media !== null;
   var u = !!(S.tok || S.sess); $('e0').className = u ? 'd' : '';
-  $('e1').className = a ? 'd' : ''; $('e2').className = b ? 'd' : ''; $('e4').className = m ? 'd' : ''; $('ptc').style.display = S.media === true ? '' : 'none'; $('e5').className = ptsOk() ? 'd' : ''; $('e6').className = S.photos.length >= 6 ? 'd' : ''; renum();
-  $('pg').style.width = ((u ? 20 : 0) + (a ? 25 : 0) + (b ? 25 : 0) + (m ? 15 : 0) + (S.photos.length >= 6 ? 15 : 0)) + '%';
-  $('go').disabled = S.busy || !(u && a && b && m && ptsOk() && S.photos.length >= 6);
+  $('e1').className = a ? 'd' : ''; $('e2').className = b ? 'd' : ''; $('e4').className = m ? 'd' : ''; $('ptc').style.display = S.media === true ? '' : 'none'; $('e5').className = ptsOk() ? 'd' : ''; $('e6').className = S.photos.length >= 1 ? 'd' : ''; renum();
+  $('pg').style.width = ((u ? 20 : 0) + (a ? 25 : 0) + (b ? 25 : 0) + (m ? 15 : 0) + (S.photos.length >= 1 ? 15 : 0)) + '%';
+  $('go').disabled = S.busy || !(u && a && b && m && ptsOk() && S.photos.length >= 1);
 }
 function setPos(la, lo, acc, txt) { S.posAt = Date.now(); S.lat = la; S.lng = lo; S.acc = acc || 0; $('gm').className = 'm ok'; $('gm').textContent = '✓ ' + txt + ' · ' + la.toFixed(5) + ', ' + lo.toFixed(5); chk(); }
 function posErr(t) { $('gm').className = 'm er'; $('gm').textContent = t; }
@@ -308,7 +308,7 @@ function draw() {
     im.src = d; im.alt = 'รูป ' + (i + 1); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'ลบรูป ' + (i + 1));
     x.onclick = function () { S.photos.splice(i, 1); draw(); }; w.appendChild(im); w.appendChild(x); $('ph').appendChild(w);
   });
-  $('fb').disabled = S.photos.length >= 10; $('pcn').textContent = S.photos.length + '/6 รูปขั้นต่ำ · สูงสุด 10'; $('pcn').style.color = S.photos.length >= 6 ? '' : '#ff8a8a'; chk();
+  $('fb').disabled = S.photos.length >= 10; $('pcn').textContent = S.photos.length + ' รูป · ขั้นต่ำ 1 · สูงสุด 10'; $('pcn').style.color = S.photos.length >= 1 ? '' : '#ff8a8a'; chk();
 }
 
 // ส่ง · รหัสส่ง (cid) คงเดิมจนกว่าสำเร็จ → เน็ตหลุดแล้วกดส่งใหม่ = ไม่เกิดหมุดซ้ำ
