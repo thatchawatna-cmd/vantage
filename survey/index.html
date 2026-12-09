@@ -267,14 +267,14 @@ function gStart() {
     '&response_type=id_token&scope=' + encodeURIComponent('openid email profile') + '&nonce=' + n + '&prompt=select_account';
 }
 // ดึงรูปโปรไฟล์ Google แบบเงียบ (prompt=none) สำหรับคนที่ล็อกอินค้างไว้ก่อนมีฟีเจอร์รูป · ลองไม่เกิน 1 ครั้ง/7 วัน · ไม่ขอรหัสผ่าน/ไม่แตะเซสชันเดิม
-function picSilent() {
+function picSilent(force) {
   var em = lsGet('vsv_em'); if (!em || lsGet('vsv_pic') || !CFG.CLIENT_ID) return;
-  if (Date.now() - Number(lsGet('vsv_picTry') || 0) < 7 * 864e5) return;
+  if (!force && Date.now() - Number(lsGet('vsv_picTry') || 0) < 36e5) return;
   lsSet('vsv_picTry', String(Date.now()));
   var n = String(Date.now()) + Math.random(); try { var a = new Uint8Array(16); crypto.getRandomValues(a); n = Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); } catch (e) {}
   try { sessionStorage.setItem('vsv_nonce', n); sessionStorage.setItem('vsv_silent', '1'); } catch (e) { return; }
   location.href = 'https://accounts.google.com/o/oauth2/v2/auth?client_id=' + encodeURIComponent(CFG.CLIENT_ID) + '&redirect_uri=' + encodeURIComponent(location.origin + location.pathname) +
-    '&response_type=id_token&scope=' + encodeURIComponent('openid email profile') + '&nonce=' + n + '&prompt=none&login_hint=' + encodeURIComponent(em);
+    '&response_type=id_token&scope=' + encodeURIComponent('openid email profile') + '&nonce=' + n + '&prompt=' + (force ? 'select_account' : 'none') + '&login_hint=' + encodeURIComponent(em);
 }
 function picBack() {
   var h = location.hash || '', sl = ''; try { sl = sessionStorage.getItem('vsv_silent'); } catch (e) {}
@@ -282,9 +282,16 @@ function picBack() {
   try { sessionStorage.removeItem('vsv_silent'); } catch (e) {}
   var q = {}; h.replace(/^#/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
   try { history.replaceState(null, '', location.pathname); } catch (e) {}
-  if (!q.id_token) return;
+  if (!q.id_token) { lsSet('vsv_picErr', '1'); picBtn(); return; }
   var ok = false; try { ok = jwt(q.id_token).nonce === sessionStorage.getItem('vsv_nonce'); } catch (e) {}
-  if (ok) api({ act: 'login', token: q.id_token }).then(function (x) { if (x && x.ok && x.pic && String(x.email).toLowerCase() === String(lsGet('vsv_em')).toLowerCase()) { lsSet('vsv_pic', x.pic); hb(); } }).catch(function () {});
+  if (ok) api({ act: 'login', token: q.id_token }).then(function (x) { if (x && x.ok && x.pic && String(x.email).toLowerCase() === String(lsGet('vsv_em')).toLowerCase()) { lsSet('vsv_pic', x.pic); lsSet('vsv_picErr', ''); hb(); picBtn(); } }).catch(function () {});
+}
+// ถ้าดึงรูปเงียบไม่ได้ (เบราว์เซอร์บล็อก) แสดงลิงก์เล็กให้แตะครั้งเดียวเพื่อโหลดรูปโปรไฟล์
+function picBtn() {
+  var o = document.getElementById('picb'); if (o) o.remove();
+  if (!S.sess || lsGet('vsv_pic') || lsGet('vsv_picErr') !== '1') return;
+  var b = document.createElement('button'); b.type = 'button'; b.id = 'picb'; b.className = 'lo'; b.textContent = 'โหลดรูปโปรไฟล์'; b.onclick = function () { picSilent(true); };
+  $('who').appendChild(b);
 }
 function initG() {
   if (S.sess) return;
@@ -295,7 +302,7 @@ function initG() {
 }
 window.addEventListener('load', function () {
   S.team = lsGet('vsv_team') || ''; if (TEAMS.indexOf(S.team) < 0) S.team = ''; teamDraw();
-  var ss = lsGet('vsv_sess'); if (ss) { S.sess = ss; picBack(); enter(lsGet('vsv_em')); setTimeout(picSilent, 1500); return; }
+  var ss = lsGet('vsv_sess'); if (ss) { S.sess = ss; picBack(); enter(lsGet('vsv_em')); picBtn(); setTimeout(picSilent, 1500); return; }
   initG();
   var h = location.hash || '';
   if (/id_token=|error=/.test(h)) {
