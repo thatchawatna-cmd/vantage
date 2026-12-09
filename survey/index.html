@@ -145,7 +145,7 @@ body.hasmap header{padding-right:84px}
 .maplibregl-popup .maplibregl-popup-content{background:#fff;color:#202124;border:0;border-radius:12px;font:700 13px Anuphan,sans-serif;padding:8px 12px;box-shadow:0 2px 12px rgba(60,64,67,.35)}.maplibregl-popup .maplibregl-popup-content span{color:#5F6368;font-weight:400;font-size:12px;white-space:pre-line}
 .maplibregl-popup .maplibregl-popup-content a.nv{display:flex;align-items:center;justify-content:center;margin-top:8px;min-height:38px;padding:0 14px;border-radius:999px;background:#1A73E8;color:#fff;font:700 13px Anuphan,sans-serif;text-decoration:none}
 .maplibregl-ctrl-group{background:#fff!important;border-radius:10px!important;box-shadow:0 1px 6px rgba(60,64,67,.35)!important}
-.maplibregl-ctrl-attrib{background:rgba(255,255,255,.8)!important}
+.maplibregl-ctrl-attrib{background:rgba(255,255,255,.8)!important}.maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) .maplibregl-ctrl-attrib-inner{display:none}
 .maplibregl-popup-tip{display:none}
 </style></head><body class="out noteam"><div class="w">
 <div class="tl"><button type="button" class="adm" id="mapb" aria-label="แผนที่คู่แข่ง" title="แผนที่คู่แข่ง"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button><a class="adm" id="adm" href="admin/" aria-label="Super Admin" title="Super Admin"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg></a></div>
@@ -433,7 +433,9 @@ function mpBuild(d) {
   var style = { version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf', sources: { osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' }, th: { type: 'geojson', data: MP.st.mask }, th2: { type: 'geojson', data: MP.st.line } }, layers: MP.st.layers.filter(function (l) { return !/^o-(building|path|hn|rail-dash|waterway-name|road-name2|bridge-case|transit|ferry)$/.test(l.id); }) };
   var m = new maplibregl.Map({ container: 'mpm', style: style, center: ctr, zoom: z, attributionControl: false, fadeDuration: 0, maxPitch: 0, pitchWithRotate: false, dragRotate: false, minZoom: 5, maxZoom: 18, maxBounds: [[94, 4], [107, 22]], pixelRatio: Math.min(window.devicePixelRatio || 1, 2), renderWorldCopies: false, cancelPendingTileRequestsWhileZooming: true, maxTileCacheSize: 60 });
   m.touchZoomRotate.disableRotation();
-  m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right'); m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+  m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
+  var fold = function () { var ac = m.getContainer().querySelector('.maplibregl-ctrl-attrib'); if (ac) { ac.classList.remove('maplibregl-compact-show'); ac.removeAttribute('open'); } };   // เครดิตแผนที่ซ่อนเหลือแค่ไอคอน ⓘ (กดดูได้)
+  m.on('load', function () { fold(); setTimeout(fold, 600); }); m.on('resize', fold); m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   var geo = new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true, maximumAge: 15000, timeout: 15000 }, trackUserLocation: true, showAccuracyCircle: true, fitBoundsOptions: { maxZoom: 15 } }); m.addControl(geo, 'top-right');   // จุดสีฟ้า = ตำแหน่งของผู้ใช้เอง
   MP.m = m;
   var CZ = ['interpolate', ['linear'], ['zoom'], 4, 0.5, 7, 0.6, 10, 0.76, 13, 0.9, 16, 1.04];   // ขนาดเท่าหมุดใน VANTAGE
