@@ -129,7 +129,7 @@ function opts(max, ph) { var h = '<option value="">' + ph + '</option>'; for (va
 function cntDraw() {
   $('pc').innerHTML = S.pts.map(function (n, i) {
     var pos = n === 'POS';
-    return '<div class="cr"><b>' + n + '</b><div' + (pos ? ' class="one"' : '') + '>' + (pos ? '' : '<select data-n="' + i + '" data-k="p" aria-label="' + n + ' จำนวนจุด">' + opts(20, 'จำนวนจุด') + '</select>') + '<select data-n="' + i + '" data-k="s" aria-label="' + n + ' จำนวนจอ">' + opts(40, 'จำนวนจอ') + '</select></div></div>';
+    return '<div class="cr"><b>' + n + '</b><div' + (pos ? ' class="one"' : '') + '>' + (pos ? '' : '<select data-n="' + i + '" data-k="p" aria-label="' + n + ' จำนวนจุด">' + opts(9, 'จำนวนจุด') + '</select>') + '<select data-n="' + i + '" data-k="s" aria-label="' + n + ' จำนวนจอ">' + opts(9, 'จำนวนจอ') + '</select></div></div>';
   }).join('');
   [].forEach.call($('pc').querySelectorAll('select'), function (sel) {
     var n = S.pts[sel.getAttribute('data-n')], k = sel.getAttribute('data-k');
