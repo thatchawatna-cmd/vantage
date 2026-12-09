@@ -165,8 +165,7 @@ body.hasmap header{padding-right:84px}
 
 <section class="c"><div class="h"><em id="e2">2</em>ตำแหน่งร้าน</div>
   <button class="btn" id="gps" type="button">📍 ยืนอยู่หน้าร้าน · กดใช้ตำแหน่งปัจจุบัน</button>
-  <div class="m" id="gm">ยังไม่ได้ระบุตำแหน่ง</div>
-  <div class="m">ต้องยืนอยู่หน้าสาขาแล้วกดปุ่มนี้เท่านั้น (กรอกย้อนหลังไม่ได้)</div></section>
+  <div class="m" id="gm">ยังไม่ระบุตำแหน่ง · ต้องอยู่หน้าร้านจริงเท่านั้น</div></section>
 
 <section class="c"><div class="h"><em id="e3">3</em>ชื่อสาขา <span>จำเป็น</span></div><input type="text" id="nm" maxlength="80" aria-label="ชื่อสาขา" placeholder="เช่น ถนนสุขุมวิท 21"></section>
 
@@ -566,7 +565,7 @@ $('again').onclick = function () {
   S.pts = []; S.cnt = {}; $('pc').innerHTML = ''; ptDraw(); $('pt').textContent = 'เลือกจุดติดตั้ง'; $('po').value = ''; $('po').hidden = true; $('pl').hidden = true;
   S.k = ''; S.media = null; S.photos = []; S.lat = S.lng = null; newCid(); draw();
   [].forEach.call($('mc').children, function (y) { y.className = ''; y.setAttribute('aria-pressed', 'false'); });
-  $('nm').value = ''; $('nt').value = ''; $('gps').textContent = '📍 ยืนอยู่หน้าร้าน · กดใช้ตำแหน่งปัจจุบัน'; $('gm').className = 'm'; $('gm').textContent = 'ยังไม่ได้ระบุตำแหน่ง';
+  $('nm').value = ''; $('nt').value = ''; $('gps').textContent = '📍 ยืนอยู่หน้าร้าน · กดใช้ตำแหน่งปัจจุบัน'; $('gm').className = 'm'; $('gm').textContent = 'ยังไม่ระบุตำแหน่ง · ต้องอยู่หน้าร้านจริงเท่านั้น';
   [].forEach.call($('br').children, function (x) { x.className = ''; x.setAttribute('aria-pressed', 'false'); });
   $('dn').style.display = 'none'; $('fm').style.display = ''; $('bar').style.display = ''; chk(); window.scrollTo(0, 0);
 };
