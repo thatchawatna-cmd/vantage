@@ -125,16 +125,23 @@ input::placeholder,textarea::placeholder{font-size:13px;white-space:nowrap;overf
 .adm{position:static!important}
 body.hasmap header{padding-right:84px}
 #mp[hidden]{display:none}#mp{position:fixed;inset:0;z-index:80;background:#F4F4F1;color:#202124;display:flex;flex-direction:column}
-.mph{display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;font:700 14px Anuphan,Montserrat,sans-serif;background:#fff;border-bottom:1px solid #DADCE0}
-.mph button{width:34px;height:34px;border-radius:50%;border:1px solid #DADCE0;background:#fff;color:#3C4043;font-size:14px}
+.mph{display:flex;align-items:center;justify-content:space-between;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;font:700 13px Anuphan,Montserrat,sans-serif;background:#fff;border-bottom:1px solid #DADCE0}
+.mph button{width:32px;height:32px;border-radius:50%;border:1px solid #DADCE0;background:#fff;color:#3C4043;font-size:13px}
 #mpm{flex:1;min-height:0;position:relative}
-#mpl{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-top:1px solid #DADCE0;background:#fff;-webkit-overflow-scrolling:touch}
-#mpl button{flex:none;display:flex;align-items:center;gap:6px;min-height:38px;padding:3px 10px 3px 4px;border-radius:999px;border:1.5px solid #DADCE0;background:#fff;color:#202124;font:600 12px Anuphan,Montserrat,sans-serif;white-space:nowrap}
+#mps{position:absolute;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%);z-index:3;max-width:86%;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.95);box-shadow:0 1px 6px rgba(60,64,67,.35);font:600 12px Anuphan,sans-serif;color:#3C4043;pointer-events:none;text-align:center}
+#mps:empty{display:none}
+#mpt{position:absolute;left:10px;bottom:calc(22px + env(safe-area-inset-bottom));z-index:3;width:44px;height:44px;border-radius:50%;border:0;background:#fff;box-shadow:0 1px 6px rgba(60,64,67,.45);display:grid;place-items:center}
+#mpt.on{background:#E8F0FE}
+#mpp{position:absolute;left:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:3;display:none;flex-direction:column;gap:4px;max-width:calc(100% - 20px);max-height:56vh;padding:8px;border-radius:14px;background:#fff;box-shadow:0 2px 12px rgba(60,64,67,.4)}
+#mpp.open{display:flex}
+#mpl{display:flex;flex-direction:column;gap:5px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#mpl button{flex:none;display:flex;align-items:center;gap:8px;min-height:40px;padding:3px 12px 3px 4px;border-radius:999px;border:1.5px solid #DADCE0;background:#fff;color:#202124;font:600 12px Anuphan,Montserrat,sans-serif;white-space:nowrap;text-align:left}
+#mpl button span{flex:1}
 #mpl button.off{opacity:.4}
 #mpl button i{width:28px;height:28px;border-radius:50%;background:var(--bc,#fff);border:2px solid var(--bc,#fff);display:grid;place-items:center;overflow:hidden;font-style:normal}
 #mpl button i img{width:100%;height:100%;object-fit:contain}
 #mpl button small{font:500 11px Montserrat,sans-serif;color:#5F6368}
-#mps{padding:2px 12px calc(8px + env(safe-area-inset-bottom));font-size:11px;color:#5F6368;background:#fff}
+#mpn{font-size:10.5px;color:#5F6368;padding:2px 4px 0;max-width:230px;line-height:1.35}
 .maplibregl-popup .maplibregl-popup-content{background:#fff;color:#202124;border:0;border-radius:12px;font:700 13px Anuphan,sans-serif;padding:8px 12px;box-shadow:0 2px 12px rgba(60,64,67,.35)}.maplibregl-popup .maplibregl-popup-content span{color:#5F6368;font-weight:400;font-size:12px}
 .maplibregl-popup .maplibregl-popup-content a.nv{display:flex;align-items:center;justify-content:center;margin-top:8px;min-height:38px;padding:0 14px;border-radius:999px;background:#1A73E8;color:#fff;font:700 13px Anuphan,sans-serif;text-decoration:none}
 .maplibregl-ctrl-group{background:#fff!important;border-radius:10px!important;box-shadow:0 1px 6px rgba(60,64,67,.35)!important}
@@ -187,7 +194,7 @@ body.hasmap header{padding-right:84px}
 <section class="c done" id="dn"><div class="ck">✓</div><h2>ส่งหมุดเรียบร้อย</h2><p id="dm">ทีมงานจะเห็นหมุดนี้ใน VANTAGE</p><button class="btn go" id="again" type="button">ส่งหมุดต่อ</button></section>
 </div>
 
-<div id="mp" hidden><div class="mph"><b>แผนที่คู่แข่ง · VANTAGE</b><button type="button" id="mpx" aria-label="ปิด">✕</button></div><div id="mpm"></div><div id="mpl"></div><div id="mps">กำลังโหลดแผนที่…</div></div>
+<div id="mp" hidden><div class="mph"><b>แผนที่คู่แข่ง · VANTAGE</b><button type="button" id="mpx" aria-label="ปิด">✕</button></div><div id="mpm"></div><div id="mps">กำลังโหลดแผนที่…</div><button type="button" id="mpt" aria-label="ชั้นข้อมูล"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3C4043" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></button><div id="mpp"><div id="mpl"></div><div id="mpn"></div></div></div>
 <div class="bar" id="bar"><div><div class="st" id="st" role="status" aria-live="polite"></div><button class="btn go" id="go" type="button" disabled>ส่งหมุด</button></div></div>
 
 <script>
@@ -409,7 +416,7 @@ function mpOpen() {
   $('mps').textContent = 'กำลังโหลดแผนที่…';
   mpLoad(function () { (MP.st ? Promise.resolve(MP.st) : fetch('mapstyle.json?v=r174r').then(function (r) { return r.json(); })).then(function (st) { MP.st = st; mpData(mpBuild); }).catch(function () { $('mps').textContent = 'โหลดแผนที่ไม่ได้ — ลองใหม่'; }); });
 }
-function mpClose() { $('mp').hidden = true; document.body.style.overflow = ''; }
+function mpClose() { $('mpp').classList.remove('open'); $('mpt').classList.remove('on'); $('mp').hidden = true; document.body.style.overflow = ''; }
 function mpBuild(d) {
   var feats = [], cnt = {}, names = {}; V.brands.forEach(function (b) { names[b.k] = b.n; });
   d.b.forEach(function (g) { cnt[g.k] = g.n; MP.on[g.k] = true; g.r.forEach(function (r) { feats.push({ type: 'Feature', properties: { k: g.k, n: r[2] }, geometry: { type: 'Point', coordinates: [r[1], r[0]] } }); }); });
@@ -434,7 +441,7 @@ function mpBuild(d) {
       m.on('click', 'c', function (e) { show(e, false); }); m.on('click', 'mine', function (e) { show(e, true); });
       ['c', 'mine'].forEach(function (id) { m.on('mouseenter', id, function () { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', id, function () { m.getCanvas().style.cursor = ''; }); });
       mpMineDraw(); mpMine();
-      $('mps').textContent = 'ข้อมูลอ้างอิงจาก VANTAGE · อาจไม่ครบทุกสาขา · แตะหมุดเพื่อดูชื่อร้าน' + (d.asof ? ' · ข้อมูล ' + d.asof : ''); }
+      $('mps').textContent = ''; $('mpn').textContent = 'ข้อมูลอ้างอิงจาก VANTAGE · อาจไม่ครบทุกสาขา' + (d.asof ? ' · ข้อมูล ' + d.asof : ''); }
     ks.forEach(function (k) { mpImg(k, false, function (img, R) { m.addImage('ox-' + k, img, { pixelRatio: R }); fin(); }); mpImg(k, true, function (img, R) { m.addImage('me-' + k, img, { pixelRatio: R }); fin(); }); });
   });
   var L = $('mpl'); L.innerHTML = '';
@@ -450,6 +457,7 @@ function mpBuild(d) {
     L.appendChild(e);
   });
 }
+$('mpt').onclick = function () { var o = $('mpp').classList.toggle('open'); $('mpt').classList.toggle('on', o); };
 $('mapb').onclick = mpOpen; $('mpx').onclick = mpClose;
 function initG() {
   if (S.sess) return;
