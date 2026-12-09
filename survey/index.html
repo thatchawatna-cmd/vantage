@@ -142,7 +142,7 @@ body.hasmap header{padding-right:84px}
 #mpl button i img{width:100%;height:100%;object-fit:contain}
 #mpl button small{font:500 11px Montserrat,sans-serif;color:#5F6368}
 #mpn{font-size:10.5px;color:#5F6368;padding:2px 4px 0;max-width:230px;line-height:1.35}
-.maplibregl-popup .maplibregl-popup-content{background:#fff;color:#202124;border:0;border-radius:12px;font:700 13px Anuphan,sans-serif;padding:8px 12px;box-shadow:0 2px 12px rgba(60,64,67,.35)}.maplibregl-popup .maplibregl-popup-content span{color:#5F6368;font-weight:400;font-size:12px}
+.maplibregl-popup .maplibregl-popup-content{background:#fff;color:#202124;border:0;border-radius:12px;font:700 13px Anuphan,sans-serif;padding:8px 12px;box-shadow:0 2px 12px rgba(60,64,67,.35)}.maplibregl-popup .maplibregl-popup-content span{color:#5F6368;font-weight:400;font-size:12px;white-space:pre-line}
 .maplibregl-popup .maplibregl-popup-content a.nv{display:flex;align-items:center;justify-content:center;margin-top:8px;min-height:38px;padding:0 14px;border-radius:999px;background:#1A73E8;color:#fff;font:700 13px Anuphan,sans-serif;text-decoration:none}
 .maplibregl-ctrl-group{background:#fff!important;border-radius:10px!important;box-shadow:0 1px 6px rgba(60,64,67,.35)!important}
 .maplibregl-ctrl-attrib{background:rgba(255,255,255,.8)!important}
@@ -371,7 +371,7 @@ function picBtn() {
 var MP = { m: null, d: null, on: {}, mine: [], st: null };
 // สร้างภาพหมุดแบบเดียวกับ VANTAGE: ป้ายขาวมุมมน + โลโก้ + เงา (029_r160.js)
 function mpRR(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-function mpImg(k, mine, done) {
+function mpImg(k, mine, done, gray) {
   var im = new Image(); im.onload = function () {
     var R = 2, W = mine ? 38 : 30, H = mine ? 46 : 30, cv = document.createElement('canvas'); cv.width = W * R; cv.height = H * R; var g = cv.getContext('2d'); g.scale(R, R);
     if (mine) {
@@ -381,7 +381,9 @@ function mpImg(k, mine, done) {
       g.save(); g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 3; g.shadowOffsetY = 1; mpRR(g, 3, 3, 24, 24, 6.5); g.fillStyle = '#FFFFFF'; g.fill(); g.restore();
       g.save(); mpRR(g, 4.5, 4.5, 21, 21, 5); g.clip(); g.fillStyle = '#FFFFFF'; g.fillRect(4.5, 4.5, 21, 21); g.drawImage(im, 4.5, 4.5, 21, 21); g.restore();
     }
-    done(g.getImageData(0, 0, W * R, H * R), R);
+    var id = g.getImageData(0, 0, W * R, H * R);
+    if (gray) { var q = id.data; for (var i = 0; i < q.length; i += 4) { var y = 0.3 * q[i] + 0.59 * q[i + 1] + 0.11 * q[i + 2]; q[i] = q[i + 1] = q[i + 2] = y; } }   // เข้าแล้ว = โลโก้ขาวดำ
+    done(id, R);
   }; im.src = LG[k] || '';
 }
 function mpLoad(cb) {
@@ -391,11 +393,19 @@ function mpLoad(cb) {
 }
 function mpData(cb) {
   if (MP.d) { cb(MP.d); return; }
-  try { var c = JSON.parse(lsGet('vsv_mapd') || 'null'); if (c && Date.now() - c.t < 6 * 36e5 && c.d && c.d.b) { MP.d = c.d; cb(c.d); return; } } catch (e) {}
+  try { var c = JSON.parse(lsGet('vsv_mapd') || 'null'); if (c && Date.now() - c.t < 3 * 6e4 && c.d && c.d.b) { MP.d = c.d; cb(c.d); return; } } catch (e) {}
   api({ act: 'map', sess: S.sess }).then(function (x) {
     if (!x || !x.ok) { $('mps').textContent = String(x && x.error || 'โหลดข้อมูลไม่สำเร็จ').replace(/^AUTH: */, ''); return; }
-    MP.d = x; try { localStorage.setItem('vsv_mapd', JSON.stringify({ t: Date.now(), d: x })); } catch (e) {} cb(x);
+    MP.d = x; MP.t = Date.now(); try { localStorage.setItem('vsv_mapd', JSON.stringify({ t: Date.now(), d: x })); } catch (e) {} cb(x);
   }).catch(function () { $('mps').textContent = 'เชื่อมต่อไม่ได้ — ลองใหม่'; });
+}
+function mpRefresh() {   // เปิดซ้ำ: ถ้าข้อมูลเก่ากว่า 2 นาที ดึงใหม่ (สาขาที่เพิ่งมีคนเข้าจะเป็นขาวดำ)
+  if (!MP.m || Date.now() - (MP.t || 0) < 12e4) return; MP.t = Date.now();
+  api({ act: 'map', sess: S.sess }).then(function (x) {
+    if (!x || !x.ok || !MP.m.getSource('c')) return; MP.d = x; try { localStorage.setItem('vsv_mapd', JSON.stringify({ t: Date.now(), d: x })); } catch (e) {}
+    var f = []; x.b.forEach(function (g) { g.r.forEach(function (r) { f.push({ type: 'Feature', properties: { k: g.k, n: r[2], v: r[3] || 0 }, geometry: { type: 'Point', coordinates: [r[1], r[0]] } }); }); });
+    MP.m.getSource('c').setData({ type: 'FeatureCollection', features: f });
+  }).catch(function () {});
 }
 function mpMine() { api({ act: 'mine', sess: S.sess }).then(function (x) { if (x && x.ok) { MP.mine = x.r || []; mpMineDraw(); } }).catch(function () {}); }
 function mpMineDraw() {
@@ -411,14 +421,14 @@ function mpWarm() {
 }
 function mpOpen() {
   $('mp').hidden = false; document.body.style.overflow = 'hidden';
-  if (MP.m) { MP.m.resize(); mpMine(); return; }
+  if (MP.m) { MP.m.resize(); mpMine(); mpRefresh(); return; }
   $('mps').textContent = 'กำลังโหลดแผนที่…';
   mpLoad(function () { (MP.st ? Promise.resolve(MP.st) : fetch('mapstyle.json?v=r174r').then(function (r) { return r.json(); })).then(function (st) { MP.st = st; mpData(mpBuild); }).catch(function () { $('mps').textContent = 'โหลดแผนที่ไม่ได้ — ลองใหม่'; }); });
 }
 function mpClose() { $('mpp').classList.remove('open'); $('mpt').classList.remove('on'); $('mp').hidden = true; document.body.style.overflow = ''; }
 function mpBuild(d) {
   var feats = [], cnt = {}, names = {}; V.brands.forEach(function (b) { names[b.k] = b.n; });
-  d.b.forEach(function (g) { cnt[g.k] = g.n; MP.on[g.k] = true; g.r.forEach(function (r) { feats.push({ type: 'Feature', properties: { k: g.k, n: r[2] }, geometry: { type: 'Point', coordinates: [r[1], r[0]] } }); }); });
+  d.b.forEach(function (g) { cnt[g.k] = g.n; MP.on[g.k] = true; g.r.forEach(function (r) { feats.push({ type: 'Feature', properties: { k: g.k, n: r[2], v: r[3] || 0 }, geometry: { type: 'Point', coordinates: [r[1], r[0]] } }); }); });
   var ctr = [100.9, 13.2], z = 5.2; if (S.lat != null) { ctr = [S.lng, S.lat]; z = 14; }
   var style = { version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf', sources: { osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' }, th: { type: 'geojson', data: MP.st.mask }, th2: { type: 'geojson', data: MP.st.line } }, layers: MP.st.layers.filter(function (l) { return !/^o-(building|path|hn|rail-dash|waterway-name|road-name2|bridge-case|transit|ferry)$/.test(l.id); }) };
   var m = new maplibregl.Map({ container: 'mpm', style: style, center: ctr, zoom: z, attributionControl: false, fadeDuration: 0, maxPitch: 0, pitchWithRotate: false, dragRotate: false, minZoom: 5, maxZoom: 18, maxBounds: [[94, 4], [107, 22]], pixelRatio: Math.min(window.devicePixelRatio || 1, 2), renderWorldCopies: false, cancelPendingTileRequestsWhileZooming: true, maxTileCacheSize: 60 });
@@ -431,17 +441,17 @@ function mpBuild(d) {
     try { geo.trigger(); } catch (e) {}   // เปิดมาแล้วโชว์ตำแหน่งตัวเองทันที (ถ้าอนุญาต GPS)
     m.addSource('c', { type: 'geojson', data: { type: 'FeatureCollection', features: feats } });
     m.addSource('mine', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-    var ks = Object.keys(cnt), left = ks.length * 2;
+    var ks = Object.keys(cnt), left = ks.length * 3;
     function fin() { if (--left > 0) return; m.addLayer({ id: 'cd', type: 'circle', source: 'c', maxzoom: 7, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 1.6, 7, 3], 'circle-color': ['match', ['get', 'k'], 'cj', BCOL.cj, 'lw', BCOL.lw, 'td', BCOL.td, 'bc', BCOL.bc, 'lg', BCOL.lg, 'lt', BCOL.lt, BCOL.mx], 'circle-opacity': 0.9 } });
-      m.addLayer({ id: 'c', type: 'symbol', source: 'c', minzoom: 7, layout: { 'icon-image': ['concat', 'ox-', ['get', 'k']], 'icon-size': CZ, 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
+      m.addLayer({ id: 'c', type: 'symbol', source: 'c', minzoom: 7, layout: { 'icon-image': ['concat', 'ox-', ['get', 'k'], ['case', ['==', ['get', 'v'], 0], '', 'g']], 'icon-size': CZ, 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
       m.addLayer({ id: 'mine', type: 'symbol', source: 'mine', layout: { 'icon-image': ['concat', 'me-', ['get', 'k']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 5, 0.7, 12, 0.95, 16, 1.15], 'icon-anchor': 'bottom', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'symbol-sort-key': 9 } });
       var pop = null;
-      function show(e, own) { var f = e.features && e.features[0]; if (!f) return; if (pop) pop.remove(); pop = new maplibregl.Popup({ closeButton: false, offset: own ? 30 : 14 }).setLngLat(f.geometry.coordinates).setHTML('<b></b><br><span></span><a class="nv" target="_blank" rel="noopener">นำทางใน Google Maps</a>').addTo(m); var el = pop.getElement(); var co = f.geometry.coordinates; el.querySelector('a.nv').href = 'https://www.google.com/maps/dir/?api=1&destination=' + co[1] + ',' + co[0] + '&travelmode=driving'; el.querySelector('b').textContent = names[f.properties.k] || '-'; el.querySelector('span').textContent = (f.properties.n || '-') + (own ? ' · หมุดของฉัน' + (f.properties.at ? ' · ' + f.properties.at : '') : ''); }
+      function show(e, own) { var f = e.features && e.features[0]; if (!f) return; if (pop) pop.remove(); pop = new maplibregl.Popup({ closeButton: false, offset: own ? 30 : 14 }).setLngLat(f.geometry.coordinates).setHTML('<b></b><br><span></span><a class="nv" target="_blank" rel="noopener">นำทางใน Google Maps</a>').addTo(m); var el = pop.getElement(); var co = f.geometry.coordinates; el.querySelector('a.nv').href = 'https://www.google.com/maps/dir/?api=1&destination=' + co[1] + ',' + co[0] + '&travelmode=driving'; el.querySelector('b').textContent = names[f.properties.k] || '-'; el.querySelector('span').textContent = (f.properties.n || '-') + (own ? ' · หมุดของฉัน' + (f.properties.at ? ' · ' + f.properties.at : '') : '') + (!own && f.properties.v ? '\n✓ ทีมเข้าแล้ว ' + f.properties.v : ''); }
       m.on('click', 'c', function (e) { show(e, false); }); m.on('click', 'mine', function (e) { show(e, true); });
       ['c', 'mine'].forEach(function (id) { m.on('mouseenter', id, function () { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', id, function () { m.getCanvas().style.cursor = ''; }); });
       mpMineDraw(); mpMine();
       $('mps').textContent = ''; $('mpn').textContent = 'ข้อมูลอ้างอิงจาก VANTAGE · อาจไม่ครบทุกสาขา'; }
-    ks.forEach(function (k) { mpImg(k, false, function (img, R) { m.addImage('ox-' + k, img, { pixelRatio: R }); fin(); }); mpImg(k, true, function (img, R) { m.addImage('me-' + k, img, { pixelRatio: R }); fin(); }); });
+    ks.forEach(function (k) { mpImg(k, false, function (img, R) { m.addImage('ox-' + k, img, { pixelRatio: R }); fin(); }); mpImg(k, false, function (img, R) { m.addImage('ox-' + k + 'g', img, { pixelRatio: R }); fin(); }, true); mpImg(k, true, function (img, R) { m.addImage('me-' + k, img, { pixelRatio: R }); fin(); }); });
   });
   var L = $('mpl'); L.innerHTML = '';
   var me = document.createElement('button'); me.type = 'button'; me.id = 'mpMine'; me.style.display = 'none'; me.style.setProperty('--bc', '#35D0FF');
@@ -547,7 +557,7 @@ $('go').onclick = function () {
         return fail('ส่งไม่สำเร็จ: ' + m.replace(/^AUTH:\s*/, '') + ' — ข้อมูลยังอยู่');
       }
       if (r.sess) { S.sess = r.sess; lsSet('vsv_sess', r.sess); }
-      S.busy = false; $('st').textContent = ''; $('fm').style.display = 'none'; $('bar').style.display = 'none'; $('dn').style.display = 'block';
+      S.busy = false; $('st').textContent = ''; $('fm').style.display = 'none'; $('bar').style.display = 'none'; $('dn').style.display = 'block'; MP.t = 0; MP.d = null; try { localStorage.removeItem('vsv_mapd'); } catch (e) {}
       $('dm').textContent = r.dup ? 'หมุดนี้เคยส่งแล้ว (ไม่สร้างซ้ำ)' : 'ทีมงานจะเห็นหมุดนี้ใน VANTAGE'; window.scrollTo(0, 0);
     }).catch(function () { fail('ส่งไม่สำเร็จ: เชื่อมต่อไม่ได้ — กดส่งอีกครั้งได้ (ข้อมูลยังอยู่)'); });
 };
