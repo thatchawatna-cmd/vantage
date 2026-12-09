@@ -399,7 +399,7 @@ function mpOpen() {
   $('mp').hidden = false; document.body.style.overflow = 'hidden';
   if (MP.m) { MP.m.resize(); mpMine(); return; }
   $('mps').textContent = 'กำลังโหลดแผนที่…';
-  mpLoad(function () { fetch('mapstyle.json').then(function (r) { return r.json(); }).then(function (st) { MP.st = st; mpData(mpBuild); }).catch(function () { $('mps').textContent = 'โหลดแผนที่ไม่ได้ — ลองใหม่'; }); });
+  mpLoad(function () { fetch('mapstyle.json?v=r174r').then(function (r) { return r.json(); }).then(function (st) { MP.st = st; mpData(mpBuild); }).catch(function () { $('mps').textContent = 'โหลดแผนที่ไม่ได้ — ลองใหม่'; }); });
 }
 function mpClose() { $('mp').hidden = true; document.body.style.overflow = ''; }
 function mpBuild(d) {
