@@ -85,7 +85,7 @@ textarea{min-height:92px;resize:vertical}
 <section class="c"><div class="h"><em id="e2">2</em>ตำแหน่งร้าน</div>
   <button class="btn" id="gps" type="button">📍 ยืนอยู่หน้าร้าน · กดใช้ตำแหน่งปัจจุบัน</button>
   <div class="m" id="gm">ยังไม่ได้ระบุตำแหน่ง</div>
-  <div class="m">ยืนอยู่หน้าร้านแล้วกดปุ่ม · ถ้าค่าความแม่นยำสูงเกินไป ให้ขยับไปที่โล่งแล้วกดใหม่</div></section>
+  <div class="m">ต้องยืนอยู่หน้าสาขาแล้วกดปุ่มนี้เท่านั้น (กรอกย้อนหลังไม่ได้) · รับเฉพาะตำแหน่งสดที่แม่นยำ ±30 ม. และใช้ได้ภายใน 5 นาที ถ้าไม่แม่น ให้ขยับไปที่โล่งแล้วกดใหม่</div></section>
 
 <section class="c"><div class="h"><em class="d">3</em>ชื่อสาขา <span>ไม่บังคับ</span></div><input type="text" id="nm" maxlength="80" aria-label="ชื่อสาขา" placeholder="เช่น ถนนสุขุมวิท 21"></section>
 
@@ -154,7 +154,7 @@ function ptDraw() {
   });
 }
 var $ = function (i) { return document.getElementById(i); };
-var S = { cnt: {}, pts: [], media: null, sess: '', tok: '', k: '', lat: null, lng: null, acc: 0, photos: [], cid: null, busy: false };
+var S = { posAt: 0, cnt: {}, pts: [], media: null, sess: '', tok: '', k: '', lat: null, lng: null, acc: 0, photos: [], cid: null, busy: false };
 function newCid() { S.cid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 newCid();
 
@@ -179,7 +179,7 @@ function chk() {
   $('pg').style.width = ((u ? 20 : 0) + (a ? 25 : 0) + (b ? 25 : 0) + (m ? 15 : 0) + (S.photos.length >= 6 ? 15 : 0)) + '%';
   $('go').disabled = S.busy || !(u && a && b && m && ptsOk() && S.photos.length >= 6);
 }
-function setPos(la, lo, acc, txt) { S.lat = la; S.lng = lo; S.acc = acc || 0; $('gm').className = 'm ok'; $('gm').textContent = '✓ ' + txt + ' · ' + la.toFixed(5) + ', ' + lo.toFixed(5); chk(); }
+function setPos(la, lo, acc, txt) { S.posAt = Date.now(); S.lat = la; S.lng = lo; S.acc = acc || 0; $('gm').className = 'm ok'; $('gm').textContent = '✓ ' + txt + ' · ' + la.toFixed(5) + ', ' + lo.toFixed(5); chk(); }
 function posErr(t) { $('gm').className = 'm er'; $('gm').textContent = t; }
 
 // เข้าสู่ระบบด้วย Google (ID token ส่งไปตรวจที่ Server ทุกครั้งที่ส่ง · ไม่เก็บรหัสผ่าน)
@@ -258,10 +258,11 @@ window.addEventListener('load', function () {
 
 // GPS เท่านั้น (ไม่มีให้พิมพ์พิกัดเอง) · อ่านต่อเนื่องสูงสุด 25 วิ แล้วเลือกค่าที่แม่นที่สุด · ยอมรับเมื่อ ±30 ม. ทันที หรือ ≤ ±50 ม. เมื่อครบเวลา
 var GP = { id: null, t: 0, best: null };
+var POS_TTL = 300000; // ตำแหน่งใช้ได้ 5 นาที หลังจากนั้นต้องกดใช้ตำแหน่งใหม่ที่หน้าร้าน
 function gpStop() { if (GP.id !== null) { navigator.geolocation.clearWatch(GP.id); GP.id = null; } clearTimeout(GP.t); $('gps').disabled = false; }
 function gpDone() {
   var b = GP.best; gpStop();
-  if (b && b.coords.accuracy <= 50) { setPos(b.coords.latitude, b.coords.longitude, b.coords.accuracy, 'ล็อกตำแหน่งแล้ว (แม่นยำ ±' + Math.round(b.coords.accuracy) + ' ม.)'); $('gps').textContent = '📍 ถ่ายตำแหน่งใหม่'; }
+  if (b && b.coords.accuracy <= 30) { setPos(b.coords.latitude, b.coords.longitude, b.coords.accuracy, 'ล็อกตำแหน่งแล้ว (แม่นยำ ±' + Math.round(b.coords.accuracy) + ' ม.)'); $('gps').textContent = '📍 ถ่ายตำแหน่งใหม่'; }
   else { S.lat = S.lng = null; chk(); posErr(b ? 'สัญญาณ GPS ยังไม่แม่นพอ (±' + Math.round(b.coords.accuracy) + ' ม.) — ขยับไปที่โล่ง แล้วกดใหม่' : 'ไม่ได้ตำแหน่ง — กดใหม่อีกครั้ง'); }
 }
 $('gps').onclick = function () {
@@ -277,6 +278,14 @@ $('gps').onclick = function () {
   }, { enableHighAccuracy: true, maximumAge: 0, timeout: 25000 });
   GP.t = setTimeout(gpDone, 25000);
 };
+
+// ตำแหน่งหมดอายุ (เกิน 5 นาที) → ล้างทิ้ง ต้องกดใช้ตำแหน่งใหม่ที่หน้าร้าน
+setInterval(function () {
+  if (S.lat != null && Date.now() - S.posAt > POS_TTL) {
+    S.lat = S.lng = null; $('gps').textContent = '📍 ยืนอยู่หน้าร้าน · กดใช้ตำแหน่งปัจจุบัน';
+    $('gm').className = 'm er'; $('gm').textContent = 'ตำแหน่งหมดอายุ (เกิน 5 นาที) — ยืนอยู่หน้าสาขาแล้วกดใช้ตำแหน่งใหม่'; chk();
+  }
+}, 10000);
 
 // รูป: ย่อฝั่งมือถือเป็น JPEG ด้านยาว 1280 px ก่อนส่ง
 function shrink(file, cb) {
@@ -306,7 +315,7 @@ function draw() {
 $('go').onclick = function () {
   S.busy = true; chk(); $('st').style.color = 'var(--sub)'; $('st').textContent = 'กำลังส่ง…';
   function fail(m) { S.busy = false; chk(); $('st').style.color = 'var(--er)'; $('st').textContent = m; }
-  fetch(CFG.API, { method: 'POST', body: JSON.stringify({ sess: S.sess, token: S.sess ? '' : S.tok, cid: S.cid, k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, name: $('nm').value, media: S.media, pts: S.media ? S.pts : [], cnt: S.media ? S.cnt : {}, ptother: S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: $('nt').value, test: $('ts').checked, photos: S.photos }) })
+  fetch(CFG.API, { method: 'POST', body: JSON.stringify({ sess: S.sess, token: S.sess ? '' : S.tok, cid: S.cid, k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, posAge: Math.round((Date.now() - S.posAt) / 1000), name: $('nm').value, media: S.media, pts: S.media ? S.pts : [], cnt: S.media ? S.cnt : {}, ptother: S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: $('nt').value, test: $('ts').checked, photos: S.photos }) })
     .then(function (r) { return r.json(); }).then(function (r) {
       if (!r || !r.ok) {
         var m = String(r && r.error || 'ไม่ทราบสาเหตุ');
