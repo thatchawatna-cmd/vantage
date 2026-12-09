@@ -81,13 +81,16 @@ function $(i) { return document.getElementById(i); }
 function lsGet(k) { try { var v = localStorage.getItem(k); if (v) return v; } catch (e) {} var m = document.cookie.match(new RegExp('(?:^|; )' + k + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function msg(t, er) { $('msg').hidden = !t; $('msg').innerHTML = '<span class="' + (er ? 'er' : 'm') + '">' + t + '</span>'; }
+// ทีมที่ไม่แสดงในหน้านี้ (Store Management = ทีมพัฒนาระบบหลังบ้าน/ดูข้อมูล ไม่ใช่ทีมสำรวจหน้างาน)
+var HIDE = ['Store Management'];
+function noHide(a) { return (a || []).filter(function (x) { return HIDE.indexOf(x.team) < 0; }); }
 function load() {
   var s = lsGet('vsv_sess');
   if (!s) { msg('ยังไม่ได้เข้าสู่ระบบ — <a href="../">ไปหน้าสำรวจเพื่อเข้าสู่ระบบก่อน</a> แล้วกลับมาหน้านี้', true); return; }
   msg('กำลังโหลด…');
   fetch(API, { method: 'POST', body: JSON.stringify({ act: 'admin', sess: s }) }).then(function (r) { return r.json(); }).then(function (x) {
     if (!x || !x.ok) { msg(esc(String(x && x.error || 'โหลดไม่สำเร็จ').replace(/^AUTH:\s*/, '')), true); return; }
-    D = x; $('me').textContent = x.me; msg(''); $('dash').hidden = false; init(); draw(); drawOn(x.on); if (!window._t) { window._t = setInterval(poll, 20000); }
+    x.pins = noHide(x.pins); x.on = noHide(x.on); x.teams = (x.teams || []).filter(function (t) { return HIDE.indexOf(t) < 0; }); D = x; $('me').textContent = x.me; msg(''); $('dash').hidden = false; init(); draw(); drawOn(x.on); if (!window._t) { window._t = setInterval(poll, 20000); }
   }).catch(function () { msg('เชื่อมต่อไม่ได้ — ลองรีเฟรช', true); });
 }
 function opts(el, first, arr) { el.innerHTML = '<option value="">' + first + '</option>' + arr.map(function (a) { return '<option>' + esc(a) + '</option>'; }).join(''); }
@@ -178,7 +181,7 @@ function drawOn(a) {
   }).join('') : '<span class="m">ยังไม่มีใครออนไลน์</span>';
 }
 function ping() { var s = lsGet('vsv_sess'); if (s && !document.hidden) fetch(API, { method: 'POST', body: JSON.stringify({ act: 'ping', sess: s, pic: lsGet('vsv_pic') }) }).catch(function () {}); }
-function poll() { var s = lsGet('vsv_sess'); if (!s || document.hidden) return; ping(); fetch(API, { method: 'POST', body: JSON.stringify({ act: 'online', sess: s }) }).then(function (r) { return r.json(); }).then(function (x) { if (x && x.ok) drawOn(x.on); }).catch(function () {}); }
+function poll() { var s = lsGet('vsv_sess'); if (!s || document.hidden) return; ping(); fetch(API, { method: 'POST', body: JSON.stringify({ act: 'online', sess: s }) }).then(function (r) { return r.json(); }).then(function (x) { if (x && x.ok) drawOn(noHide(x.on)); }).catch(function () {}); }
 $('rf').onclick = load; ping(); load();
 </script>
 </body></html>
