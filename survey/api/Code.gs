@@ -27,6 +27,7 @@ function doPost(e) {
     var p = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (p.act === 'login') { var u = verify_(p.token); return out_({ ok: true, email: u.email, pic: u.pic, sess: mkSess_(u.email) }); }
     if (p.act === 'photo') return out_(photo_(p));
+    if (p.act === 'map') return out_(map_(p));
     if (p.act === 'review') return out_(review_(p));
     if (p.act === 'ping') return out_(ping_(p));
     if (p.act === 'online') { var oa = chkSess_(p.sess).email; if (admins_().indexOf(oa) < 0) throw new Error('บัญชีนี้ไม่มีสิทธิ์ Super Admin'); return out_({ ok: true, on: presence_() }); }
@@ -216,6 +217,27 @@ function ping_(p) {
     c.put('PRES', JSON.stringify(m), 21600);
   } finally { lock.releaseLock(); }
   return { ok: true };
+}
+// ===== แผนที่คู่แข่ง VANTAGE (ให้ทีมสำรวจดูตำแหน่งร้านคู่แข่ง · เฉพาะชื่อร้าน+พิกัด ไม่ส่งที่อยู่/เบอร์) =====
+// ข้อมูลจาก comp_base.json ในโฟลเดอร์ VANTAGE_System (ชุดเดียวกับหน้า Back) · ต้องมีเซสชันล็อกอิน
+function map_(p) {
+  chkSess_(p.sess);
+  var it = DriveApp.getFolderById(prop_('FOLDER_ID')).getFilesByName('comp_base.json');
+  if (!it.hasNext()) throw new Error('ยังไม่มีข้อมูลแผนที่');
+  var cb = {}; try { cb = JSON.parse(it.next().getBlob().getDataAsString()); } catch (e) { throw new Error('อ่านข้อมูลแผนที่ไม่ได้'); }
+  var src = { cj: cb.cj, lw: cb.lawson }, x = cb.x || {};
+  ['lg', 'mx', 'td', 'bc', 'lt'].forEach(function (k) { src[k] = x[k]; });
+  var b = [];
+  Object.keys(src).forEach(function (k) {
+    var r = [];
+    (src[k] || []).forEach(function (a) {
+      var la = Number(a[2]), lo = Number(a[3]);
+      if (!(la >= TH.s && la <= TH.n && lo >= TH.w && lo <= TH.e)) return;
+      r.push([Math.round(la * 1e5) / 1e5, Math.round(lo * 1e5) / 1e5, String(a[1] || '').slice(0, 48)]);
+    });
+    if (r.length) b.push({ k: k, n: r.length, r: r });
+  });
+  return { ok: true, asof: String(cb.asof || ''), b: b };
 }
 function presence_() {
   var m = {}; try { m = JSON.parse(CacheService.getScriptCache().get('PRES') || '{}'); } catch (e) {}
