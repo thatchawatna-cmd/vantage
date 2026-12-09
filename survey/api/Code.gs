@@ -201,6 +201,7 @@ function admin_(p) {
     return { id: x.id, k: x.k, lat: x.lat, lng: x.lng, acc: x.acc, media: x.media, pts: x.pts || [], ptc: x.ptc || {}, mt: x.mt || [],
       name: x.name || '', note: x.note || '', test: !!x.test, by: x.by, at: x.at, team: x.team || '', nph: (x.ph || []).length, ph: x.ph || [] };
   });
+  try { var bs = baseSrc_(); pins.forEach(function (x) { var rows = bs.src[x.k] || [], hit = false; for (var i = 0; i < rows.length && !hit; i++) { var la = Number(rows[i][2]), lo = Number(rows[i][3]); if (Math.abs(la - x.lat) > 0.002 || Math.abs(lo - x.lng) > 0.002) continue; if (distM_(la, lo, x.lat, x.lng) <= DUP_M) hit = true; } x.nw = !hit; }); } catch (e5) {}
   return { ok: true, me: me.email, on: presence_(), rv: reviews_(), upd: db.upd || '', brands: Object.keys(BRANDS), teams: TEAMS, pins: pins };
 }
 function admins_() { return prop_('SUPER_ADMINS').toLowerCase().split(',').map(function (x) { return x.trim(); }).filter(Boolean); }
@@ -222,28 +223,40 @@ function ping_(p) {
 // ===== แผนที่คู่แข่ง VANTAGE (ให้ทีมสำรวจดูตำแหน่งร้านคู่แข่ง · เฉพาะชื่อร้าน+พิกัด ไม่ส่งที่อยู่/เบอร์) =====
 // ข้อมูลจาก comp_base.json ในโฟลเดอร์ VANTAGE_System (ชุดเดียวกับหน้า Back) · ต้องมีเซสชันล็อกอิน
 function map_(p) { chkSess_(p.sess); return mapData_(); }
-var VISIT_DAYS = 90, DUP_M = 80;   // เข้าแล้วนับ 90 วัน · ใกล้สาขาเดิมไม่เกิน 80 ม. = สาขาเดียวกัน (เกณฑ์เดียวกับ Vantage)
+var DUP_M = 80;   // ใกล้สาขาเดิมไม่เกิน 80 ม. = สาขาเดียวกัน (เกณฑ์เดียวกับ Vantage) · เข้าแล้ว = เข้าถาวร ไม่มีวันหมดอายุ
 function distM_(la1, lo1, la2, lo2) {
   var R = 6371000, p1 = la1 * Math.PI / 180, p2 = la2 * Math.PI / 180, dp = p2 - p1, dl = (lo2 - lo1) * Math.PI / 180;
   var h = Math.sin(dp / 2) * Math.sin(dp / 2) + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2);
   return 2 * R * Math.asin(Math.sqrt(h));
 }
-// หมุดที่ทีมส่งมาทั้งหมด (ไม่รวมข้อมูลจำลอง/ที่ถูกปฏิเสธ) — ใช้บอกว่าสาขาไหน "เข้าแล้ว" · ไม่ส่งอีเมล/ชื่อผู้ส่งออกไป
-function teamPins_() {
-  var f = DriveApp.getFolderById(prop_('FOLDER_ID')), pins = [], no = {};
-  var it = f.getFilesByName(FILE); if (it.hasNext()) { try { var j = JSON.parse(it.next().getBlob().getDataAsString()); pins = j.pins || j || []; } catch (e) {} }
-  var it2 = f.getFilesByName('comp_survey_review.json'); try { var rv = it2.hasNext() ? JSON.parse(it2.next().getBlob().getDataAsString()) : {}; no = rv.no || {}; } catch (e2) {}
-  var it3 = f.getFilesByName('comp_survey_ok.json'); try { var ok = it3.hasNext() ? JSON.parse(it3.next().getBlob().getDataAsString()) : {}; Object.keys(ok.no || {}).forEach(function (k) { no[k] = 1; }); } catch (e3) {}
-  return pins.filter(function (p) { return p && !p.test && !no[p.id] && Number(p.lat) >= TH.s && Number(p.lat) <= TH.n && Number(p.lng) >= TH.w && Number(p.lng) <= TH.e; });
+// ผลตรวจของ Super Admin: รวมไฟล์ผลตรวจ (ผ่าน/ไม่ผ่าน) กับไฟล์อนุมัติฝั่ง Vantage → { ok:{id:1}, no:{id:1} } · ไม่ผ่านชนะเสมอ
+function reviewMap_() {
+  var f = DriveApp.getFolderById(prop_('FOLDER_ID')), ok = {}, no = {};
+  var it = f.getFilesByName(REVIEW); try { var m = it.hasNext() ? JSON.parse(it.next().getBlob().getDataAsString('UTF-8')) : {}; Object.keys(m).forEach(function (id) { if (m[id] && m[id].r === 'ok') ok[id] = 1; else if (m[id] && m[id].r === 'bad') no[id] = 1; }); } catch (e) {}
+  var it3 = f.getFilesByName('comp_survey_ok.json'); try { var o = it3.hasNext() ? JSON.parse(it3.next().getBlob().getDataAsString()) : {}; Object.keys(o.ok || {}).forEach(function (id) { ok[id] = 1; }); Object.keys(o.no || {}).forEach(function (id) { no[id] = 1; }); } catch (e3) {}
+  Object.keys(no).forEach(function (id) { delete ok[id]; });
+  return { ok: ok, no: no };
 }
-function mapData_() {
+// หมุดที่ทีมส่งมา (ไม่รวมข้อมูลจำลอง/ที่ถูกปฏิเสธ) · ap=true เมื่อ Super Admin อนุมัติแล้ว
+// เข้าแล้ว = ทุกหมุดที่ไม่ถูกปฏิเสธ (กันทีมไปซ้ำ) · สาขาใหม่ที่ Vantage ไม่เคยมี จะขึ้นแผนที่ต่อเมื่อ ap=true เท่านั้น
+function teamPins_() {
+  var f = DriveApp.getFolderById(prop_('FOLDER_ID')), pins = [], rm = reviewMap_();
+  var it = f.getFilesByName(FILE); if (it.hasNext()) { try { var j = JSON.parse(it.next().getBlob().getDataAsString()); pins = j.pins || j || []; } catch (e) {} }
+  return pins.filter(function (p) { return p && !p.test && !rm.no[p.id] && Number(p.lat) >= TH.s && Number(p.lat) <= TH.n && Number(p.lng) >= TH.w && Number(p.lng) <= TH.e; })
+    .map(function (p) { p.ap = !!rm.ok[p.id]; return p; });
+}
+// ฐานสาขาอ้างอิงต่อแบรนด์ (comp_base.json)
+function baseSrc_() {
   var it = DriveApp.getFolderById(prop_('FOLDER_ID')).getFilesByName('comp_base.json');
   if (!it.hasNext()) throw new Error('ยังไม่มีข้อมูลแผนที่');
   var cb = {}; try { cb = JSON.parse(it.next().getBlob().getDataAsString()); } catch (e) { throw new Error('อ่านข้อมูลแผนที่ไม่ได้'); }
-  var src = { cj: cb.cj, lw: cb.lawson }, x = cb.x || {}, KS = ['cj', 'lw', 'lg', 'mx', 'td', 'bc', 'lt'];
+  var src = { cj: cb.cj, lw: cb.lawson }, x = cb.x || {};
   ['lg', 'mx', 'td', 'bc', 'lt'].forEach(function (k) { src[k] = x[k]; });
+  return { src: src, asof: String(cb.asof || '') };
+}
+function mapData_() {
+  var bs = baseSrc_(), src = bs.src, KS = ['cj', 'lw', 'lg', 'mx', 'td', 'bc', 'lt'];
   var pins = []; try { pins = teamPins_(); } catch (e4) {}
-  var lim = Date.now() - VISIT_DAYS * 864e5;
   var b = [];
   KS.forEach(function (k) {
     var r = [];
@@ -258,19 +271,20 @@ function mapData_() {
         if (Math.abs(r[i][0] - la) > 0.002 || Math.abs(r[i][1] - lo) > 0.002) continue;
         var d = distM_(r[i][0], r[i][1], la, lo); if (d < bd) { bd = d; best = i; }
       }
-      var t = new Date(p.at).getTime(), day = t >= lim ? new Date(t).toISOString().slice(0, 10) : 0;
+      var t = new Date(p.at).getTime(), day = isFinite(t) ? new Date(t).toISOString().slice(0, 10) : 0;
+      if (best < 0 && !p.ap) return;   // สาขาใหม่ที่ Vantage ไม่เคยมี → รอ Super Admin อนุมัติก่อนถึงจะขึ้นแผนที่
       if (best < 0) { r.push([Math.round(la * 1e5) / 1e5, Math.round(lo * 1e5) / 1e5, String(p.name || '').slice(0, 48)]); best = r.length - 1; }   // สาขาใหม่จากทีม = เพิ่มในแผนที่ทันที
       if (day && (r[best].length < 4 || String(day) > String(r[best][3]))) r[best][3] = day;
     });
     if (r.length) b.push({ k: k, n: r.length, r: r });
   });
-  return { ok: true, asof: String(cb.asof || ''), b: b };
+  return { ok: true, asof: bs.asof, b: b };
 }
 // หมุดของผู้ใช้คนนั้นเอง (แสดงบนแผนที่คู่แข่ง) — ส่งเฉพาะของอีเมลตัวเอง
 function mine_(p) {
-  var me = chkSess_(p.sess).email, it = DriveApp.getFolderById(prop_('FOLDER_ID')).getFilesByName(FILE), r = [];
+  var me = chkSess_(p.sess).email, it = DriveApp.getFolderById(prop_('FOLDER_ID')).getFilesByName(FILE), r = [], rm = reviewMap_();
   if (it.hasNext()) { var pins = []; try { pins = JSON.parse(it.next().getBlob().getDataAsString()); } catch (e) {}
-    (pins.pins || pins || []).forEach(function (x) { if (x && String(x.by || '').toLowerCase() === me && x.lat && x.lng) r.push([x.lat, x.lng, x.k, String(x.name || '').slice(0, 48), String(x.at || '').slice(0, 10)]); }); }
+    (pins.pins || pins || []).forEach(function (x) { if (x && String(x.by || '').toLowerCase() === me && x.lat && x.lng) r.push([x.lat, x.lng, x.k, String(x.name || '').slice(0, 48), String(x.at || '').slice(0, 10), rm.ok[x.id] ? 'ok' : rm.no[x.id] ? 'bad' : '']); }); }
   return { ok: true, r: r };
 }
 function presence_() {
