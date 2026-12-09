@@ -134,7 +134,9 @@ body.hasmap header{padding-right:84px}
 #mpl button i img{width:100%;height:100%;object-fit:contain}
 #mpl button small{font:500 11px Montserrat,sans-serif;color:var(--sub)}
 #mps{padding:2px 12px calc(8px + env(safe-area-inset-bottom));font-size:11px;color:var(--sub);background:rgba(16,24,48,.92)}
-.maplibregl-popup-content{background:#101830;color:#E8EEFF;border:1px solid rgba(234,241,255,.15);border-radius:12px;font:600 13px Anuphan,sans-serif;padding:8px 12px}
+.maplibregl-popup-content{background:rgba(16,24,48,.94);color:#E8EEFF;border:1px solid rgba(234,241,255,.15);border-radius:12px;font:700 13px Anuphan,sans-serif;padding:8px 12px;box-shadow:0 8px 24px -8px rgba(0,0,0,.7)}.maplibregl-popup-content span{color:#A9B8D8;font-weight:400;font-size:12px}
+.maplibregl-ctrl-group{background:rgba(16,24,48,.9)!important;border:1px solid rgba(234,241,255,.15);border-radius:10px!important}.maplibregl-ctrl-group button{filter:invert(1) brightness(1.6)}
+.maplibregl-ctrl-attrib{background:rgba(16,24,48,.7)!important;color:#A9B8D8!important}.maplibregl-ctrl-attrib a{color:#A9B8D8!important}
 .maplibregl-popup-tip{display:none}
 </style></head><body class="out noteam"><div class="w">
 <div class="tl"><button type="button" class="adm" id="mapb" aria-label="แผนที่คู่แข่ง" title="แผนที่คู่แข่ง"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button><a class="adm" id="adm" href="admin/" aria-label="Super Admin" title="Super Admin"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg></a></div>
@@ -357,7 +359,22 @@ function picBtn() {
   $('who').appendChild(b);
 }
 // ===== ป๊อปอัปแผนที่คู่แข่ง VANTAGE (โหลดไลบรารี+ข้อมูลตอนกดครั้งแรกเท่านั้น → หน้าหลักไม่หนักขึ้น) =====
-var MP = { m: null, d: null, on: {} };
+var MP = { m: null, d: null, on: {}, mine: [], st: null };
+// สร้างภาพหมุดแบบเดียวกับ VANTAGE: ป้ายขาวมุมมน + โลโก้ + เงา (029_r160.js)
+function mpRR(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function mpImg(k, mine, done) {
+  var im = new Image(); im.onload = function () {
+    var R = 2, W = mine ? 38 : 30, H = mine ? 46 : 30, cv = document.createElement('canvas'); cv.width = W * R; cv.height = H * R; var g = cv.getContext('2d'); g.scale(R, R);
+    if (mine) {
+      g.save(); g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = 4; g.shadowOffsetY = 1.5; g.fillStyle = '#35D0FF'; mpRR(g, 3, 3, 32, 32, 8); g.fill(); g.beginPath(); g.moveTo(13, 34); g.lineTo(19, 43); g.lineTo(25, 34); g.closePath(); g.fill(); g.restore();
+      g.fillStyle = '#FFFFFF'; mpRR(g, 5.5, 5.5, 27, 27, 6); g.fill(); g.save(); mpRR(g, 7, 7, 24, 24, 5); g.clip(); g.drawImage(im, 7, 7, 24, 24); g.restore();
+    } else {
+      g.save(); g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 3; g.shadowOffsetY = 1; mpRR(g, 3, 3, 24, 24, 6.5); g.fillStyle = '#FFFFFF'; g.fill(); g.restore();
+      g.save(); mpRR(g, 4.5, 4.5, 21, 21, 5); g.clip(); g.fillStyle = '#FFFFFF'; g.fillRect(4.5, 4.5, 21, 21); g.drawImage(im, 4.5, 4.5, 21, 21); g.restore();
+    }
+    done(g.getImageData(0, 0, W * R, H * R), R);
+  }; im.src = LG[k] || '';
+}
 function mpLoad(cb) {
   if (window.maplibregl) { cb(); return; }
   var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'; document.head.appendChild(l);
@@ -371,30 +388,47 @@ function mpData(cb) {
     MP.d = x; try { localStorage.setItem('vsv_mapd', JSON.stringify({ t: Date.now(), d: x })); } catch (e) {} cb(x);
   }).catch(function () { $('mps').textContent = 'เชื่อมต่อไม่ได้ — ลองใหม่'; });
 }
+function mpMine() { api({ act: 'mine', sess: S.sess }).then(function (x) { if (x && x.ok) { MP.mine = x.r || []; mpMineDraw(); } }).catch(function () {}); }
+function mpMineDraw() {
+  var m = MP.m; if (!m || !m.getSource || !m.getSource('mine')) return;
+  m.getSource('mine').setData({ type: 'FeatureCollection', features: MP.mine.map(function (r) { return { type: 'Feature', properties: { k: r[2], n: r[3], at: r[4], mine: 1 }, geometry: { type: 'Point', coordinates: [r[1], r[0]] } }; }) });
+  var c = $('mpMine'); if (c) { c.style.display = MP.mine.length ? '' : 'none'; c.querySelector('small').textContent = MP.mine.length; }
+}
 function mpOpen() {
   $('mp').hidden = false; document.body.style.overflow = 'hidden';
-  if (MP.m) { MP.m.resize(); return; }
+  if (MP.m) { MP.m.resize(); mpMine(); return; }
   $('mps').textContent = 'กำลังโหลดแผนที่…';
-  mpLoad(function () { mpData(mpBuild); });
+  mpLoad(function () { fetch('mapstyle.json').then(function (r) { return r.json(); }).then(function (st) { MP.st = st; mpData(mpBuild); }).catch(function () { $('mps').textContent = 'โหลดแผนที่ไม่ได้ — ลองใหม่'; }); });
 }
 function mpClose() { $('mp').hidden = true; document.body.style.overflow = ''; }
 function mpBuild(d) {
   var feats = [], cnt = {}, names = {}; V.brands.forEach(function (b) { names[b.k] = b.n; });
   d.b.forEach(function (g) { cnt[g.k] = g.n; MP.on[g.k] = true; g.r.forEach(function (r) { feats.push({ type: 'Feature', properties: { k: g.k, n: r[2] }, geometry: { type: 'Point', coordinates: [r[1], r[0]] } }); }); });
-  var ctr = [100.9, 13.2], z = 5.2; if (S.lat != null) { ctr = [S.lng, S.lat]; z = 13; }
-  var m = new maplibregl.Map({ container: 'mpm', style: 'https://tiles.openfreemap.org/styles/dark', center: ctr, zoom: z, attributionControl: false });
+  var ctr = [100.9, 13.2], z = 5.2; if (S.lat != null) { ctr = [S.lng, S.lat]; z = 14; }
+  var style = { version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf', sources: { osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' } }, layers: MP.st };
+  var m = new maplibregl.Map({ container: 'mpm', style: style, center: ctr, zoom: z, attributionControl: false });
   m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right'); m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   MP.m = m;
-  var col = ['match', ['get', 'k']]; Object.keys(BCOL).forEach(function (k) { col.push(k, BCOL[k]); }); col.push('#999');
+  var CZ = ['interpolate', ['linear'], ['zoom'], 4, 0.5, 7, 0.6, 10, 0.76, 13, 0.9, 16, 1.04];   // ขนาดเท่าหมุดใน VANTAGE
   m.on('load', function () {
     m.addSource('c', { type: 'geojson', data: { type: 'FeatureCollection', features: feats } });
-    m.addLayer({ id: 'c', type: 'circle', source: 'c', paint: { 'circle-color': col, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 2.2, 10, 4.5, 15, 8], 'circle-stroke-color': '#06122B', 'circle-stroke-width': 1, 'circle-opacity': 0.92 } });
-    var pop = null;
-    m.on('click', 'c', function (e) { var f = e.features && e.features[0]; if (!f) return; if (pop) pop.remove(); pop = new maplibregl.Popup({ closeButton: false, offset: 10 }).setLngLat(f.geometry.coordinates).setHTML('<b></b><br><span style="color:#A9B8D8;font-weight:400"></span>').addTo(m); pop.getElement().querySelector('b').textContent = f.properties.n || '-'; pop.getElement().querySelector('span').textContent = names[f.properties.k] || ''; });
-    m.on('mouseenter', 'c', function () { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', 'c', function () { m.getCanvas().style.cursor = ''; });
-    $('mps').textContent = 'ข้อมูลอ้างอิงจาก VANTAGE · อาจไม่ครบทุกสาขา · แตะหมุดเพื่อดูชื่อร้าน' + (d.asof ? ' · ข้อมูล ' + d.asof : '');
+    m.addSource('mine', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    var ks = Object.keys(cnt), left = ks.length * 2;
+    function fin() { if (--left > 0) return; m.addLayer({ id: 'c', type: 'symbol', source: 'c', layout: { 'icon-image': ['concat', 'ox-', ['get', 'k']], 'icon-size': CZ, 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
+      m.addLayer({ id: 'mine', type: 'symbol', source: 'mine', layout: { 'icon-image': ['concat', 'me-', ['get', 'k']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 5, 0.7, 12, 0.95, 16, 1.15], 'icon-anchor': 'bottom', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'symbol-sort-key': 9 } });
+      var pop = null;
+      function show(e, own) { var f = e.features && e.features[0]; if (!f) return; if (pop) pop.remove(); pop = new maplibregl.Popup({ closeButton: false, offset: own ? 30 : 14 }).setLngLat(f.geometry.coordinates).setHTML('<b></b><br><span></span>').addTo(m); var el = pop.getElement(); el.querySelector('b').textContent = f.properties.n || '-'; el.querySelector('span').textContent = (names[f.properties.k] || '') + (own ? ' · หมุดของฉัน' + (f.properties.at ? ' · ' + f.properties.at : '') : ''); }
+      m.on('click', 'c', function (e) { show(e, false); }); m.on('click', 'mine', function (e) { show(e, true); });
+      ['c', 'mine'].forEach(function (id) { m.on('mouseenter', id, function () { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', id, function () { m.getCanvas().style.cursor = ''; }); });
+      mpMineDraw(); mpMine();
+      $('mps').textContent = 'ข้อมูลอ้างอิงจาก VANTAGE · อาจไม่ครบทุกสาขา · แตะหมุดเพื่อดูชื่อร้าน' + (d.asof ? ' · ข้อมูล ' + d.asof : ''); }
+    ks.forEach(function (k) { mpImg(k, false, function (img, R) { m.addImage('ox-' + k, img, { pixelRatio: R }); fin(); }); mpImg(k, true, function (img, R) { m.addImage('me-' + k, img, { pixelRatio: R }); fin(); }); });
   });
   var L = $('mpl'); L.innerHTML = '';
+  var me = document.createElement('button'); me.type = 'button'; me.id = 'mpMine'; me.style.display = 'none'; me.style.setProperty('--bc', '#35D0FF');
+  me.innerHTML = '<i>📍</i><span>หมุดของฉัน</span><small>0</small>';
+  me.onclick = function () { var off = me.className !== 'off'; me.className = off ? 'off' : ''; if (m.getLayer('mine')) m.setLayoutProperty('mine', 'visibility', off ? 'none' : 'visible'); };
+  L.appendChild(me);
   V.brands.forEach(function (b) {
     if (!cnt[b.k]) return;
     var e = document.createElement('button'); e.type = 'button'; e.style.setProperty('--bc', BCOL[b.k] || '#fff');

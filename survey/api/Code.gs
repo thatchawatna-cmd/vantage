@@ -28,6 +28,7 @@ function doPost(e) {
     if (p.act === 'login') { var u = verify_(p.token); return out_({ ok: true, email: u.email, pic: u.pic, sess: mkSess_(u.email) }); }
     if (p.act === 'photo') return out_(photo_(p));
     if (p.act === 'map') return out_(map_(p));
+    if (p.act === 'mine') return out_(mine_(p));
     if (p.act === 'review') return out_(review_(p));
     if (p.act === 'ping') return out_(ping_(p));
     if (p.act === 'online') { var oa = chkSess_(p.sess).email; if (admins_().indexOf(oa) < 0) throw new Error('บัญชีนี้ไม่มีสิทธิ์ Super Admin'); return out_({ ok: true, on: presence_() }); }
@@ -238,6 +239,13 @@ function mapData_() {
     if (r.length) b.push({ k: k, n: r.length, r: r });
   });
   return { ok: true, asof: String(cb.asof || ''), b: b };
+}
+// หมุดของผู้ใช้คนนั้นเอง (แสดงบนแผนที่คู่แข่ง) — ส่งเฉพาะของอีเมลตัวเอง
+function mine_(p) {
+  var me = chkSess_(p.sess).email, it = DriveApp.getFolderById(prop_('FOLDER_ID')).getFilesByName(FILE), r = [];
+  if (it.hasNext()) { var pins = []; try { pins = JSON.parse(it.next().getBlob().getDataAsString()); } catch (e) {}
+    (pins.pins || pins || []).forEach(function (x) { if (x && String(x.by || '').toLowerCase() === me && x.lat && x.lng) r.push([x.lat, x.lng, x.k, String(x.name || '').slice(0, 48), String(x.at || '').slice(0, 10)]); }); }
+  return { ok: true, r: r };
 }
 function presence_() {
   var m = {}; try { m = JSON.parse(CacheService.getScriptCache().get('PRES') || '{}'); } catch (e) {}
