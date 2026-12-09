@@ -406,8 +406,9 @@ function mpBuild(d) {
   var feats = [], cnt = {}, names = {}; V.brands.forEach(function (b) { names[b.k] = b.n; });
   d.b.forEach(function (g) { cnt[g.k] = g.n; MP.on[g.k] = true; g.r.forEach(function (r) { feats.push({ type: 'Feature', properties: { k: g.k, n: r[2] }, geometry: { type: 'Point', coordinates: [r[1], r[0]] } }); }); });
   var ctr = [100.9, 13.2], z = 5.2; if (S.lat != null) { ctr = [S.lng, S.lat]; z = 14; }
-  var style = { version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf', sources: { osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' } }, layers: MP.st };
-  var m = new maplibregl.Map({ container: 'mpm', style: style, center: ctr, zoom: z, attributionControl: false });
+  var style = { version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf', sources: { osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' } }, layers: MP.st.filter(function (l) { return !/^o-(building|path|hn|rail-dash|waterway-name|road-name2|bridge-case|transit|ferry)$/.test(l.id); }) };
+  var m = new maplibregl.Map({ container: 'mpm', style: style, center: ctr, zoom: z, attributionControl: false, fadeDuration: 0, maxPitch: 0, pitchWithRotate: false, dragRotate: false, minZoom: 5, maxZoom: 18, maxBounds: [[94, 4], [107, 22]], pixelRatio: Math.min(window.devicePixelRatio || 1, 2), renderWorldCopies: false, cancelPendingTileRequestsWhileZooming: true, maxTileCacheSize: 60 });
+  m.touchZoomRotate.disableRotation();
   m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right'); m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   MP.m = m;
   var CZ = ['interpolate', ['linear'], ['zoom'], 4, 0.5, 7, 0.6, 10, 0.76, 13, 0.9, 16, 1.04];   // ขนาดเท่าหมุดใน VANTAGE
@@ -415,7 +416,8 @@ function mpBuild(d) {
     m.addSource('c', { type: 'geojson', data: { type: 'FeatureCollection', features: feats } });
     m.addSource('mine', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     var ks = Object.keys(cnt), left = ks.length * 2;
-    function fin() { if (--left > 0) return; m.addLayer({ id: 'c', type: 'symbol', source: 'c', layout: { 'icon-image': ['concat', 'ox-', ['get', 'k']], 'icon-size': CZ, 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
+    function fin() { if (--left > 0) return; m.addLayer({ id: 'cd', type: 'circle', source: 'c', maxzoom: 7, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 1.6, 7, 3], 'circle-color': ['match', ['get', 'k'], 'cj', BCOL.cj, 'lw', BCOL.lw, 'td', BCOL.td, 'bc', BCOL.bc, 'lg', BCOL.lg, 'lt', BCOL.lt, BCOL.mx], 'circle-opacity': 0.9 } });
+      m.addLayer({ id: 'c', type: 'symbol', source: 'c', minzoom: 7, layout: { 'icon-image': ['concat', 'ox-', ['get', 'k']], 'icon-size': CZ, 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
       m.addLayer({ id: 'mine', type: 'symbol', source: 'mine', layout: { 'icon-image': ['concat', 'me-', ['get', 'k']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 5, 0.7, 12, 0.95, 16, 1.15], 'icon-anchor': 'bottom', 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'symbol-sort-key': 9 } });
       var pop = null;
       function show(e, own) { var f = e.features && e.features[0]; if (!f) return; if (pop) pop.remove(); pop = new maplibregl.Popup({ closeButton: false, offset: own ? 30 : 14 }).setLngLat(f.geometry.coordinates).setHTML('<b></b><br><span></span><a class="nv" target="_blank" rel="noopener">นำทางใน Google Maps</a>').addTo(m); var el = pop.getElement(); var co = f.geometry.coordinates; el.querySelector('a.nv').href = 'https://www.google.com/maps/dir/?api=1&destination=' + co[1] + ',' + co[0] + '&travelmode=driving'; el.querySelector('b').textContent = f.properties.n || '-'; el.querySelector('span').textContent = (names[f.properties.k] || '') + (own ? ' · หมุดของฉัน' + (f.properties.at ? ' · ' + f.properties.at : '') : ''); }
@@ -434,7 +436,7 @@ function mpBuild(d) {
     if (!cnt[b.k]) return;
     var e = document.createElement('button'); e.type = 'button'; e.style.setProperty('--bc', BCOL[b.k] || '#fff');
     e.innerHTML = '<i><img alt=""></i><span></span><small></small>'; e.querySelector('img').src = LG[b.k] || ''; e.querySelector('span').textContent = b.n; e.querySelector('small').textContent = cnt[b.k].toLocaleString('en-US');
-    e.onclick = function () { MP.on[b.k] = !MP.on[b.k]; e.className = MP.on[b.k] ? '' : 'off'; var a = Object.keys(MP.on).filter(function (k) { return MP.on[k]; }); if (m.getLayer('c')) m.setFilter('c', ['in', ['get', 'k'], ['literal', a]]); };
+    e.onclick = function () { MP.on[b.k] = !MP.on[b.k]; e.className = MP.on[b.k] ? '' : 'off'; var a = Object.keys(MP.on).filter(function (k) { return MP.on[k]; }); var fl = ['in', ['get', 'k'], ['literal', a]]; if (m.getLayer('c')) m.setFilter('c', fl); if (m.getLayer('cd')) m.setFilter('cd', fl); };
     L.appendChild(e);
   });
 }
