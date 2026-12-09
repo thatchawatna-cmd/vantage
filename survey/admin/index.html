@@ -28,6 +28,13 @@ select,input{min-height:42px;padding:0 12px;border-radius:12px;border:1px solid 
 table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
 th{position:sticky;top:0;background:#0B1530;color:var(--sub);font-weight:600}
 td.n{white-space:normal;min-width:200px;max-width:340px}
+.ol{display:flex;flex-wrap:wrap;gap:12px}
+.ol div{display:flex;flex-direction:column;align-items:center;gap:4px;width:64px;text-align:center}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 17px Montserrat,sans-serif;color:#06122B;background:linear-gradient(135deg,#9bd7ff,#6aa8ff);border:3px solid rgba(169,184,216,.35);overflow:hidden;opacity:.6}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.on .av{border-color:#2fd46b;box-shadow:0 0 0 3px rgba(47,212,107,.22);opacity:1}
+.ol small{font-size:10px;color:var(--sub);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2fd46b;margin-right:6px}
 .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;border:1px solid var(--line)}.tag.t1{color:#FFD27A;border-color:#FFD27A}
 a{color:var(--cy)}
 .btn{min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);font:600 14px Anuphan,sans-serif;cursor:pointer}
@@ -38,6 +45,7 @@ a{color:var(--cy)}
 <div><span class="m" id="me"></span> <button class="btn" id="rf" type="button">รีเฟรช</button> <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="../">หน้าสำรวจ</a></div></header>
 <div class="c" id="msg"><span class="m">กำลังโหลด…</span></div>
 <div id="dash" hidden>
+ <div class="c"><h2><span class="dot"></span>ออนไลน์ตอนนี้ <b id="onN" style="color:var(--ok)">0</b> คน <span class="m" id="onS"></span></h2><div class="ol" id="ol"><span class="m">กำลังโหลด…</span></div></div>
  <div class="k" id="kp"></div>
  <div class="g2">
   <div class="c"><h2>หมุดต่อวัน (14 วันล่าสุด)</h2><div id="chD"></div></div>
@@ -66,7 +74,7 @@ function load() {
   msg('กำลังโหลด…');
   fetch(API, { method: 'POST', body: JSON.stringify({ act: 'admin', sess: s }) }).then(function (r) { return r.json(); }).then(function (x) {
     if (!x || !x.ok) { msg(esc(String(x && x.error || 'โหลดไม่สำเร็จ').replace(/^AUTH:\s*/, '')), true); return; }
-    D = x; $('me').textContent = x.me; msg(''); $('dash').hidden = false; init(); draw();
+    D = x; $('me').textContent = x.me; msg(''); $('dash').hidden = false; init(); draw(); drawOn(x.on); if (!window._t) { window._t = setInterval(poll, 20000); }
   }).catch(function () { msg('เชื่อมต่อไม่ได้ — ลองรีเฟรช', true); });
 }
 function opts(el, first, arr) { el.innerHTML = '<option value="">' + first + '</option>' + arr.map(function (a) { return '<option>' + esc(a) + '</option>'; }).join(''); }
@@ -108,5 +116,14 @@ function draw() {
     return '<tr><td>' + fmt(p.at) + '</td><td>' + esc(BN[p.k] || p.k) + (p.test ? ' <span class="tag t1">จำลอง</span>' : '') + '</td><td>' + esc(p.team || '-') + '</td><td>' + esc(p.name || '-') + '</td><td>' + (p.media === true ? 'มี' : p.media === false ? 'ไม่มี' : '-') + '</td><td>' + esc((p.mt || []).join(', ') || '-') + '</td><td class="n">' + esc(p.note || '-') + '</td><td>' + (p.nph || 0) + '</td><td>' + esc(p.by) + '</td><td><a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + p.lat + ',' + p.lng + '">เปิด</a></td></tr>';
   }).join('');
 }
-$('rf').onclick = load; load();
+function drawOn(a) {
+  a = a || []; var n = a.filter(function (x) { return x.on; }).length; $('onN').textContent = n; $('onS').textContent = a.length > n ? '· ออฟไลน์ล่าสุด (6 ชม.) ' + (a.length - n) + ' คน' : '';
+  $('ol').innerHTML = a.length ? a.map(function (x) {
+    var ini = esc((x.e || '?').charAt(0).toUpperCase());
+    return '<div class="' + (x.on ? 'on' : '') + '" title="' + esc(x.e + (x.team ? ' · ' + x.team : '') + (x.on ? ' · ออนไลน์' : ' · ออฟไลน์')) + '"><span class="av">' + (x.pic ? '<img referrerpolicy="no-referrer" alt="" src="' + esc(x.pic) + '" onerror="this.remove()">' : '') + (x.pic ? '' : ini) + '</span><small>' + esc(x.e.split('@')[0]) + '</small></div>';
+  }).join('') : '<span class="m">ยังไม่มีใครออนไลน์</span>';
+}
+function ping() { var s = lsGet('vsv_sess'); if (s && !document.hidden) fetch(API, { method: 'POST', body: JSON.stringify({ act: 'ping', sess: s, pic: lsGet('vsv_pic') }) }).catch(function () {}); }
+function poll() { var s = lsGet('vsv_sess'); if (!s || document.hidden) return; ping(); fetch(API, { method: 'POST', body: JSON.stringify({ act: 'online', sess: s }) }).then(function (r) { return r.json(); }).then(function (x) { if (x && x.ok) drawOn(x.on); }).catch(function () {}); }
+$('rf').onclick = load; ping(); load();
 </script></body></html>

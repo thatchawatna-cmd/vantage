@@ -220,18 +220,22 @@ function enter(email) {
   $('who').className = 'm ok'; $('who').textContent = '✓ ' + (email || 'เข้าสู่ระบบแล้ว'); $('gbtn').style.display = 'none'; $('alt').style.display = 'none';
   var lo = document.createElement('button'); lo.type = 'button'; lo.className = 'lo'; lo.textContent = 'ออกจากระบบ'; lo.onclick = logout; $('who').appendChild(lo);
   document.body.classList.remove('out'); window.scrollTo(0, 0); chk();
+  hb(); if (!window._hb) window._hb = setInterval(hb, 45000);
   api({ act: 'isadmin', sess: S.sess }).then(function (x) { if (x && x.ok && x.admin) $('adm').className = 'adm on'; }).catch(function () {});
 }
 // ออกจากระบบ: ลบเซสชันในเครื่องนี้ แล้วกลับไปหน้าเข้าสู่ระบบ (ไม่ใช้ confirm() เพราะ browser ในแอปมักบล็อก)
+// heartbeat: บอกเซิร์ฟเวอร์ว่ายังออนไลน์ (เฉพาะตอนเปิดหน้าอยู่)
+function hb() { if (!S.sess || document.hidden) return; api({ act: 'ping', sess: S.sess, team: S.team, pic: lsGet('vsv_pic') }).catch(function () {}); }
+document.addEventListener('visibilitychange', function () { if (!document.hidden) hb(); });
 function logout() {
-  lsSet('vsv_sess', ''); lsSet('vsv_em', ''); lsSet('vsv_team', ''); S.sess = ''; S.tok = ''; S.team = '';
+  lsSet('vsv_sess', ''); lsSet('vsv_em', ''); lsSet('vsv_team', ''); lsSet('vsv_pic', ''); S.sess = ''; S.tok = ''; S.team = '';
   try { sessionStorage.removeItem('vsv_nonce'); } catch (e) {}
   location.href = location.pathname;
 }
 function api(o) { return fetch(CFG.API, { method: 'POST', body: JSON.stringify(o) }).then(function (x) { return x.json(); }); }
 function loginDone(x) {
   if (!x || !x.ok) { S.tok = ''; $('who').className = 'm er'; $('who').textContent = String(x && x.error || 'เข้าสู่ระบบไม่สำเร็จ').replace(/^AUTH:\s*/, ''); return; }
-  S.sess = x.sess; lsSet('vsv_sess', x.sess); lsSet('vsv_em', x.email); enter(x.email);
+  S.sess = x.sess; lsSet('vsv_sess', x.sess); lsSet('vsv_em', x.email); lsSet('vsv_pic', x.pic || ''); enter(x.email);
 }
 function loginErr() { S.tok = ''; $('who').className = 'm er'; $('who').textContent = 'เชื่อมต่อไม่ได้ — ลองใหม่อีกครั้ง'; }
 function onCred(r) {
