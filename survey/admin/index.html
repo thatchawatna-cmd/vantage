@@ -73,6 +73,7 @@ a{color:var(--cy)}
  </div>
 </div>
 </div>
+<div class="md" id="md"><div id="mdc"></div></div><div class="zm" id="zm"><img alt=""></div>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbxXE8eBH8ampX05W3IoQOY7618Bayoqy0sZqz_BLCCu46_Yr92hR_z4kxBueXqdaWl2cg/exec';
 var D = null;
@@ -180,5 +181,4 @@ function ping() { var s = lsGet('vsv_sess'); if (s && !document.hidden) fetch(AP
 function poll() { var s = lsGet('vsv_sess'); if (!s || document.hidden) return; ping(); fetch(API, { method: 'POST', body: JSON.stringify({ act: 'online', sess: s }) }).then(function (r) { return r.json(); }).then(function (x) { if (x && x.ok) drawOn(x.on); }).catch(function () {}); }
 $('rf').onclick = load; ping(); load();
 </script>
-<div class="md" id="md"><div id="mdc"></div></div><div class="zm" id="zm"><img alt=""></div>
 </body></html>
