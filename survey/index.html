@@ -54,6 +54,8 @@ textarea{min-height:92px;resize:vertical}
 .dd i{font-style:normal;opacity:.7}.pl{margin-top:8px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(8,14,32,.9)}
 .pl label{display:flex;gap:12px;align-items:center;min-height:48px;padding:0 16px;font-size:15px;color:var(--ink);border-top:1px solid var(--line)}.pl label:first-child{border-top:0}
 .pl input{width:20px;height:20px;accent-color:#35d0ff}#po{margin-top:10px}
+.cr{margin-top:12px;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}.cr b{display:block;margin-bottom:8px;font-size:14px}.cr div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cr div.one{grid-template-columns:1fr}
+.cr select{width:100%;min-height:48px;padding:0 12px;color:var(--ink);font:600 15px Anuphan,Montserrat,sans-serif;background:rgba(8,14,32,.9);border:1.5px solid var(--line);border-radius:12px}.cr select.bad{border-color:#ff6b6b}
 .tg{display:flex;gap:12px;align-items:center;font-size:14px;color:var(--sub)}
 .tg input{width:22px;height:22px;accent-color:var(--cy);flex:none}
 .bar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(6,11,24,0),rgba(6,11,24,.92) 40%)}
@@ -89,7 +91,8 @@ textarea{min-height:92px;resize:vertical}
 <section class="c" id="ptc"><div class="h"><em id="e5">5</em>จุดติดตั้งที่พบ <span>เลือกได้หลายจุด</span></div>
   <button type="button" class="dd" id="pb" aria-expanded="false"><span id="pt">เลือกจุดติดตั้ง</span><i>▾</i></button>
   <div class="pl" id="pl" hidden></div>
-  <input type="text" id="po" maxlength="60" placeholder="ระบุจุดอื่นๆ" aria-label="จุดติดตั้งอื่นๆ" hidden></section>
+  <input type="text" id="po" maxlength="60" placeholder="ระบุจุดอื่นๆ" aria-label="จุดติดตั้งอื่นๆ" hidden>
+  <div id="pc"></div></section>
 
 <section class="c"><div class="h"><em class="d">6</em>รูปถ่าย <span>สูงสุด 3 รูป</span></div>
   <input type="file" id="fi" accept="image/*" capture="environment" multiple hidden>
@@ -116,6 +119,25 @@ var BCOL = { cj: '#fddb01', lw: '#1c4f9c', td: '#ff1000', bc: '#e0007f', lg: '#3
   x.onclick = function () { S.media = x.getAttribute('data-m') === '1'; [].forEach.call($('mc').children, function (y) { var on = y === x; y.className = on ? 'on' : ''; y.setAttribute('aria-pressed', on ? 'true' : 'false'); }); chk(); };
 });
 var PTS = ['Top Shelf', 'Over Vault', 'Open Type', 'หลัง Cashier', 'POS', 'อื่นๆ'];
+// ต้องกรอกจำนวนจุด/จอ ครบทุกจุดติดตั้งที่เลือก (POS ใช้จำนวนจอเท่านั้น เพราะจุด:จอ = 1:1)
+function ptsOk() {
+  if (S.media !== true) return true;
+  if (!S.pts.length) return false;
+  return S.pts.every(function (n) { var c = S.cnt[n] || {}; return c.s && (n === 'POS' || c.p); });
+}
+function opts(max, ph) { var h = '<option value="">' + ph + '</option>'; for (var i = 1; i <= max; i++) h += '<option value="' + i + '">' + i + '</option>'; return h; }
+function cntDraw() {
+  $('pc').innerHTML = S.pts.map(function (n, i) {
+    var pos = n === 'POS';
+    return '<div class="cr"><b>' + n + '</b><div' + (pos ? ' class="one"' : '') + '>' + (pos ? '' : '<select data-n="' + i + '" data-k="p" aria-label="' + n + ' จำนวนจุด">' + opts(20, 'จำนวนจุด') + '</select>') + '<select data-n="' + i + '" data-k="s" aria-label="' + n + ' จำนวนจอ">' + opts(40, 'จำนวนจอ') + '</select></div></div>';
+  }).join('');
+  [].forEach.call($('pc').querySelectorAll('select'), function (sel) {
+    var n = S.pts[sel.getAttribute('data-n')], k = sel.getAttribute('data-k');
+    sel.value = (S.cnt[n] && S.cnt[n][k]) || '';
+    sel.className = sel.value ? '' : 'bad';
+    sel.onchange = function () { S.cnt[n] = S.cnt[n] || {}; S.cnt[n][k] = sel.value; sel.className = sel.value ? '' : 'bad'; chk(); };
+  });
+}
 function ptDraw() {
   $('pl').innerHTML = PTS.map(function (p, i) { return '<label><input type="checkbox" data-i="' + i + '">' + p + '</label>'; }).join('');
   [].forEach.call($('pl').querySelectorAll('input'), function (c) {
@@ -123,12 +145,12 @@ function ptDraw() {
     c.onchange = function () {
       S.pts = PTS.filter(function (p, i) { var x = $('pl').querySelector('[data-i="' + i + '"]'); return x && x.checked; });
       $('pt').textContent = S.pts.length ? S.pts.join(' · ') : 'เลือกจุดติดตั้ง';
-      $('po').hidden = S.pts.indexOf('อื่นๆ') < 0; chk();
+      $('po').hidden = S.pts.indexOf('อื่นๆ') < 0; cntDraw(); chk();
     };
   });
 }
 var $ = function (i) { return document.getElementById(i); };
-var S = { pts: [], media: null, sess: '', tok: '', k: '', lat: null, lng: null, acc: 0, photos: [], cid: null, busy: false };
+var S = { cnt: {}, pts: [], media: null, sess: '', tok: '', k: '', lat: null, lng: null, acc: 0, photos: [], cid: null, busy: false };
 function newCid() { S.cid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 newCid();
 
@@ -141,9 +163,9 @@ V.brands.forEach(function (b) {
 function chk() {
   var a = !!S.k, b = S.lat != null, m = S.media !== null;
   var u = !!(S.tok || S.sess); $('e0').className = u ? 'd' : '';
-  $('e1').className = a ? 'd' : ''; $('e2').className = b ? 'd' : ''; $('e4').className = m ? 'd' : ''; $('ntc').style.display = S.media === false ? 'none' : ''; $('ptc').style.display = S.media === true ? '' : 'none'; $('e5').className = S.pts.length ? 'd' : '';
+  $('e1').className = a ? 'd' : ''; $('e2').className = b ? 'd' : ''; $('e4').className = m ? 'd' : ''; $('ntc').style.display = S.media === false ? 'none' : ''; $('ptc').style.display = S.media === true ? '' : 'none'; $('e5').className = ptsOk() ? 'd' : '';
   $('pg').style.width = ((u ? 20 : 0) + (a ? 25 : 0) + (b ? 25 : 0) + (m ? 15 : 0) + (S.photos.length ? 15 : 0)) + '%';
-  $('go').disabled = S.busy || !(u && a && b && m && (S.media !== true || S.pts.length > 0));
+  $('go').disabled = S.busy || !(u && a && b && m && ptsOk());
 }
 function setPos(la, lo, acc, txt) { S.lat = la; S.lng = lo; S.acc = acc || 0; $('gm').className = 'm ok'; $('gm').textContent = '✓ ' + txt + ' · ' + la.toFixed(5) + ', ' + lo.toFixed(5); chk(); }
 function posErr(t) { $('gm').className = 'm er'; $('gm').textContent = t; }
@@ -272,7 +294,7 @@ function draw() {
 $('go').onclick = function () {
   S.busy = true; chk(); $('st').style.color = 'var(--sub)'; $('st').textContent = 'กำลังส่ง…';
   function fail(m) { S.busy = false; chk(); $('st').style.color = 'var(--er)'; $('st').textContent = m; }
-  fetch(CFG.API, { method: 'POST', body: JSON.stringify({ sess: S.sess, token: S.sess ? '' : S.tok, cid: S.cid, k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, name: $('nm').value, media: S.media, pts: S.media ? S.pts : [], ptother: S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: S.media === false ? '' : $('nt').value, test: $('ts').checked, photos: S.photos }) })
+  fetch(CFG.API, { method: 'POST', body: JSON.stringify({ sess: S.sess, token: S.sess ? '' : S.tok, cid: S.cid, k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, name: $('nm').value, media: S.media, pts: S.media ? S.pts : [], cnt: S.media ? S.cnt : {}, ptother: S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: S.media === false ? '' : $('nt').value, test: $('ts').checked, photos: S.photos }) })
     .then(function (r) { return r.json(); }).then(function (r) {
       if (!r || !r.ok) {
         var m = String(r && r.error || 'ไม่ทราบสาเหตุ');
@@ -287,7 +309,7 @@ $('go').onclick = function () {
 $('pb').onclick = function () { var o = $('pl').hidden; $('pl').hidden = !o; $('pb').setAttribute('aria-expanded', o ? 'true' : 'false'); };
 ptDraw();
 $('again').onclick = function () {
-  S.pts = []; ptDraw(); $('pt').textContent = 'เลือกจุดติดตั้ง'; $('po').value = ''; $('po').hidden = true; $('pl').hidden = true;
+  S.pts = []; S.cnt = {}; $('pc').innerHTML = ''; ptDraw(); $('pt').textContent = 'เลือกจุดติดตั้ง'; $('po').value = ''; $('po').hidden = true; $('pl').hidden = true;
   S.k = ''; S.media = null; S.photos = []; S.lat = S.lng = null; newCid(); draw();
   [].forEach.call($('mc').children, function (y) { y.className = ''; y.setAttribute('aria-pressed', 'false'); });
   $('nm').value = ''; $('nt').value = ''; $('ts').checked = false; $('gps').textContent = '📍 ยืนอยู่หน้าร้าน · กดใช้ตำแหน่งปัจจุบัน'; $('gm').className = 'm'; $('gm').textContent = 'ยังไม่ได้ระบุตำแหน่ง';
