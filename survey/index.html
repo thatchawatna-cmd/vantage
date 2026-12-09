@@ -98,8 +98,8 @@ textarea{min-height:92px;resize:vertical}
   <input type="file" id="fi" accept="image/*" multiple hidden>
   <button class="btn" id="fb" type="button">📷 ถ่ายรูป / เลือกจากคลังรูป</button><div class="ph" id="ph"></div></section>
 
-<section class="c" id="ntc"><div class="h"><em class="d">7</em>สื่อในร้านที่พบ <span>ไม่บังคับ</span></div>
-  <textarea id="nt" maxlength="400" aria-label="สื่อที่พบ" placeholder="เช่น จอที่เคาน์เตอร์ 1 จอ · ป้ายหน้าร้าน · ไม่พบสื่อ"></textarea></section>
+<section class="c" id="ntc"><div class="h"><em class="d">7</em>Remark <span>ไม่บังคับ</span></div>
+  <textarea id="nt" maxlength="400" aria-label="Remark" placeholder="หมายเหตุเพิ่มเติม เช่น ร้านปิดปรับปรุง · ตำแหน่งจอเห็นไม่ชัด"></textarea></section>
 
 <section class="c"><label class="tg"><input type="checkbox" id="ts">ส่งเป็นข้อมูลจำลอง (ทดสอบระบบ — ไม่ใช่ร้านจริง)</label></section>
 </div>
@@ -163,7 +163,7 @@ V.brands.forEach(function (b) {
 function chk() {
   var a = !!S.k, b = S.lat != null, m = S.media !== null;
   var u = !!(S.tok || S.sess); $('e0').className = u ? 'd' : '';
-  $('e1').className = a ? 'd' : ''; $('e2').className = b ? 'd' : ''; $('e4').className = m ? 'd' : ''; $('ntc').style.display = S.media === false ? 'none' : ''; $('ptc').style.display = S.media === true ? '' : 'none'; $('e5').className = ptsOk() ? 'd' : '';
+  $('e1').className = a ? 'd' : ''; $('e2').className = b ? 'd' : ''; $('e4').className = m ? 'd' : ''; $('ptc').style.display = S.media === true ? '' : 'none'; $('e5').className = ptsOk() ? 'd' : '';
   $('pg').style.width = ((u ? 20 : 0) + (a ? 25 : 0) + (b ? 25 : 0) + (m ? 15 : 0) + (S.photos.length >= 6 ? 15 : 0)) + '%';
   $('go').disabled = S.busy || !(u && a && b && m && ptsOk() && S.photos.length >= 6);
 }
@@ -294,7 +294,7 @@ function draw() {
 $('go').onclick = function () {
   S.busy = true; chk(); $('st').style.color = 'var(--sub)'; $('st').textContent = 'กำลังส่ง…';
   function fail(m) { S.busy = false; chk(); $('st').style.color = 'var(--er)'; $('st').textContent = m; }
-  fetch(CFG.API, { method: 'POST', body: JSON.stringify({ sess: S.sess, token: S.sess ? '' : S.tok, cid: S.cid, k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, name: $('nm').value, media: S.media, pts: S.media ? S.pts : [], cnt: S.media ? S.cnt : {}, ptother: S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: S.media === false ? '' : $('nt').value, test: $('ts').checked, photos: S.photos }) })
+  fetch(CFG.API, { method: 'POST', body: JSON.stringify({ sess: S.sess, token: S.sess ? '' : S.tok, cid: S.cid, k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, name: $('nm').value, media: S.media, pts: S.media ? S.pts : [], cnt: S.media ? S.cnt : {}, ptother: S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: $('nt').value, test: $('ts').checked, photos: S.photos }) })
     .then(function (r) { return r.json(); }).then(function (r) {
       if (!r || !r.ok) {
         var m = String(r && r.error || 'ไม่ทราบสาเหตุ');
