@@ -182,7 +182,7 @@ function renum() {
   });
 }
 // ทีมของผู้ใช้ (เลือกก่อนล็อกอิน · จำไว้ในเครื่อง · ส่งไปกับหมุดทุกอัน)
-var TEAMS = ['MA GBKK', 'MA UPC 1', 'MA UPC 2', 'QC Onsite'];
+var TEAMS = ['MA GBKK', 'MA UPC 1', 'MA UPC 2', 'QC Onsite', 'Photo Report'];
 function teamDraw() {
   $('tml').innerHTML = TEAMS.map(function (t, i) { return '<label><input type="radio" name="tm" data-i="' + i + '"' + (t === S.team ? ' checked' : '') + '>' + t + '</label>'; }).join('');
   [].forEach.call($('tml').querySelectorAll('input'), function (c) {
