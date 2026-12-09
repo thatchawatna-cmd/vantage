@@ -151,8 +151,11 @@ function posErr(t) { $('gm').className = 'm er'; $('gm').textContent = t; }
 // เข้าสู่ระบบด้วย Google (ID token ส่งไปตรวจที่ Server ทุกครั้งที่ส่ง · ไม่เก็บรหัสผ่าน)
 function jwt(t) { try { return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return {}; } }
 // จำการเข้าสู่ระบบในเครื่อง (localStorage) — ล็อกอินครั้งแรกครั้งเดียว ครั้งต่อไปเข้าฟอร์มทันที (เซสชัน 90 วัน ต่ออายุทุกครั้งที่ส่ง)
-function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
-function lsSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
+// เก็บล็อกอินสองที่ (localStorage + คุกกี้ 1 ปี) กันเบราว์เซอร์ล้างค่าอันใดอันหนึ่ง · ลบเมื่อกดออกจากระบบเท่านั้น
+function ckGet(k) { var m = document.cookie.match(new RegExp('(?:^|; )' + k + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; }
+function ckSet(k, v) { try { document.cookie = k + '=' + (v ? encodeURIComponent(v) : '') + '; path=/vantage/survey/; max-age=' + (v ? 31536000 : 0) + '; SameSite=Lax; Secure'; } catch (e) {} }
+function lsGet(k) { var v = ''; try { v = localStorage.getItem(k) || ''; } catch (e) {} if (!v) { v = ckGet(k); if (v) { try { localStorage.setItem(k, v); } catch (e) {} } } return v; }
+function lsSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} ckSet(k, v); try { if (v && navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} }
 function enter(email) {
   $('who').className = 'm ok'; $('who').textContent = '✓ ' + (email || 'เข้าสู่ระบบแล้ว'); $('gbtn').style.display = 'none'; $('alt').style.display = 'none';
   var lo = document.createElement('button'); lo.type = 'button'; lo.className = 'lo'; lo.textContent = 'ออกจากระบบ'; lo.onclick = logout; $('who').appendChild(lo);
