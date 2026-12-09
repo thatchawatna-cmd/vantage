@@ -410,9 +410,11 @@ function mpBuild(d) {
   var m = new maplibregl.Map({ container: 'mpm', style: style, center: ctr, zoom: z, attributionControl: false, fadeDuration: 0, maxPitch: 0, pitchWithRotate: false, dragRotate: false, minZoom: 5, maxZoom: 18, maxBounds: [[94, 4], [107, 22]], pixelRatio: Math.min(window.devicePixelRatio || 1, 2), renderWorldCopies: false, cancelPendingTileRequestsWhileZooming: true, maxTileCacheSize: 60 });
   m.touchZoomRotate.disableRotation();
   m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right'); m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+  var geo = new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true, maximumAge: 15000, timeout: 15000 }, trackUserLocation: true, showAccuracyCircle: true, fitBoundsOptions: { maxZoom: 15 } }); m.addControl(geo, 'top-right');   // จุดสีฟ้า = ตำแหน่งของผู้ใช้เอง
   MP.m = m;
   var CZ = ['interpolate', ['linear'], ['zoom'], 4, 0.5, 7, 0.6, 10, 0.76, 13, 0.9, 16, 1.04];   // ขนาดเท่าหมุดใน VANTAGE
   m.on('load', function () {
+    try { geo.trigger(); } catch (e) {}   // เปิดมาแล้วโชว์ตำแหน่งตัวเองทันที (ถ้าอนุญาต GPS)
     m.addSource('c', { type: 'geojson', data: { type: 'FeatureCollection', features: feats } });
     m.addSource('mine', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     var ks = Object.keys(cnt), left = ks.length * 2;
