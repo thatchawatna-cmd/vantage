@@ -220,8 +220,8 @@ function ping_(p) {
 }
 // ===== แผนที่คู่แข่ง VANTAGE (ให้ทีมสำรวจดูตำแหน่งร้านคู่แข่ง · เฉพาะชื่อร้าน+พิกัด ไม่ส่งที่อยู่/เบอร์) =====
 // ข้อมูลจาก comp_base.json ในโฟลเดอร์ VANTAGE_System (ชุดเดียวกับหน้า Back) · ต้องมีเซสชันล็อกอิน
-function map_(p) {
-  chkSess_(p.sess);
+function map_(p) { chkSess_(p.sess); return mapData_(); }
+function mapData_() {
   var it = DriveApp.getFolderById(prop_('FOLDER_ID')).getFilesByName('comp_base.json');
   if (!it.hasNext()) throw new Error('ยังไม่มีข้อมูลแผนที่');
   var cb = {}; try { cb = JSON.parse(it.next().getBlob().getDataAsString()); } catch (e) { throw new Error('อ่านข้อมูลแผนที่ไม่ได้'); }
