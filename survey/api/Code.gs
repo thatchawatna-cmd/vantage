@@ -1,0 +1,252 @@
+/**
+ * VANTAGE Survey API (โปรเจกต์ Apps Script แยก · r173)
+ * ---------------------------------------------------------------------------------
+ * รับหมุดร้านคู่แข่งจากหน้าสำรวจ (หน้าเว็บ static บน GitHub Pages) ของทีมหน้างาน — ใช้ได้ทุกอีเมล Google (ไม่ต้องรหัสผ่าน)
+ * ยืนยันตัวตน: หน้าเว็บส่ง Google ID token มา → ตรวจกับ Google (tokeninfo) ว่าออกให้แอปนี้จริง + อีเมลยืนยันแล้ว
+ * เว็บแอปนี้ตั้ง: Execute as = Me (อาร์ต) · Who has access = Anyone → รับเฉพาะ "ส่งหมุด" (ไม่มีทางอ่านข้อมูลออก)
+ * ที่เก็บ: ไฟล์ comp_survey.json + โฟลเดอร์ Survey_Photos ใน VANTAGE_System (รูปแบบเดียวกับ engine/96_Survey.gs → หน้า Back อ่านต่อได้ทันที)
+ * ค่าลับ/ID อยู่ใน Script Properties เท่านั้น: FOLDER_ID · GOOGLE_CLIENT_ID · (ไม่บังคับ) BLOCKED = อีเมลที่บล็อก คั่น ,
+
+ * เข้าด้วยอีเมลอื่น (Hotmail ฯลฯ): ส่งรหัส 6 หลักทาง MailApp (ต้องกด Allow สิทธิ์ส่งอีเมลตอน Deploy ใหม่)
+ * กันใช้ผิด: ต่อคน ≤ 30 หมุด/วัน · รวมทั้งระบบ ≤ 300 หมุด/วัน · รูปละ ≤ ~450 KB · พิกัดต้องจาก GPS แม่นยำ ≤ ±60 ม.
+ */
+var TZ = 'Asia/Bangkok';
+var TH = { s: 5.5, n: 20.6, w: 97.3, e: 105.7 };
+var BRANDS = { lg: 'Lemon Green Mart', mx: 'Max Mart', td: 'Tops Daily', bc: 'Big C Mini', lt: "Lotus's Go Fresh", cj: 'CJ MORE', lw: 'LAWSON 108' };
+var PER_USER = 30, PER_DAY = 300, MAX_PHOTO = 10, MIN_PHOTO = 1, MAX_B64 = 600000;
+var FILE = 'comp_survey.json';
+
+function prop_(k) { return String(PropertiesService.getScriptProperties().getProperty(k) || '').trim(); }
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+var TEAMS = ['MA GBKK', 'MA UPC 1', 'MA UPC 2', 'QC Onsite', 'Photo Report', 'Store Management'];
+function doGet() { return out_({ ok: true, svc: 'vantage-survey' }); }
+
+function doPost(e) {
+  try {
+    var p = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (p.act === 'login') { var u = verify_(p.token); return out_({ ok: true, email: u.email, pic: u.pic, sess: mkSess_(u.email) }); }
+    if (p.act === 'photo') return out_(photo_(p));
+    if (p.act === 'review') return out_(review_(p));
+    if (p.act === 'ping') return out_(ping_(p));
+    if (p.act === 'online') { var oa = chkSess_(p.sess).email; if (admins_().indexOf(oa) < 0) throw new Error('บัญชีนี้ไม่มีสิทธิ์ Super Admin'); return out_({ ok: true, on: presence_() }); }
+    if (p.act === 'isadmin') { var ie = chkSess_(p.sess).email; return out_({ ok: true, admin: admins_().indexOf(ie) >= 0 }); }
+    if (p.act === 'admin') return out_(admin_(p));
+    if (p.act === 'otp_send') return out_(otpSend_(p.email));
+    if (p.act === 'otp_check') { var oe = otpCheck_(p.email, p.code); return out_({ ok: true, email: oe, sess: mkSess_(oe) }); }
+    return out_(submit_(p));
+  } catch (err) { return out_({ ok: false, error: String(err && err.message || err).replace(/^Error: /, '') }); }
+}
+
+// ตรวจ Google ID token → { email, name } (ไม่ผ่าน = throw)
+function verify_(token) {
+  var cid = prop_('GOOGLE_CLIENT_ID'); if (!cid) throw new Error('ระบบยังตั้งค่าไม่เสร็จ (GOOGLE_CLIENT_ID)');
+  if (!token || String(token).length > 4000) throw new Error('AUTH: ยังไม่ได้เข้าสู่ระบบ');
+  var r = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(token), { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) throw new Error('AUTH: เข้าสู่ระบบหมดอายุ — กรุณาเข้าสู่ระบบใหม่');
+  var t = JSON.parse(r.getContentText());
+  if (t.aud !== cid || !/^(https:\/\/)?accounts\.google\.com$/.test(t.iss || '') || String(t.email_verified) !== 'true' || !t.email) throw new Error('AUTH: บัญชีไม่ถูกต้อง');
+  if (Number(t.exp) * 1000 < Date.now()) throw new Error('AUTH: เข้าสู่ระบบหมดอายุ — กรุณาเข้าสู่ระบบใหม่');
+  return { email: String(t.email).toLowerCase(), name: String(t.name || ''), pic: String(t.picture || '') };
+}
+
+// ===== เซสชันจำการเข้าสู่ระบบ (ล็อกอินครั้งแรกครั้งเดียว · อายุ 90 วัน ต่ออายุทุกครั้งที่ส่ง) =====
+// กุญแจเซ็นสร้างเองครั้งแรกแล้วเก็บใน Script Properties (SESS_KEY) — ไม่ต้องกรอกเอง
+var SESS_DAYS = 3650; // เซสชันไม่หมดอายุ จนกว่าผู้ใช้กด 'ออกจากระบบ' เอง
+function sessKey_() {
+  var P = PropertiesService.getScriptProperties(), k = P.getProperty('SESS_KEY');
+  if (!k) { k = Utilities.getUuid() + Utilities.getUuid(); P.setProperty('SESS_KEY', k); }
+  return k;
+}
+function sig_(body) { return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(body, sessKey_())).replace(/=+$/, ''); }
+function mkSess_(email) {
+  var body = Utilities.base64EncodeWebSafe(email + '|' + (Date.now() + SESS_DAYS * 86400000)).replace(/=+$/, '');
+  return body + '.' + sig_(body);
+}
+function chkSess_(s) {
+  var a = String(s || '').split('.');
+  if (a.length !== 2 || a[0].length > 300 || sig_(a[0]) !== a[1]) throw new Error('AUTH: เข้าสู่ระบบหมดอายุ — กรุณาเข้าสู่ระบบใหม่');
+  var pad = a[0] + '===='.slice(a[0].length % 4 || 4);
+  var d = Utilities.newBlob(Utilities.base64DecodeWebSafe(pad)).getDataAsString().split('|');
+  if (d.length !== 2 || Number(d[1]) < Date.now()) throw new Error('AUTH: เข้าสู่ระบบหมดอายุ — กรุณาเข้าสู่ระบบใหม่');
+  return { email: d[0].toLowerCase(), name: '' };
+}
+
+// ===== เข้าสู่ระบบด้วยอีเมลอื่น (Hotmail/Outlook/Yahoo ฯลฯ): ส่งรหัส 6 หลักทางอีเมล (ยืนยันว่าเป็นเจ้าของกล่องจดหมายจริง) =====
+// กันใช้ผิด: ต่ออีเมล ≤ 5 ครั้ง/ชม. · ทั้งระบบ ≤ 80 ฉบับ/วัน · รหัสอายุ 10 นาที · ลองผิดได้ ≤ 5 ครั้ง · เก็บเฉพาะค่าแฮช
+function normEmail_(e) {
+  e = String(e || '').trim().toLowerCase();
+  if (e.length > 120 || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(e)) throw new Error('อีเมลไม่ถูกต้อง');
+  return e;
+}
+function hashOtp_(code, email) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, code + '|' + email + '|' + sessKey_())); }
+function otpSend_(email) {
+  email = normEmail_(email);
+  if (prop_('BLOCKED').toLowerCase().split(',').map(function (x) { return x.trim(); }).indexOf(email) >= 0) throw new Error('บัญชีนี้ถูกระงับการส่ง');
+  var C = CacheService.getScriptCache(), P = PropertiesService.getScriptProperties(), lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var dk = 'otpday_' + Utilities.formatDate(new Date(), TZ, 'yyyyMMdd'), nd = Number(P.getProperty(dk) || 0);
+    if (nd >= 80) throw new Error('วันนี้ส่งรหัสครบจำนวนแล้ว — ลองใหม่พรุ่งนี้ หรือใช้บัญชี Google');
+    var nk = 'otpn_' + email, n = Number(C.get(nk) || 0);
+    if (n >= 5) throw new Error('ขอรหัสบ่อยเกินไป — รอ 1 ชั่วโมงแล้วลองใหม่');
+    var code = ('000000' + (parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 8), 16) % 1000000)).slice(-6);
+    C.put('otp_' + email, hashOtp_(code, email), 600); C.put('otpa_' + email, '0', 600); C.put(nk, String(n + 1), 3600);
+    P.setProperty(dk, String(nd + 1));
+    MailApp.sendEmail({ to: email, name: 'VANTAGE Survey', subject: 'รหัสเข้าสู่ระบบ Competitor In-Store Media Survey: ' + code,
+      body: 'รหัสเข้าสู่ระบบของคุณคือ ' + code + '\n\nใช้ได้ 10 นาที ห้ามบอกรหัสนี้กับผู้อื่น\nถ้าคุณไม่ได้ขอรหัสนี้ ให้เพิกเฉยอีเมลฉบับนี้ได้เลย' });
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+function otpCheck_(email, code) {
+  email = normEmail_(email); code = String(code || '').replace(/\D/g, '');
+  var C = CacheService.getScriptCache(), h = C.get('otp_' + email), a = Number(C.get('otpa_' + email) || 0);
+  if (!h) throw new Error('รหัสหมดอายุ — กดส่งรหัสใหม่');
+  if (a >= 5) { C.remove('otp_' + email); throw new Error('ใส่รหัสผิดเกินกำหนด — กดส่งรหัสใหม่'); }
+  if (code.length !== 6 || hashOtp_(code, email) !== h) { C.put('otpa_' + email, String(a + 1), 600); throw new Error('รหัสไม่ถูกต้อง'); }
+  C.remove('otp_' + email); C.remove('otpa_' + email);
+  return email;
+}
+
+function submit_(p) {
+  var me = p.sess ? chkSess_(p.sess) : verify_(p.token);
+  if (prop_('BLOCKED').toLowerCase().split(',').map(function (x) { return x.trim(); }).indexOf(me.email) >= 0) throw new Error('บัญชีนี้ถูกระงับการส่ง');
+  var team = String(p.team || ''); if (TEAMS.indexOf(team) < 0) throw new Error('กรุณาเลือกทีมก่อนส่ง');
+  var k = String(p.k || ''); if (!BRANDS[k]) throw new Error('เลือกแบรนด์ไม่ถูกต้อง');
+  var lat = Number(p.lat), lng = Number(p.lng), acc = Number(p.acc);
+  if (!isFinite(lat) || !isFinite(lng) || lat < TH.s || lat > TH.n || lng < TH.w || lng > TH.e) throw new Error('พิกัดไม่อยู่ในประเทศไทย');
+  if (!(acc > 0 && acc <= 30)) throw new Error('ต้องใช้ตำแหน่งจาก GPS ที่แม่นยำ (±30 ม. หรือดีกว่า)');
+  var age = Number(p.posAge); // อายุของตำแหน่ง (วินาที) นับจากที่กดใช้ตำแหน่ง — ห้ามเกิน 10 นาที
+  if (!(age >= 0 && age <= 600)) throw new Error('ตำแหน่งหมดอายุ — ต้องยืนอยู่หน้าสาขาแล้วกดใช้ตำแหน่งใหม่ก่อนส่ง');
+  var cid = String(p.cid || '').replace(/[^\w-]/g, '').slice(0, 40); if (!cid) throw new Error('ไม่มีรหัสส่ง');
+  var photos = (p.photos || []).slice(0, MAX_PHOTO);
+  if (photos.length < MIN_PHOTO) throw new Error('ต้องแนบรูปอย่างน้อย ' + MIN_PHOTO + ' รูป');
+  photos.forEach(function (d) { if (typeof d !== 'string' || !/^data:image\/jpeg;base64,/.test(d) || d.length > MAX_B64) throw new Error('รูปไม่ถูกต้องหรือใหญ่เกินไป'); });
+  var lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    var folder = DriveApp.getFolderById(prop_('FOLDER_ID')), it = folder.getFilesByName(FILE), f = it.hasNext() ? it.next() : null;
+    var db = f ? JSON.parse(f.getBlob().getDataAsString('UTF-8')) : { pins: [] }, pins = db.pins || [];
+    var dup = pins.filter(function (x) { return x.cid === cid; })[0]; if (dup) return { ok: true, id: dup.id, dup: true };
+    var P = PropertiesService.getScriptProperties(), day = Utilities.formatDate(new Date(), TZ, 'yyyyMMdd'), uk = 'SVN_' + day + '_' + Utilities.base64EncodeWebSafe(me.email).slice(0, 30), gk = 'SVG_' + day;
+    var nu = Number(P.getProperty(uk) || 0), ng = Number(P.getProperty(gk) || 0);
+    if (nu >= PER_USER) throw new Error('วันนี้ส่งครบ ' + PER_USER + ' หมุดแล้ว');
+    if (ng >= PER_DAY) throw new Error('วันนี้ระบบรับครบจำนวนแล้ว ลองใหม่พรุ่งนี้');
+    var id = 'sv' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), fids = [];
+    if (photos.length) {
+      var pf = folder.getFoldersByName('Survey_Photos'), fo = pf.hasNext() ? pf.next() : folder.createFolder('Survey_Photos');
+      photos.forEach(function (d, i) { fids.push(fo.createFile(Utilities.newBlob(Utilities.base64Decode(d.split(',')[1]), 'image/jpeg', id + '_' + (i + 1) + '.jpg')).getId()); });
+    }
+    pins.push({ id: id, cid: cid, k: k, lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6, acc: Math.round(acc),
+      media: p.media === false ? false : (p.media === true ? true : null),
+      pts: ptsOf_(p),
+      ptc: ptcOf_(p),
+      mt: mtOf_(p),
+      team: team,
+      name: String(p.name || '').replace(/\s+/g, ' ').trim().slice(0, 80), note: noteOf_(p),
+      test: !!p.test, by: me.email, at: new Date().toISOString(), ph: fids, src: 'ext' });
+    var txt = JSON.stringify({ pins: pins, upd: new Date().toISOString() });
+    if (f) f.setContent(txt); else folder.createFile(FILE, txt, 'application/json');
+    P.setProperty(uk, String(nu + 1)); P.setProperty(gk, String(ng + 1));
+    return { ok: true, id: id, sess: mkSess_(me.email) };
+  } finally { lock.releaseLock(); }
+}
+
+// จุดติดตั้งที่เลือก (กรองเฉพาะค่าที่อนุญาต)
+function ptsOf_(p) {
+  var ok = ['Top Shelf', 'Over Vault', 'Open Type', 'หลัง Cashier', 'POS', 'อื่นๆ'];
+  if (p.media !== true || !Array.isArray(p.pts)) return [];
+  return p.pts.filter(function (x) { return ok.indexOf(x) >= 0; }).slice(0, 6);
+}
+function ptcOf_(p) {
+  var a = ptsOf_(p), c = (p && p.cnt) || {}, o = {};
+  a.forEach(function (n) {
+    var x = c[n] || {}, s = Math.max(0, Math.min(99, parseInt(x.s, 10) || 0));
+    o[n] = { p: n === 'POS' ? s : Math.max(0, Math.min(99, parseInt(x.p, 10) || 0)), s: s };
+  });
+  return o;
+}
+function ptsTxt_(p) {
+  var a = ptsOf_(p); if (!a.length) return '';
+  var c = ptcOf_(p);
+  var t = a.map(function (n) { return n + ' ' + (n === 'POS' ? c[n].s + ' จอ' : c[n].p + ' จุด/' + c[n].s + ' จอ'); }).join(', ');
+  var o = String(p.ptother || '').replace(/s+/g, ' ').trim().slice(0, 60);
+  return 'จุดติดตั้ง: ' + t + (o ? ' (อื่นๆ: ' + o + ')' : '') + ' · ';
+}
+
+// หมายเหตุรวม: สรุปจุดติดตั้ง/ไม่พบสื่อ + Remark ที่พิมพ์
+function noteOf_(p) {
+  var rm = String(p.note || '').replace(/s+/g, ' ').trim().slice(0, 400);
+  var mt = mtOf_(p);
+  var h = p.media === false ? 'ไม่พบสื่อ' : [mt.length ? 'ประเภท: ' + mt.join(', ') : '', ptsTxt_(p).replace(/ · $/, '')].filter(Boolean).join(' · ');
+  return h && rm ? h + ' · Remark: ' + rm : (h || rm);
+}
+
+// ประเภทสื่อ: Multimedia (ภาพและเสียง) / Radio (เสียงอย่างเดียว)
+function mtOf_(p) {
+  if (p.media !== true || !Array.isArray(p.mt)) return [];
+  return ['Multimedia', 'Radio'].filter(function (x) { return p.mt.indexOf(x) >= 0; });
+}
+
+// ===== Super Admin: ดูภาพรวมหมุดทั้งหมด (อ่านอย่างเดียว) =====
+// สิทธิ์ = อีเมลใน Script Property SUPER_ADMINS (คั่นด้วย ,) · ไม่ฝังอีเมลในโค้ด
+function admin_(p) {
+  var me = chkSess_(p.sess);
+  if (admins_().indexOf(me.email) < 0) throw new Error('บัญชีนี้ไม่มีสิทธิ์ Super Admin');
+  var folder = DriveApp.getFolderById(prop_('FOLDER_ID')), it = folder.getFilesByName(FILE);
+  var db = it.hasNext() ? JSON.parse(it.next().getBlob().getDataAsString('UTF-8')) : { pins: [] };
+  var pins = (db.pins || []).map(function (x) {
+    return { id: x.id, k: x.k, lat: x.lat, lng: x.lng, acc: x.acc, media: x.media, pts: x.pts || [], ptc: x.ptc || {}, mt: x.mt || [],
+      name: x.name || '', note: x.note || '', test: !!x.test, by: x.by, at: x.at, team: x.team || '', nph: (x.ph || []).length, ph: x.ph || [] };
+  });
+  return { ok: true, me: me.email, on: presence_(), rv: reviews_(), upd: db.upd || '', brands: Object.keys(BRANDS), teams: TEAMS, pins: pins };
+}
+function admins_() { return prop_('SUPER_ADMINS').toLowerCase().split(',').map(function (x) { return x.trim(); }).filter(Boolean); }
+
+// ===== สถานะออนไลน์ (heartbeat จากหน้าสำรวจ/หน้า Admin ทุก ~45 วิ) · เก็บใน CacheService 6 ชม. =====
+var ONLINE_SEC = 120;
+function ping_(p) {
+  var me = chkSess_(p.sess), team = String(p.team || ''); if (team && TEAMS.indexOf(team) < 0) team = '';
+  var pic = String(p.pic || ''); if (pic.length > 400 || pic.indexOf('https://') !== 0 || pic.indexOf('.googleusercontent.com/') < 0 || /[s"'<>]/.test(pic)) pic = '';
+  var lock = LockService.getScriptLock(); lock.waitLock(5000);
+  try {
+    var c = CacheService.getScriptCache(), m = {}; try { m = JSON.parse(c.get('PRES') || '{}'); } catch (e) {}
+    var now = Date.now(); Object.keys(m).forEach(function (k) { if (now - m[k][0] > 21600000) delete m[k]; });
+    var old = m[me.email] || []; m[me.email] = [now, team || old[1] || '', pic || old[2] || ''];
+    c.put('PRES', JSON.stringify(m), 21600);
+  } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+function presence_() {
+  var m = {}; try { m = JSON.parse(CacheService.getScriptCache().get('PRES') || '{}'); } catch (e) {}
+  var now = Date.now();
+  return Object.keys(m).map(function (k) { return { e: k, t: m[k][0], team: m[k][1], pic: m[k][2], on: now - m[k][0] <= ONLINE_SEC * 1000 }; })
+    .sort(function (a, b) { return b.t - a.t; });
+}
+
+// ===== สุ่มตรวจงาน (Super Admin): ดูรูปหมุด + บันทึกผลตรวจ ผ่าน/ไม่ผ่าน =====
+var REVIEW = 'comp_survey_review.json';
+function adminChk_(p) { var me = chkSess_(p.sess); if (admins_().indexOf(me.email) < 0) throw new Error('บัญชีนี้ไม่มีสิทธิ์ Super Admin'); return me; }
+function reviews_() {
+  var it = DriveApp.getFolderById(prop_('FOLDER_ID')).getFilesByName(REVIEW);
+  try { return it.hasNext() ? JSON.parse(it.next().getBlob().getDataAsString('UTF-8')) : {}; } catch (e) { return {}; }
+}
+function photo_(p) {
+  adminChk_(p);
+  var id = String(p.id || ''), i = Number(p.i) || 0, it = DriveApp.getFolderById(prop_('FOLDER_ID')).getFilesByName(FILE);
+  var db = it.hasNext() ? JSON.parse(it.next().getBlob().getDataAsString('UTF-8')) : { pins: [] };
+  var pin = (db.pins || []).filter(function (x) { return x.id === id; })[0];
+  if (!pin || !pin.ph || !pin.ph[i]) throw new Error('ไม่พบรูป');
+  return { ok: true, img: 'data:image/jpeg;base64,' + Utilities.base64Encode(DriveApp.getFileById(pin.ph[i]).getBlob().getBytes()) };
+}
+function review_(p) {
+  var me = adminChk_(p), id = String(p.id || '').replace(/[^\w-]/g, ''), r = String(p.r || '');
+  if (!id || ['ok', 'bad', ''].indexOf(r) < 0) throw new Error('ข้อมูลไม่ถูกต้อง');
+  var note = String(p.note || '').replace(/\s+/g, ' ').trim().slice(0, 200), lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var f = DriveApp.getFolderById(prop_('FOLDER_ID')), it = f.getFilesByName(REVIEW), file = it.hasNext() ? it.next() : null, m = {};
+    if (file) { try { m = JSON.parse(file.getBlob().getDataAsString('UTF-8')); } catch (e) {} }
+    if (!r) delete m[id]; else m[id] = { r: r, by: me.email, at: new Date().toISOString(), note: note };
+    var txt = JSON.stringify(m); if (file) file.setContent(txt); else f.createFile(REVIEW, txt, 'application/json');
+    return { ok: true, rv: m[id] || null };
+  } finally { lock.releaseLock(); }
+}
