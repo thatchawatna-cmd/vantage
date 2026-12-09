@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8">
 <title>Competitor In-Store Media Survey</title>
+<link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#060B18">
 <!-- [r172b] ฟอร์มสำรวจร้านคู่แข่ง (ทีม Onsite) · หน้าใหม่ทั้งหน้า ธีมเดียวกับ VANTAGE: กรมท่าลึก + แสงฟ้า/ม่วง + กระจกฝ้า · Montserrat/Anuphan · ไม่มีไลบรารี -->
@@ -286,6 +287,7 @@ function enter(email) {
   var lo = document.createElement('button'); lo.type = 'button'; lo.className = 'lo'; lo.textContent = 'ออกจากระบบ'; lo.onclick = logout; $('who').appendChild(lo);
   document.body.classList.remove('out'); window.scrollTo(0, 0); chk();
   $('mapb').className = 'adm on'; document.body.classList.add('hasmap');
+  mpWarm();
   hb(); if (!window._hb) window._hb = setInterval(hb, 45000);
   api({ act: 'isadmin', sess: S.sess }).then(function (x) { if (x && x.ok && x.admin) $('adm').className = 'adm on'; }).catch(function () {});
 }
@@ -395,11 +397,17 @@ function mpMineDraw() {
   m.getSource('mine').setData({ type: 'FeatureCollection', features: MP.mine.map(function (r) { return { type: 'Feature', properties: { k: r[2], n: r[3], at: r[4], mine: 1 }, geometry: { type: 'Point', coordinates: [r[1], r[0]] } }; }) });
   var c = $('mpMine'); if (c) { c.style.display = MP.mine.length ? '' : 'none'; c.querySelector('small').textContent = MP.mine.length; }
 }
+// โหลดล่วงหน้าตอนว่าง (ไลบรารี + สไตล์ + ข้อมูลหมุด) → กดปุ่มแล้วขึ้นทันที
+function mpWarm() {
+  if (MP.warm) return; MP.warm = 1;
+  var go = function () { mpLoad(function () { fetch('mapstyle.json?v=r174r').then(function (r) { return r.json(); }).then(function (st) { MP.st = st; }).catch(function () {}); mpData(function () {}); }); };
+  if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 1500);
+}
 function mpOpen() {
   $('mp').hidden = false; document.body.style.overflow = 'hidden';
   if (MP.m) { MP.m.resize(); mpMine(); return; }
   $('mps').textContent = 'กำลังโหลดแผนที่…';
-  mpLoad(function () { fetch('mapstyle.json?v=r174r').then(function (r) { return r.json(); }).then(function (st) { MP.st = st; mpData(mpBuild); }).catch(function () { $('mps').textContent = 'โหลดแผนที่ไม่ได้ — ลองใหม่'; }); });
+  mpLoad(function () { (MP.st ? Promise.resolve(MP.st) : fetch('mapstyle.json?v=r174r').then(function (r) { return r.json(); })).then(function (st) { MP.st = st; mpData(mpBuild); }).catch(function () { $('mps').textContent = 'โหลดแผนที่ไม่ได้ — ลองใหม่'; }); });
 }
 function mpClose() { $('mp').hidden = true; document.body.style.overflow = ''; }
 function mpBuild(d) {
