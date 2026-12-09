@@ -140,7 +140,7 @@ input::placeholder,textarea::placeholder{font-size:13px;white-space:nowrap;overf
   <div class="m" id="gm">ยังไม่ได้ระบุตำแหน่ง</div>
   <div class="m">ต้องยืนอยู่หน้าสาขาแล้วกดปุ่มนี้เท่านั้น (กรอกย้อนหลังไม่ได้)</div></section>
 
-<section class="c"><div class="h"><em class="d">3</em>ชื่อสาขา <span>ไม่บังคับ</span></div><input type="text" id="nm" maxlength="80" aria-label="ชื่อสาขา" placeholder="เช่น ถนนสุขุมวิท 21"></section>
+<section class="c"><div class="h"><em id="e3">3</em>ชื่อสาขา <span>จำเป็น</span></div><input type="text" id="nm" maxlength="80" aria-label="ชื่อสาขา" placeholder="เช่น ถนนสุขุมวิท 21"></section>
 
 <section class="c"><div class="h"><em id="e4">4</em>สื่อในร้านคู่แข่ง</div>
   <div class="mc" id="mc"><button type="button" data-m="1" aria-pressed="false">✅ มีสื่อ</button><button type="button" data-m="0" aria-pressed="false">🚫 ไม่มีสื่อ</button></div></section>
@@ -212,6 +212,7 @@ var $ = function (i) { return document.getElementById(i); };
 var S = { team: '', mt: [], posAt: 0, cnt: {}, pts: [], media: null, sess: '', tok: '', k: '', lat: null, lng: null, acc: 0, photos: [], cid: null, busy: false };
 function newCid() { S.cid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 newCid();
+window.addEventListener('load', function () { $('nm').addEventListener('input', chk); });
 
 V.brands.forEach(function (b) {
   var e = document.createElement('button'); e.type = 'button'; e.setAttribute('aria-pressed', 'false');
@@ -242,11 +243,11 @@ function teamUi() {
   $('tmb').className = 'dd' + (!S.team && (S.sess || S.tok) ? ' bad' : '');
 }
 function chk() {
-  var a = !!S.k, b = S.lat != null, m = S.media !== null;
+  var a = !!S.k, b = S.lat != null, m = S.media !== null, nmOk = $('nm').value.trim().length > 0; $('e3').className = nmOk ? 'd' : '';
   var u = !!(S.tok || S.sess); $('e0').className = u ? 'd' : '';
   $('e1').className = a ? 'd' : ''; $('e2').className = b ? 'd' : ''; $('e4').className = m ? 'd' : ''; $('ptc').style.display = S.media === true ? '' : 'none'; $('mtc').style.display = S.media === true ? '' : 'none'; $('e5a').className = S.mt.length ? 'd' : ''; $('e5').className = ptsOk() ? 'd' : ''; $('e6').className = S.photos.length >= 1 ? 'd' : ''; renum();
-  $('pg').style.width = ((u ? 20 : 0) + (a ? 25 : 0) + (b ? 25 : 0) + (m ? 15 : 0) + (S.photos.length >= 1 ? 15 : 0)) + '%';
-  $('go').disabled = S.busy || !(u && a && b && m && S.team && ptsOk() && (S.media !== true || S.mt.length > 0) && S.photos.length >= 1);
+  $('pg').style.width = ((u ? 15 : 0) + (a ? 20 : 0) + (b ? 20 : 0) + (nmOk ? 10 : 0) + (m ? 20 : 0) + (S.photos.length >= 1 ? 15 : 0)) + '%';
+  $('go').disabled = S.busy || !(u && a && b && nmOk && m && S.team && ptsOk() && (S.media !== true || S.mt.length > 0) && S.photos.length >= 1);
 }
 function setPos(la, lo, acc, txt) { S.posAt = Date.now(); S.lat = la; S.lng = lo; S.acc = acc || 0; $('gm').className = 'm ok'; $('gm').textContent = '✓ ' + txt + ' · ' + la.toFixed(5) + ', ' + lo.toFixed(5); chk(); }
 function posErr(t) { $('gm').className = 'm er'; $('gm').textContent = t; }

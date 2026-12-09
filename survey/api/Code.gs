@@ -121,6 +121,7 @@ function submit_(p) {
   var cid = String(p.cid || '').replace(/[^\w-]/g, '').slice(0, 40); if (!cid) throw new Error('ไม่มีรหัสส่ง');
   var photos = (p.photos || []).slice(0, MAX_PHOTO);
   if (photos.length < MIN_PHOTO) throw new Error('ต้องแนบรูปอย่างน้อย ' + MIN_PHOTO + ' รูป');
+  if (!String(p.name || '').trim()) throw new Error('กรุณากรอกชื่อสาขา');
   photos.forEach(function (d) { if (typeof d !== 'string' || !/^data:image\/jpeg;base64,/.test(d) || d.length > MAX_B64) throw new Error('รูปไม่ถูกต้องหรือใหญ่เกินไป'); });
   var lock = LockService.getScriptLock(); lock.waitLock(25000);
   try {
