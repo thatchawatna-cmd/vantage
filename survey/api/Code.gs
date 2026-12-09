@@ -202,8 +202,10 @@ function admin_(p) {
       name: x.name || '', note: x.note || '', test: !!x.test, by: x.by, at: x.at, team: x.team || '', nph: (x.ph || []).length, ph: x.ph || [] };
   });
   try { var bs = baseSrc_(); pins.forEach(function (x) { var rows = bs.src[x.k] || [], hit = false; for (var i = 0; i < rows.length && !hit; i++) { var la = Number(rows[i][2]), lo = Number(rows[i][3]); if (Math.abs(la - x.lat) > 0.002 || Math.abs(lo - x.lng) > 0.002) continue; if (distM_(la, lo, x.lat, x.lng) <= DUP_M) hit = true; } x.nw = !hit; }); } catch (e5) {}
-  return { ok: true, me: me.email, on: presence_(), rv: reviews_(), upd: db.upd || '', brands: Object.keys(BRANDS), teams: TEAMS, pins: pins };
+  return { ok: true, me: me.email, can: approvers_().indexOf(me.email) >= 0, on: presence_(), rv: reviews_(), upd: db.upd || '', brands: Object.keys(BRANDS), teams: TEAMS, pins: pins };
 }
+// ผู้อนุมัติหมุด (กด ผ่าน/ไม่ผ่าน) = Script Property APPROVERS (คั่น ,) · Super Admin คนอื่นดูได้อย่างเดียว · ไม่ตั้ง = ไม่มีใครอนุมัติได้
+function approvers_() { var v = ''; try { v = prop_('APPROVERS'); } catch (e) {} return String(v).toLowerCase().split(',').map(function (x) { return x.trim(); }).filter(Boolean); }
 function admins_() { return prop_('SUPER_ADMINS').toLowerCase().split(',').map(function (x) { return x.trim(); }).filter(Boolean); }
 
 // ===== สถานะออนไลน์ (heartbeat จากหน้าสำรวจ/หน้า Admin ทุก ~45 วิ) · เก็บใน CacheService 6 ชม. =====
@@ -310,7 +312,8 @@ function photo_(p) {
   return { ok: true, img: 'data:image/jpeg;base64,' + Utilities.base64Encode(DriveApp.getFileById(pin.ph[i]).getBlob().getBytes()) };
 }
 function review_(p) {
-  var me = adminChk_(p), id = String(p.id || '').replace(/[^\w-]/g, ''), r = String(p.r || '');
+  var me = adminChk_(p); if (approvers_().indexOf(me.email) < 0) throw new Error('บัญชีนี้ดูได้อย่างเดียว — เฉพาะผู้อนุมัติที่กำหนดเท่านั้นที่กด ผ่าน/ไม่ผ่านได้');
+  var  id = String(p.id || '').replace(/[^\w-]/g, ''), r = String(p.r || '');
   if (!id || ['ok', 'bad', ''].indexOf(r) < 0) throw new Error('ข้อมูลไม่ถูกต้อง');
   var note = String(p.note || '').replace(/\s+/g, ' ').trim().slice(0, 200), lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
