@@ -105,7 +105,6 @@ textarea{min-height:92px;resize:vertical}
 <section class="c" id="ntc"><div class="h"><em class="d">7</em>Remark <span>ไม่บังคับ</span></div>
   <textarea id="nt" maxlength="400" aria-label="Remark" placeholder="หมายเหตุเพิ่มเติม เช่น ร้านปิดปรับปรุง · ตำแหน่งจอเห็นไม่ชัด"></textarea></section>
 
-<section class="c"><label class="tg"><input type="checkbox" id="ts">ส่งเป็นข้อมูลจำลอง (ทดสอบระบบ — ไม่ใช่ร้านจริง)</label></section>
 </div>
 
 <section class="c done" id="dn"><div class="ck">✓</div><h2>ส่งหมุดเรียบร้อย</h2><p id="dm">ทีมงานจะเห็นหมุดนี้ใน VANTAGE</p><button class="btn go" id="again" type="button">ส่งหมุดต่อ</button></section>
@@ -315,7 +314,7 @@ function draw() {
 $('go').onclick = function () {
   S.busy = true; chk(); $('st').style.color = 'var(--sub)'; $('st').textContent = 'กำลังส่ง…';
   function fail(m) { S.busy = false; chk(); $('st').style.color = 'var(--er)'; $('st').textContent = m; }
-  fetch(CFG.API, { method: 'POST', body: JSON.stringify({ sess: S.sess, token: S.sess ? '' : S.tok, cid: S.cid, k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, posAge: Math.round((Date.now() - S.posAt) / 1000), name: $('nm').value, media: S.media, pts: S.media ? S.pts : [], cnt: S.media ? S.cnt : {}, ptother: S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: $('nt').value, test: $('ts').checked, photos: S.photos }) })
+  fetch(CFG.API, { method: 'POST', body: JSON.stringify({ sess: S.sess, token: S.sess ? '' : S.tok, cid: S.cid, k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, posAge: Math.round((Date.now() - S.posAt) / 1000), name: $('nm').value, media: S.media, pts: S.media ? S.pts : [], cnt: S.media ? S.cnt : {}, ptother: S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: $('nt').value, photos: S.photos }) })
     .then(function (r) { return r.json(); }).then(function (r) {
       if (!r || !r.ok) {
         var m = String(r && r.error || 'ไม่ทราบสาเหตุ');
@@ -333,7 +332,7 @@ $('again').onclick = function () {
   S.pts = []; S.cnt = {}; $('pc').innerHTML = ''; ptDraw(); $('pt').textContent = 'เลือกจุดติดตั้ง'; $('po').value = ''; $('po').hidden = true; $('pl').hidden = true;
   S.k = ''; S.media = null; S.photos = []; S.lat = S.lng = null; newCid(); draw();
   [].forEach.call($('mc').children, function (y) { y.className = ''; y.setAttribute('aria-pressed', 'false'); });
-  $('nm').value = ''; $('nt').value = ''; $('ts').checked = false; $('gps').textContent = '📍 ยืนอยู่หน้าร้าน · กดใช้ตำแหน่งปัจจุบัน'; $('gm').className = 'm'; $('gm').textContent = 'ยังไม่ได้ระบุตำแหน่ง';
+  $('nm').value = ''; $('nt').value = ''; $('gps').textContent = '📍 ยืนอยู่หน้าร้าน · กดใช้ตำแหน่งปัจจุบัน'; $('gm').className = 'm'; $('gm').textContent = 'ยังไม่ได้ระบุตำแหน่ง';
   [].forEach.call($('br').children, function (x) { x.className = ''; x.setAttribute('aria-pressed', 'false'); });
   $('dn').style.display = 'none'; $('fm').style.display = ''; $('bar').style.display = ''; chk(); window.scrollTo(0, 0);
 };
