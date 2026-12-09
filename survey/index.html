@@ -441,7 +441,7 @@ function mpBuild(d) {
       m.on('click', 'c', function (e) { show(e, false); }); m.on('click', 'mine', function (e) { show(e, true); });
       ['c', 'mine'].forEach(function (id) { m.on('mouseenter', id, function () { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', id, function () { m.getCanvas().style.cursor = ''; }); });
       mpMineDraw(); mpMine();
-      $('mps').textContent = ''; $('mpn').textContent = 'ข้อมูลอ้างอิงจาก VANTAGE · อาจไม่ครบทุกสาขา' + (d.asof ? ' · ข้อมูล ' + d.asof : ''); }
+      $('mps').textContent = ''; $('mpn').textContent = 'ข้อมูลอ้างอิงจาก VANTAGE · อาจไม่ครบทุกสาขา'; }
     ks.forEach(function (k) { mpImg(k, false, function (img, R) { m.addImage('ox-' + k, img, { pixelRatio: R }); fin(); }); mpImg(k, true, function (img, R) { m.addImage('me-' + k, img, { pixelRatio: R }); fin(); }); });
   });
   var L = $('mpl'); L.innerHTML = '';
