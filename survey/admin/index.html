@@ -35,6 +35,16 @@ td.n{white-space:normal;min-width:200px;max-width:340px}
 .on .av{border-color:#2fd46b;box-shadow:0 0 0 3px rgba(47,212,107,.22);opacity:1}
 .ol small{font-size:10px;color:var(--sub);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2fd46b;margin-right:6px}
+.sp{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.q{display:flex;flex-direction:column;gap:6px}.q div{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:12px;font-size:13px}.q div span{flex:1;min-width:160px}
+.rv{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;border:1px solid var(--line)}.rv.ok{color:#5CF2A8;border-color:#5CF2A8}.rv.bad{color:#FF8B94;border-color:#FF8B94}
+.md{position:fixed;inset:0;z-index:50;background:rgba(3,7,18,.78);display:none;overflow:auto;padding:14px}.md.on{display:block}
+.md>div{max-width:760px;margin:0 auto;background:#0B1530;border:1px solid var(--line);border-radius:18px;padding:16px}
+.th{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:10px 0}
+.th img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:zoom-in;background:#111a35}
+.th i{display:grid;place-items:center;aspect-ratio:1;border-radius:10px;border:1px dashed var(--line);color:var(--sub);font-size:12px;font-style:normal}
+.zm{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);display:none;place-items:center}.zm.on{display:grid}.zm img{max-width:96vw;max-height:94vh}
+.vb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.vb .btn.ok{border-color:#5CF2A8;color:#5CF2A8}.vb .btn.bad{border-color:#FF8B94;color:#FF8B94}
 .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;border:1px solid var(--line)}.tag.t1{color:#FFD27A;border-color:#FFD27A}
 a{color:var(--cy)}
 .btn{min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);font:600 14px Anuphan,sans-serif;cursor:pointer}
@@ -47,6 +57,8 @@ a{color:var(--cy)}
 <div id="dash" hidden>
  <div class="c"><h2><span class="dot"></span>ออนไลน์ตอนนี้ <b id="onN" style="color:var(--ok)">0</b> คน <span class="m" id="onS"></span></h2><div class="ol" id="ol"><span class="m">กำลังโหลด…</span></div></div>
  <div class="k" id="kp"></div>
+ <div class="c"><h2>สรุปรายทีม <span class="m">(ตามช่วงวันที่ที่เลือกด้านล่าง)</span></h2><div class="t" style="max-height:none"><table><thead><tr><th>ทีม</th><th>หมุด</th><th>มีสื่อ</th><th>ไม่มีสื่อ</th><th>รูปเฉลี่ย/หมุด</th><th>ตรวจแล้ว</th><th>ผ่าน</th><th>ไม่ผ่าน</th><th>ออนไลน์</th></tr></thead><tbody id="tt"></tbody></table></div></div>
+ <div class="c"><h2>🎲 สุ่มตรวจงาน <span class="m">(สุ่มจากหมุดที่ตรงกับตัวกรองด้านล่าง · เลือกเฉพาะหมุดที่ยังไม่ถูกตรวจ)</span></h2><div class="sp"><select id="sn"><option>3</option><option selected>5</option><option>10</option></select><span class="m">หมุด</span><button class="btn" id="sg" type="button">สุ่มตรวจ</button></div><div class="q" id="sq"><span class="m">กดสุ่มตรวจเพื่อเริ่ม</span></div></div>
  <div class="g2">
   <div class="c"><h2>หมุดต่อวัน (14 วันล่าสุด)</h2><div id="chD"></div></div>
   <div class="c"><h2>แยกตามแบรนด์</h2><div id="chB"></div></div>
@@ -55,9 +67,9 @@ a{color:var(--cy)}
  </div>
  <div class="c"><h2>ผู้ส่งหมุด (Top 10)</h2><div id="chU"></div></div>
  <div class="c"><h2>รายการหมุดทั้งหมด</h2>
-  <div class="f"><select id="fb"></select><select id="ft"></select><select id="fm"><option value="">สื่อ: ทั้งหมด</option><option value="1">มีสื่อ</option><option value="0">ไม่มีสื่อ</option></select><input id="fq" type="search" placeholder="ค้นหาชื่อสาขา/ผู้ส่ง/หมายเหตุ"><label class="m" style="align-self:center"><input type="checkbox" id="fx"> รวมข้อมูลจำลอง</label></div>
+  <div class="f"><select id="fb"></select><select id="ft"></select><select id="fm"><option value="">สื่อ: ทั้งหมด</option><option value="1">มีสื่อ</option><option value="0">ไม่มีสื่อ</option></select><input id="fq" type="search" placeholder="ค้นหาชื่อสาขา/ผู้ส่ง/หมายเหตุ"><input id="fd" type="date" title="ตั้งแต่วันที่"><input id="fe" type="date" title="ถึงวันที่"><label class="m" style="align-self:center"><input type="checkbox" id="fx"> รวมข้อมูลจำลอง</label></div>
   <div class="m" id="cn" style="margin-bottom:6px"></div>
-  <div class="t"><table><thead><tr><th>เวลา</th><th>แบรนด์</th><th>ทีม</th><th>สาขา</th><th>สื่อ</th><th>ประเภท</th><th>จุดติดตั้ง/หมายเหตุ</th><th>รูป</th><th>ผู้ส่ง</th><th>แผนที่</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="t"><table><thead><tr><th>เวลา</th><th>แบรนด์</th><th>ทีม</th><th>สาขา</th><th>สื่อ</th><th>ประเภท</th><th>จุดติดตั้ง/หมายเหตุ</th><th>รูป</th><th>ผู้ส่ง</th><th>แผนที่</th><th>ตรวจ</th></tr></thead><tbody id="tb"></tbody></table></div>
  </div>
 </div>
 </div>
@@ -82,7 +94,7 @@ var BN = { lg: 'Lemon Green Mart', mx: 'Max Mart', td: 'Tops Daily', bc: 'Big C 
 function init() {
   var bk = Object.keys(BN); $('fb').innerHTML = '<option value="">แบรนด์: ทั้งหมด</option>' + bk.map(function (k) { return '<option value="' + k + '">' + BN[k] + '</option>'; }).join('');
   opts($('ft'), 'ทีม: ทั้งหมด', (D.teams || []).concat(['(ไม่ระบุ)']));
-  ['fb', 'ft', 'fm', 'fx'].forEach(function (i) { $(i).onchange = draw; }); $('fq').oninput = draw;
+  ['fb', 'ft', 'fm', 'fx', 'fd', 'fe'].forEach(function (i) { $(i).onchange = draw; }); $('fq').oninput = draw;
 }
 function bars(el, rows, max) {
   var m = max || Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1]));
@@ -94,6 +106,7 @@ function pass(p) {
   if ($('fb').value && p.k !== $('fb').value) return false;
   var t = $('ft').value; if (t && (p.team || '(ไม่ระบุ)') !== t) return false;
   var m = $('fm').value; if (m === '1' && p.media !== true) return false; if (m === '0' && p.media !== false) return false;
+  var d = day(p.at); if ($('fd').value && d < $('fd').value) return false; if ($('fe').value && d > $('fe').value) return false;
   var q = $('fq').value.trim().toLowerCase(); if (q && (p.name + ' ' + p.by + ' ' + p.note).toLowerCase().indexOf(q) < 0) return false;
   return true;
 }
@@ -101,21 +114,61 @@ function fmt(d) { var x = new Date(d); return isNaN(x) ? '' : x.toLocaleString('
 function day(d) { return new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' }); }
 function draw() {
   var all = D.pins.filter(function (p) { return $('fx').checked || !p.test; });
+  var rvN = function (r) { return all.filter(function (p) { return D.rv && D.rv[p.id] && D.rv[p.id].r === r; }).length; };
   var L = D.pins.filter(pass).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
   var today = day(Date.now());
-  $('kp').innerHTML = [[all.length, 'หมุดทั้งหมด'], [all.filter(function (p) { return day(p.at) === today; }).length, 'หมุดวันนี้'], [all.filter(function (p) { return p.media === true; }).length, 'ร้านที่มีสื่อ'], [all.filter(function (p) { return p.media === false; }).length, 'ร้านไม่มีสื่อ'], [new Set(all.map(function (p) { return p.by; })).size, 'ผู้ส่งหมุด'], [all.reduce(function (a, p) { return a + (p.nph || 0); }, 0), 'รูปทั้งหมด']].map(function (k) { return '<div><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('');
+  $('kp').innerHTML = [[all.length, 'หมุดทั้งหมด'], [all.filter(function (p) { return day(p.at) === today; }).length, 'หมุดวันนี้'], [all.filter(function (p) { return p.media === true; }).length, 'ร้านที่มีสื่อ'], [all.filter(function (p) { return p.media === false; }).length, 'ร้านไม่มีสื่อ'], [new Set(all.map(function (p) { return p.by; })).size, 'ผู้ส่งหมุด'], [all.reduce(function (a, p) { return a + (p.nph || 0); }, 0), 'รูปทั้งหมด'], [rvN('ok') + rvN('bad'), 'ตรวจแล้ว'], [rvN('ok'), 'ผ่าน'], [rvN('bad'), 'ไม่ผ่าน']].map(function (k) { return '<div><b>' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join('');
   var days = []; for (var i = 13; i >= 0; i--) days.push(day(Date.now() - i * 86400000));
   var dc = {}; all.forEach(function (p) { var d = day(p.at); dc[d] = (dc[d] || 0) + 1; });
   bars($('chD'), days.map(function (d) { return [d.slice(5), dc[d] || 0]; }));
+  var base = all.filter(function (p) { var d = day(p.at); return !(($('fd').value && d < $('fd').value) || ($('fe').value && d > $('fe').value)); });
+  $('tt').innerHTML = (D.teams || []).concat(['(ไม่ระบุ)']).map(function (t) {
+    var a = base.filter(function (p) { return (p.team || '(ไม่ระบุ)') === t; }), rr = function (r) { return a.filter(function (p) { return D.rv && D.rv[p.id] && D.rv[p.id].r === r; }).length; };
+    var on = (D.on || []).filter(function (x) { return x.on && (x.team || '(ไม่ระบุ)') === t; }).length;
+    return '<tr><td>' + esc(t) + '</td><td>' + a.length + '</td><td>' + a.filter(function (p) { return p.media === true; }).length + '</td><td>' + a.filter(function (p) { return p.media === false; }).length + '</td><td>' + (a.length ? (a.reduce(function (s, p) { return s + (p.nph || 0); }, 0) / a.length).toFixed(1) : '-') + '</td><td>' + (rr('ok') + rr('bad')) + '</td><td>' + rr('ok') + '</td><td>' + rr('bad') + '</td><td>' + (on ? '<span class="dot"></span>' + on : '-') + '</td></tr>';
+  }).join('');
   bars($('chB'), cnt(all, function (p) { return BN[p.k] || p.k; }));
   bars($('chT'), cnt(all, function (p) { return p.team || '(ไม่ระบุ)'; }));
   bars($('chP'), cnt(all.filter(function (p) { return p.media === true; }), function (p) { return (p.pts || []).concat(p.mt || []); }));
   bars($('chU'), cnt(all, function (p) { return p.by; }).slice(0, 10));
   $('cn').textContent = 'แสดง ' + Math.min(L.length, 300) + ' จาก ' + L.length + ' รายการ · อัปเดตล่าสุด ' + fmt(D.upd);
   $('tb').innerHTML = L.slice(0, 300).map(function (p) {
-    return '<tr><td>' + fmt(p.at) + '</td><td>' + esc(BN[p.k] || p.k) + (p.test ? ' <span class="tag t1">จำลอง</span>' : '') + '</td><td>' + esc(p.team || '-') + '</td><td>' + esc(p.name || '-') + '</td><td>' + (p.media === true ? 'มี' : p.media === false ? 'ไม่มี' : '-') + '</td><td>' + esc((p.mt || []).join(', ') || '-') + '</td><td class="n">' + esc(p.note || '-') + '</td><td>' + (p.nph || 0) + '</td><td>' + esc(p.by) + '</td><td><a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + p.lat + ',' + p.lng + '">เปิด</a></td></tr>';
+    return '<tr><td>' + fmt(p.at) + '</td><td>' + esc(BN[p.k] || p.k) + (p.test ? ' <span class="tag t1">จำลอง</span>' : '') + '</td><td>' + esc(p.team || '-') + '</td><td>' + esc(p.name || '-') + '</td><td>' + (p.media === true ? 'มี' : p.media === false ? 'ไม่มี' : '-') + '</td><td>' + esc((p.mt || []).join(', ') || '-') + '</td><td class="n">' + esc(p.note || '-') + '</td><td>' + (p.nph || 0) + '</td><td>' + esc(p.by) + '</td><td><a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + p.lat + ',' + p.lng + '">เปิด</a></td><td>' + rvTag(p.id) + ' <button class="btn" style="min-height:30px;padding:0 10px;font-size:12px" type="button" data-id="' + esc(p.id) + '">ตรวจ</button></td></tr>';
   }).join('');
 }
+function rvTag(id) { var r = D.rv && D.rv[id]; return r ? '<span class="rv ' + r.r + '">' + (r.r === 'ok' ? 'ผ่าน' : 'ไม่ผ่าน') + '</span>' : ''; }
+var Q = [], QI = -1;
+function post(o) { o.sess = lsGet('vsv_sess'); return fetch(API, { method: 'POST', body: JSON.stringify(o) }).then(function (r) { return r.json(); }); }
+function pinById(id) { return D.pins.filter(function (p) { return p.id === id; })[0]; }
+function openCard(id, qi) {
+  var p = pinById(id); if (!p) return; QI = typeof qi === 'number' ? qi : -1; var rv = (D.rv && D.rv[id]) || {};
+  var h = '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><b>' + esc(BN[p.k] || p.k) + '</b> · ' + esc(p.name || 'ไม่ระบุสาขา') + '<div class="m">' + esc(p.team || 'ไม่ระบุทีม') + ' · ' + esc(p.by) + ' · ' + fmt(p.at) + (QI >= 0 ? ' · ข้อ ' + (QI + 1) + '/' + Q.length : '') + '</div></div><button class="btn" id="mx" type="button">ปิด</button></div>';
+  h += '<div class="m" style="margin-top:8px">' + (p.media === true ? 'มีสื่อ' : p.media === false ? 'ไม่มีสื่อ' : '-') + ' · ' + esc(p.note || '-') + ' · GPS ±' + (p.acc || '?') + ' ม. · <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + p.lat + ',' + p.lng + '">เปิดแผนที่</a></div>';
+  h += '<div class="th" id="th">' + (p.ph || []).map(function () { return '<i>กำลังโหลด…</i>'; }).join('') + '</div>' + ((p.ph || []).length ? '' : '<div class="m">ไม่มีรูป</div>');
+  h += '<div class="vb"><button class="btn ok" data-r="ok" type="button">✅ ผ่าน</button><button class="btn bad" data-r="bad" type="button">⚠️ ไม่ผ่าน</button><button class="btn" data-r="" type="button">ล้างผล</button><input id="rn" maxlength="200" placeholder="หมายเหตุ (ไม่บังคับ)" value="' + esc(rv.note || '') + '" style="flex:1;min-width:160px"><span class="m" id="rs">' + (rv.r ? 'ผลเดิม: ' + (rv.r === 'ok' ? 'ผ่าน' : 'ไม่ผ่าน') + ' โดย ' + esc(rv.by || '') : '') + '</span>' + (QI >= 0 && QI < Q.length - 1 ? '<button class="btn" id="nx" type="button">ข้อถัดไป ›</button>' : '') + '</div>';
+  $('mdc').innerHTML = h; $('md').className = 'md on';
+  $('mx').onclick = function () { $('md').className = 'md'; };
+  [].forEach.call($('mdc').querySelectorAll('[data-r]'), function (b) {
+    b.onclick = function () { $('rs').textContent = 'กำลังบันทึก…'; post({ act: 'review', id: id, r: b.getAttribute('data-r'), note: $('rn').value }).then(function (x) {
+      if (!x || !x.ok) { $('rs').textContent = (x && x.error) || 'บันทึกไม่สำเร็จ'; return; }
+      D.rv = D.rv || {}; if (x.rv) D.rv[id] = x.rv; else delete D.rv[id]; $('rs').textContent = 'บันทึกแล้ว ✓'; draw(); drawQ();
+    }).catch(function () { $('rs').textContent = 'เชื่อมต่อไม่ได้'; }); };
+  });
+  if ($('nx')) $('nx').onclick = function () { openCard(Q[QI + 1], QI + 1); };
+  var i = 0; (function next() { if (i >= (p.ph || []).length || $('md').className.indexOf('on') < 0) return; var k = i++; post({ act: 'photo', id: id, i: k }).then(function (x) {
+    var c = $('th') && $('th').children[k]; if (c && x && x.ok) { var im = new Image(); im.src = x.img; im.onclick = function () { $('zm').firstChild.src = x.img; $('zm').className = 'zm on'; }; $('th').replaceChild(im, c); } else if (c) c.textContent = 'โหลดไม่ได้';
+    next(); }).catch(function () { next(); }); })();
+}
+function drawQ() { $('sq').innerHTML = Q.length ? Q.map(function (id, i) { var p = pinById(id); return '<div><span>' + (i + 1) + '. ' + esc(BN[p.k] || p.k) + ' · ' + esc(p.name || '-') + ' · ' + esc(p.team || '-') + ' · ' + esc(p.by.split('@')[0]) + '</span>' + rvTag(id) + '<button class="btn" style="min-height:30px;padding:0 12px;font-size:12px" type="button" data-q="' + i + '">ตรวจ</button></div>'; }).join('') : '<span class="m">ไม่มีหมุดที่ยังไม่ถูกตรวจตามตัวกรองนี้</span>'; }
+$('sq').onclick = function (e) { var b = e.target.closest('[data-q]'); if (b) openCard(Q[Number(b.getAttribute('data-q'))], Number(b.getAttribute('data-q'))); };
+$('tb').onclick = function (e) { var b = e.target.closest('[data-id]'); if (b) openCard(b.getAttribute('data-id')); };
+$('sg').onclick = function () {
+  var pool = D.pins.filter(pass).filter(function (p) { return (p.nph || 0) > 0 && !(D.rv && D.rv[p.id]); }), n = Number($('sn').value) || 5;
+  for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+  Q = pool.slice(0, n).map(function (p) { return p.id; }); drawQ(); if (Q.length) openCard(Q[0], 0);
+};
+$('zm').onclick = function () { $('zm').className = 'zm'; };
+$('md').onclick = function (e) { if (e.target === $('md')) $('md').className = 'md'; };
 function drawOn(a) {
   a = a || []; var n = a.filter(function (x) { return x.on; }).length; $('onN').textContent = n; $('onS').textContent = a.length > n ? '· ออฟไลน์ล่าสุด (6 ชม.) ' + (a.length - n) + ' คน' : '';
   $('ol').innerHTML = a.length ? a.map(function (x) {
@@ -126,4 +179,6 @@ function drawOn(a) {
 function ping() { var s = lsGet('vsv_sess'); if (s && !document.hidden) fetch(API, { method: 'POST', body: JSON.stringify({ act: 'ping', sess: s, pic: lsGet('vsv_pic') }) }).catch(function () {}); }
 function poll() { var s = lsGet('vsv_sess'); if (!s || document.hidden) return; ping(); fetch(API, { method: 'POST', body: JSON.stringify({ act: 'online', sess: s }) }).then(function (r) { return r.json(); }).then(function (x) { if (x && x.ok) drawOn(x.on); }).catch(function () {}); }
 $('rf').onclick = load; ping(); load();
-</script></body></html>
+</script>
+<div class="md" id="md"><div id="mdc"></div></div><div class="zm" id="zm"><img alt=""></div>
+</body></html>
