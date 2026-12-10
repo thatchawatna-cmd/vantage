@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8">
-<title>Super Admin · Competitor In-Store Media Survey</title>
+<title>Super Admin · Competitor In-Store Media Survey · VANTAGE</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#060B18"><meta name="robots" content="noindex">
 <!-- หน้า Super Admin + Dashboard (อ่านอย่างเดียว) · ใช้เซสชันเดียวกับหน้าสำรวจ (localStorage ของโดเมนเดียวกัน) · สิทธิ์ตรวจฝั่ง API ด้วย SUPER_ADMINS -->
@@ -53,9 +53,8 @@ a{color:var(--cy)}
 /* ===== r186 Dashboard ใหม่ ===== */
 .top{position:sticky;top:0;z-index:30;margin:0 calc(-1 * clamp(14px,2.2vw,40px)) 14px;padding:10px clamp(14px,2.2vw,40px);display:flex;align-items:center;justify-content:space-between;gap:14px;background:rgba(6,11,24,.78);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
-.mk{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,var(--cy),var(--bl));box-shadow:0 6px 18px rgba(10,99,232,.4)}
-.mk svg{width:20px;height:20px}
-.brand b{display:block;font:700 15px Montserrat,sans-serif;letter-spacing:4px;line-height:1.1}.brand small{display:block;color:var(--sub);font-size:11.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk{flex:none;width:42px;height:42px;border-radius:10px;box-shadow:0 6px 18px rgba(10,99,232,.35)}.mk svg{width:100%;height:100%;display:block}
+.bt2{min-width:0;line-height:1.2}.bt2 b{display:block;font:700 15px Montserrat,sans-serif;letter-spacing:3.5px}.bt2 span{display:block;font-size:12.5px;color:var(--ink);margin-top:1px}.bt2 small{display:block;font:500 10.5px Montserrat,sans-serif;letter-spacing:1.5px;color:var(--sub);margin-top:1px}
 .tr{display:flex;align-items:center;gap:10px}
 .sep{width:1px;height:26px;background:var(--line)}
 .ic{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;text-decoration:none;transition:background .15s,border-color .15s,transform .15s}
@@ -103,7 +102,12 @@ th{font-size:12px;letter-spacing:.2px}
 </style></head><body>
 <div class="w">
 <header class="top">
- <div class="brand"><div class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5l8 14 8-14"/></svg></div><div><b>VANTAGE</b><small>Super Admin · Competitor In-Store Media Survey</small></div></div>
+ <div class="brand"><div class="mk"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VANTAGE" viewBox="0 0 64 64"><defs>
+<linearGradient id="lgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B2457"/><stop offset="1" stop-color="#0A1040"/></linearGradient>
+<linearGradient id="lgf" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="784" y2="720"><stop offset="0" stop-color="#F2FDFF"/><stop offset=".5" stop-color="#7FD4FF"/><stop offset="1" stop-color="#3C86FF"/></linearGradient></defs>
+<rect width="64" height="64" rx="8" fill="url(#lgb)"/>
+<g transform="translate(3.96 6.26) scale(.0715)"><g fill="none" stroke="url(#lgf)" stroke-width="22" stroke-linejoin="miter" stroke-miterlimit="3"><path d="M65.2 6.0 154.6 6.0 396.4 720.1Z"/><path d="M154.6 6.0 244.3 6.0 440.7 485.8 396.4 720.1Z"/><path d="M396.4 720.1 440.7 485.8 646.7 3.0 708.3 3.0Z"/><path d="M616.9 72.6Q629.7 42.6 614.1 26.3Q598.5 10.0 578.9 10.0H569.9V0.0H776.3L792.3 10.0H775.3Q753.3 10.0 728.6 24.5Q703.9 39.0 678.0 73.0Z"/><path d="M271.9 72.6 96.0 73.0Q80.4 39.0 55.7 24.5Q31.0 10.0 8.0 10.0Q8.0 10.0 4.0 10.0L-8.0 10.0 L8.0 0.0H318.5V10.0H309.5Q290.5 10.0 276.0 26.3Q261.5 42.6 271.9 72.6Z"/></g><g fill="url(#lgf)"><path d="M65.2 6.0 154.6 6.0 396.4 720.1Z"/><path d="M154.6 6.0 244.3 6.0 440.7 485.8 396.4 720.1Z"/><path d="M396.4 720.1 440.7 485.8 646.7 3.0 708.3 3.0Z"/><path d="M616.9 72.6Q629.7 42.6 614.1 26.3Q598.5 10.0 578.9 10.0H569.9V0.0H776.3L792.3 10.0H775.3Q753.3 10.0 728.6 24.5Q703.9 39.0 678.0 73.0Z"/><path d="M271.9 72.6 96.0 73.0Q80.4 39.0 55.7 24.5Q31.0 10.0 8.0 10.0Q8.0 10.0 4.0 10.0L-8.0 10.0 L8.0 0.0H318.5V10.0H309.5Q290.5 10.0 276.0 26.3Q261.5 42.6 271.9 72.6Z"/></g></g>
+<circle cx="35.6" cy="21.8" r="3.4" fill="#E6FEFF"/></svg></div><div class="bt2"><b>SUPER ADMIN</b><span>Competitor In-Store Media Survey</span><small>By VANTAGE</small></div></div>
  <div class="tr">
   <div class="ola" id="ol" aria-label="ผู้ใช้ออนไลน์"></div><div class="onc" id="onc" title="ผู้ใช้ออนไลน์ตอนนี้"></div>
   <div class="sep"></div>
@@ -257,11 +261,11 @@ $('zm').onclick = function () { $('zm').className = 'zm'; };
 $('md').onclick = function (e) { if (e.target === $('md')) $('md').className = 'md'; };
 function drawOn(a) {
   a = (a || []).slice().sort(function (x, y) { return (y.on ? 1 : 0) - (x.on ? 1 : 0); });
-  var nOn = a.filter(function (x) { return x.on; }).length; $('onc').innerHTML = a.length ? '<span class="dt"></span><b>' + nOn + '</b>ออนไลน์' + (a.length > nOn ? ' <i>/ ทั้งหมด ' + a.length + '</i>' : '') : '';
+  var nOn = a.filter(function (x) { return x.on; }).length; $('onc').innerHTML = a.length ? '<span class="dt"></span><b>' + nOn + '</b>Online' + (a.length > nOn ? ' <i>/ ' + a.length + ' total</i>' : '') : '';
   var MAXA = 7, show = a.slice(0, MAXA), rest = a.length - show.length;
   $('ol').innerHTML = a.length ? (rest > 0 ? '<span class="more" title="อีก ' + rest + ' คน">+' + rest + '</span>' : '') + show.map(function (x) {
     var ini = esc((x.e || '?').charAt(0).toUpperCase());
-    return '<div class="u ' + (x.on ? 'on' : '') + '" tabindex="0" role="button" aria-label="' + esc(x.e) + '"><span class="av">' + (x.pic ? '<img referrerpolicy="no-referrer" alt="" src="' + esc(x.pic) + '" onerror="this.remove()">' : ini) + '</span><div class="tp"><b>' + esc(x.e) + '</b><span>' + esc((x.team || 'ไม่ระบุทีม') + ' · ' + (x.on ? 'ออนไลน์' : 'ออฟไลน์')) + '</span></div></div>';
+    return '<div class="u ' + (x.on ? 'on' : '') + '" tabindex="0" role="button" aria-label="' + esc(x.e) + '"><span class="av">' + (x.pic ? '<img referrerpolicy="no-referrer" alt="" src="' + esc(x.pic) + '" onerror="this.remove()">' : ini) + '</span><div class="tp"><b>' + esc(x.e) + '</b><span>' + esc((x.team || 'ไม่ระบุทีม') + ' · ' + (x.on ? 'Online' : 'Offline')) + '</span></div></div>';
   }).join('') : '<span class="m" style="font-size:12px">ไม่มีผู้ใช้ออนไลน์</span>';
 }
 // แตะ (มือถือ/คีย์บอร์ด) = แสดงอีเมลของคนนั้น แตะที่อื่น = ปิด
