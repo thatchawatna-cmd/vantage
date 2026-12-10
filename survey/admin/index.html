@@ -82,7 +82,7 @@ function lsGet(k) { try { var v = localStorage.getItem(k); if (v) return v; } ca
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function msg(t, er) { $('msg').hidden = !t; $('msg').innerHTML = '<span class="' + (er ? 'er' : 'm') + '">' + t + '</span>'; }
 // ทีมที่ไม่แสดงในหน้านี้ (Store Management = ทีมพัฒนาระบบหลังบ้าน/ดูข้อมูล ไม่ใช่ทีมสำรวจหน้างาน)
-var HIDE = ['Store Management'];
+var HIDE = [];   // [r184] แสดงทุกทีม (รวม Store Management)
 function noHide(a) { return (a || []).filter(function (x) { return HIDE.indexOf(x.team) < 0; }); }
 function load() {
   var s = lsGet('vsv_sess');
