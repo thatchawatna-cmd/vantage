@@ -277,7 +277,7 @@ function admins_() { return prop_('SUPER_ADMINS').toLowerCase().split(',').map(f
 var ONLINE_SEC = 120;
 function ping_(p) {
   var me = chkSess_(p.sess), team = String(p.team || ''); if (team && TEAMS.indexOf(team) < 0) team = '';
-  var pic = String(p.pic || ''); if (pic.length > 400 || pic.indexOf('https://') !== 0 || pic.indexOf('.googleusercontent.com/') < 0 || /[s"'<>]/.test(pic)) pic = '';
+  var pic = String(p.pic || ''); if (pic.length > 400 || pic.indexOf('https://') !== 0 || pic.indexOf('.googleusercontent.com/') < 0 || /[\s"'<>]/.test(pic)) pic = '';
   var lock = LockService.getScriptLock(); lock.waitLock(5000);
   try {
     var c = CacheService.getScriptCache(), m = {}; try { m = JSON.parse(c.get('PRES') || '{}'); } catch (e) {}
