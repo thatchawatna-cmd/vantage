@@ -70,6 +70,7 @@ a{color:var(--cy)}
 .ola .tp b{display:block;font:600 13px Anuphan,sans-serif;letter-spacing:0}.ola .tp span{color:var(--sub)}
 .ola .u:hover .tp,.ola .u.sh .tp{opacity:1;transform:none}
 .ola .more{margin-left:-9px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#16264F;border:2px solid #0B1530;box-shadow:0 0 0 1.5px rgba(169,184,216,.35);font:600 12px Montserrat,sans-serif;color:var(--sub)}
+.onc{display:flex;align-items:baseline;gap:5px;white-space:nowrap;font-size:12px;color:var(--sub)}.onc b{font:700 18px Montserrat,sans-serif;color:#2fd46b}.onc .dt{align-self:center;width:8px;height:8px;border-radius:50%;background:#2fd46b;box-shadow:0 0 8px #2fd46b}.onc i{font-style:normal;opacity:.7}
 .kp{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}@media(max-width:1100px){.kp{grid-template-columns:repeat(3,1fr)}}@media(max-width:560px){.kp{grid-template-columns:repeat(2,1fr)}}
 .kp>div{position:relative;padding:12px 14px 11px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015));overflow:hidden}
 .kp>div:before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(var(--cy),var(--bl))}
@@ -104,7 +105,7 @@ th{font-size:12px;letter-spacing:.2px}
 <header class="top">
  <div class="brand"><div class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5l8 14 8-14"/></svg></div><div><b>VANTAGE</b><small>Super Admin · Competitor In-Store Media Survey</small></div></div>
  <div class="tr">
-  <div class="ola" id="ol" aria-label="ผู้ใช้ออนไลน์"></div>
+  <div class="ola" id="ol" aria-label="ผู้ใช้ออนไลน์"></div><div class="onc" id="onc" title="ผู้ใช้ออนไลน์ตอนนี้"></div>
   <div class="sep"></div>
   <button class="ic" id="rf" type="button" title="รีเฟรช" aria-label="รีเฟรช"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
   <a class="ic" href="../" title="ไปหน้าสำรวจ" aria-label="ไปหน้าสำรวจ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></a>
@@ -256,6 +257,7 @@ $('zm').onclick = function () { $('zm').className = 'zm'; };
 $('md').onclick = function (e) { if (e.target === $('md')) $('md').className = 'md'; };
 function drawOn(a) {
   a = (a || []).slice().sort(function (x, y) { return (y.on ? 1 : 0) - (x.on ? 1 : 0); });
+  var nOn = a.filter(function (x) { return x.on; }).length; $('onc').innerHTML = a.length ? '<span class="dt"></span><b>' + nOn + '</b>ออนไลน์' + (a.length > nOn ? ' <i>/ ทั้งหมด ' + a.length + '</i>' : '') : '';
   var MAXA = 7, show = a.slice(0, MAXA), rest = a.length - show.length;
   $('ol').innerHTML = a.length ? (rest > 0 ? '<span class="more" title="อีก ' + rest + ' คน">+' + rest + '</span>' : '') + show.map(function (x) {
     var ini = esc((x.e || '?').charAt(0).toUpperCase());
