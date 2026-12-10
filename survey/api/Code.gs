@@ -256,7 +256,17 @@ function admin_(p) {
     return { id: x.id, k: x.k, lat: x.lat, lng: x.lng, acc: x.acc, media: x.media, pts: x.pts || [], ptc: x.ptc || {}, mt: x.mt || [],
       name: x.name || '', note: x.note || '', test: !!x.test, by: x.by, at: x.at, team: x.team || '', nph: (x.ph || []).length, ph: x.ph || [] };
   });
-  try { var bs = baseSrc_(); pins.forEach(function (x) { var rows = bs.src[x.k] || [], hit = false; for (var i = 0; i < rows.length && !hit; i++) { var la = Number(rows[i][2]), lo = Number(rows[i][3]); if (Math.abs(la - x.lat) > 0.002 || Math.abs(lo - x.lng) > 0.002) continue; if (distM_(la, lo, x.lat, x.lng) <= DUP_M) hit = true; } x.nw = !hit; }); } catch (e5) {}
+  // [r185] nw (สาขาใหม่?) คำนวณครั้งเดียวต่อหมุดแล้วแคช 1 ชม. → ไม่ต้องอ่าน comp_base.json ก้อนใหญ่ทุกครั้งที่เปิดหน้า
+  try {
+    var C5 = CacheService.getScriptCache(), nwm = {}; try { nwm = JSON.parse(C5.get('adm_nw') || '{}'); } catch (e6) {}
+    var need = pins.filter(function (x) { return !(x.id in nwm); });
+    if (need.length) {
+      var bs = baseSrc_();
+      need.forEach(function (x) { var rows = bs.src[x.k] || [], hit = false; for (var i = 0; i < rows.length && !hit; i++) { var la = Number(rows[i][2]), lo = Number(rows[i][3]); if (Math.abs(la - x.lat) > 0.002 || Math.abs(lo - x.lng) > 0.002) continue; if (distM_(la, lo, x.lat, x.lng) <= DUP_M) hit = true; } nwm[x.id] = hit ? 0 : 1; });
+      try { var ns = JSON.stringify(nwm); if (ns.length < 90000) C5.put('adm_nw', ns, 3600); } catch (e7) {}
+    }
+    pins.forEach(function (x) { x.nw = !!nwm[x.id]; });
+  } catch (e5) {}
   return { ok: true, me: me.email, can: approvers_().indexOf(me.email) >= 0, on: presence_(), rv: reviews_(), upd: db.upd || '', brands: Object.keys(BRANDS), teams: TEAMS, pins: pins };
 }
 // ผู้อนุมัติหมุด (กด ผ่าน/ไม่ผ่าน) = Script Property APPROVERS (คั่น ,) · Super Admin คนอื่นดูได้อย่างเดียว · ไม่ตั้ง = ไม่มีใครอนุมัติได้
@@ -360,6 +370,13 @@ function reviews_() {
 }
 function photo_(p) {
   adminChk_(p);
+  // [r185] รับรหัสไฟล์ตรง ๆ (ไม่ต้องอ่านไฟล์หมุดทั้งก้อนทุกรูป) · ต้องอยู่ในโฟลเดอร์ Survey_Photos เท่านั้น
+  var fid = String(p.fid || '');
+  if (/^[\w-]{20,80}$/.test(fid)) {
+    var ff = DriveApp.getFileById(fid), pa = ff.getParents();
+    if (!pa.hasNext() || pa.next().getName() !== 'Survey_Photos') throw new Error('ไม่พบรูป');
+    return { ok: true, img: 'data:image/jpeg;base64,' + Utilities.base64Encode(ff.getBlob().getBytes()) };
+  }
   var id = String(p.id || ''), i = Number(p.i) || 0, it = DriveApp.getFolderById(prop_('FOLDER_ID')).getFilesByName(FILE);
   var db = it.hasNext() ? JSON.parse(it.next().getBlob().getDataAsString('UTF-8')) : { pins: [] };
   var pin = (db.pins || []).filter(function (x) { return x.id === id; })[0];
