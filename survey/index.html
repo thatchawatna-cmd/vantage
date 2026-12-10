@@ -46,7 +46,7 @@ textarea{min-height:64px;resize:vertical}
 .m.ok{color:var(--ok);font-weight:600}.m.er{color:var(--er);font-weight:600}
 .row{display:flex;gap:8px;margin-top:10px}.row input{flex:1}.row .btn{width:auto;padding:0 18px}
 .ph{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.ph div{position:relative}
+.ph div{position:relative}.ph div.up img{opacity:.45}.ph div.up:after{content:'';position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border:3px solid #7fdcff;border-top-color:transparent;border-radius:50%;animation:spn .8s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}.und{margin-top:10px;background:transparent;border:1px solid var(--line);color:var(--sub)}
 .ph img{display:block;width:72px;height:72px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
 .ph button{position:absolute;top:-8px;right:-8px;width:30px;height:30px;border-radius:50%;border:0;background:#E5484D;color:#fff;font-size:16px;line-height:1}
 .mc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -191,7 +191,7 @@ body.hasmap header{padding-right:84px}
 
 </div>
 
-<section class="c done" id="dn"><div class="ck">✓</div><h2>ส่งหมุดเรียบร้อย</h2><p id="dm">ทีมงานจะเห็นหมุดนี้ใน VANTAGE</p><button class="btn go" id="again" type="button">ส่งหมุดต่อ</button></section>
+<section class="c done" id="dn"><div class="ck">✓</div><h2>ส่งหมุดเรียบร้อย</h2><p id="dm">ทีมงานจะเห็นหมุดนี้ใน VANTAGE</p><button class="btn go" id="again" type="button">ส่งหมุดต่อ</button><button class="btn und" id="und" type="button" hidden>ส่งผิด? ยกเลิกหมุดนี้</button></section>
 </div>
 
 <div id="mp" hidden><div class="mph"><b>แผนที่คู่แข่ง · VANTAGE</b><button type="button" id="mpx" aria-label="ปิด">✕</button></div><div id="mpm"></div><div id="mps">กำลังโหลดแผนที่…</div><button type="button" id="mpt" aria-label="ชั้นข้อมูล"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3C4043" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></button><div id="mpp"><div id="mpl"></div><div id="mpn"></div></div></div>
@@ -238,7 +238,7 @@ function ptDraw() {
   });
 }
 var $ = function (i) { return document.getElementById(i); };
-var S = { team: '', mt: [], posAt: 0, cnt: {}, pts: [], media: null, sess: '', tok: '', k: '', lat: null, lng: null, acc: 0, photos: [], cid: null, busy: false };
+var S = { team: '', mt: [], posAt: 0, cnt: {}, pts: [], media: null, sess: '', tok: '', k: '', lat: null, lng: null, acc: 0, photos: [], pm: [], cid: null, busy: false, last: '' };
 function newCid() { S.cid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 newCid();
 window.addEventListener('load', function () { $('nm').addEventListener('input', chk); });
@@ -446,8 +446,11 @@ function mpRefresh() {   // เปิดซ้ำ: ถ้าข้อมูล�
 function mpMine() { api({ act: 'mine', sess: S.sess }).then(function (x) { if (x && x.ok) { MP.mine = x.r || []; mpMineDraw(); } }).catch(function () {}); }
 function mpMineDraw() {
   var m = MP.m; if (!m || !m.getSource || !m.getSource('mine')) return;
-  m.getSource('mine').setData({ type: 'FeatureCollection', features: MP.mine.map(function (r) { return { type: 'Feature', properties: { k: r[2], n: r[3], at: r[4], s: r[5] || '', mine: 1 }, geometry: { type: 'Point', coordinates: [r[1], r[0]] } }; }) });
-  var c = $('mpMine'); if (c) { c.style.display = MP.mine.length ? '' : 'none'; c.querySelector('small').textContent = MP.mine.length; }
+  // สาขาที่มีในข้อมูลอ้างอิงอยู่แล้ว (≤ 80 ม.) → แสดงโลโก้ขาวดำอันเดียว ไม่ซ้อนหมุดสีของฉันอีก · หมุดสีแสดงเฉพาะสาขาใหม่ที่ยังไม่มีในแผนที่
+  var refs = {}; ((MP.d && MP.d.b) || []).forEach(function (g) { refs[g.k] = g.r || []; });
+  var shown = MP.mine.filter(function (r) { return !(refs[r[2]] || []).some(function (a) { return Math.abs(a[0] - r[0]) < 0.0009 && Math.abs(a[1] - r[1]) < 0.0009 && dist(a[0], a[1], r[0], r[1]) <= 80; }); });
+  m.getSource('mine').setData({ type: 'FeatureCollection', features: shown.map(function (r) { return { type: 'Feature', properties: { k: r[2], n: r[3], at: r[4], s: r[5] || '', mine: 1 }, geometry: { type: 'Point', coordinates: [r[1], r[0]] } }; }) });
+  var c = $('mpMine'); if (c) { c.style.display = shown.length ? '' : 'none'; c.querySelector('small').textContent = shown.length; }
 }
 // โหลดล่วงหน้าตอนว่าง (ไลบรารี + สไตล์ + ข้อมูลหมุด) → กดปุ่มแล้วขึ้นทันที
 function mpWarm() {
@@ -531,7 +534,7 @@ window.addEventListener('load', function () {
 // GPS เท่านั้น (ไม่มีให้พิมพ์พิกัดเอง) · อ่านต่อเนื่องสูงสุด 25 วิ แล้วเลือกค่าที่แม่นที่สุด · ยอมรับเมื่อ ±30 ม. ทันที หรือ ≤ ±50 ม. เมื่อครบเวลา
 var GP = { id: null, t: 0, best: null };
 var POS_TTL = 300000; // ตำแหน่งใช้ได้ 5 นาที หลังจากนั้นต้องกดใช้ตำแหน่งใหม่ที่หน้าร้าน
-function gpStop() { if (GP.id !== null) { navigator.geolocation.clearWatch(GP.id); GP.id = null; } clearTimeout(GP.t); $('gps').disabled = false; }
+function gpStop() { if (GP.id !== null) { navigator.geolocation.clearWatch(GP.id); GP.id = null; } clearTimeout(GP.t); $('gps').disabled = false; $('gps').textContent = '📍 ยืนอยู่หน้าร้าน · กดใช้ตำแหน่งปัจจุบัน'; }
 function gpDone() {
   var b = GP.best; gpStop();
   if (b && b.coords.accuracy <= 30) { setPos(b.coords.latitude, b.coords.longitude, b.coords.accuracy, 'ล็อกตำแหน่งแล้ว (แม่นยำ ±' + Math.round(b.coords.accuracy) + ' ม.)'); $('gps').textContent = '📍 ถ่ายตำแหน่งใหม่'; }
@@ -539,7 +542,8 @@ function gpDone() {
 }
 $('gps').onclick = function () {
   if (!navigator.geolocation) return posErr('เครื่องนี้ไม่รองรับ GPS');
-  gpStop(); GP.best = null; S.lat = S.lng = null; chk(); $('gps').disabled = true;
+  if (GP.id !== null) { gpStop(); posErr('ยกเลิกการหาตำแหน่งแล้ว — กดใหม่เมื่อพร้อม'); return; }
+  gpStop(); GP.best = null; S.lat = S.lng = null; chk(); $('gps').textContent = '✕ ยกเลิกการหาตำแหน่ง';
   $('gm').className = 'm'; $('gm').textContent = 'กำลังหาตำแหน่ง… (ยืนนิ่ง ๆ สักครู่)';
   GP.id = navigator.geolocation.watchPosition(function (p) {
     if (!GP.best || p.coords.accuracy < GP.best.coords.accuracy) GP.best = p;
@@ -551,8 +555,24 @@ $('gps').onclick = function () {
   GP.t = setTimeout(gpDone, 25000);
 };
 
-// ตำแหน่งหมดอายุ (เกิน 5 นาที) → ล้างทิ้ง ต้องกดใช้ตำแหน่งใหม่ที่หน้าร้าน
+// ต่ออายุตำแหน่งเงียบ ๆ (อายุ > 4 นาที) ด้วย GPS รอบใหม่ — ผู้ใช้ไม่ต้องกดซ้ำ · ถ้าตำแหน่งใหม่ห่างจากเดิม > 100 ม. (เดินออกจากร้านแล้ว) = ล้างและให้กดใหม่
+var RF = { id: null, t: 0 };
+function dist(a, b, c, d) { var r = Math.PI / 180, x = (c - a) * r, y = (d - b) * r, h = Math.sin(x / 2) * Math.sin(x / 2) + Math.cos(a * r) * Math.cos(c * r) * Math.sin(y / 2) * Math.sin(y / 2); return 12742000 * Math.asin(Math.sqrt(h)); }
+function posRefresh() {
+  if (RF.id !== null || GP.id !== null || S.lat == null || S.busy || !navigator.geolocation) return;
+  var o = [S.lat, S.lng], best = null;
+  function stop() { if (RF.id !== null) { navigator.geolocation.clearWatch(RF.id); RF.id = null; } clearTimeout(RF.t); }
+  function fin() {
+    stop(); if (!best || best.coords.accuracy > 30 || S.lat == null) return;
+    if (dist(o[0], o[1], best.coords.latitude, best.coords.longitude) > 100) { S.lat = S.lng = null; $('gps').textContent = '📍 ยืนอยู่หน้าร้าน · กดใช้ตำแหน่งปัจจุบัน'; posErr('คุณเดินออกจากตำแหน่งเดิม — ยืนอยู่หน้าสาขาแล้วกดใช้ตำแหน่งใหม่'); chk(); return; }
+    setPos(best.coords.latitude, best.coords.longitude, best.coords.accuracy, 'ล็อกตำแหน่งแล้ว (แม่นยำ ±' + Math.round(best.coords.accuracy) + ' ม.)');
+  }
+  RF.id = navigator.geolocation.watchPosition(function (p) { if (!best || p.coords.accuracy < best.coords.accuracy) best = p; if (best.coords.accuracy <= 30) fin(); }, function () { stop(); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+  RF.t = setTimeout(fin, 20000);
+}
+// ตำแหน่งหมดอายุ (เกิน 5 นาที และต่ออายุไม่ได้) → ล้างทิ้ง
 setInterval(function () {
+  if (S.lat != null && Date.now() - S.posAt > 240000 && Date.now() - S.posAt <= POS_TTL) posRefresh();
   if (S.lat != null && Date.now() - S.posAt > POS_TTL) {
     S.lat = S.lng = null; $('gps').textContent = '📍 ยืนอยู่หน้าร้าน · กดใช้ตำแหน่งปัจจุบัน';
     $('gm').className = 'm er'; $('gm').textContent = 'ตำแหน่งหมดอายุ (เกิน 5 นาที) — ยืนอยู่หน้าสาขาแล้วกดใช้ตำแหน่งใหม่'; chk();
@@ -561,6 +581,14 @@ setInterval(function () {
 
 // รูป: ย่อฝั่งมือถือเป็น JPEG ด้านยาว 1280 px ก่อนส่ง
 function shrink(file, cb) {
+  function fin(src, w, hh) {
+    var k = Math.min(1, 1280 / Math.max(w, hh)), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(hh * k);
+    c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); if (src.close) src.close(); cb(c.toDataURL('image/jpeg', 0.7));
+  }
+  if (window.createImageBitmap) { createImageBitmap(file).then(function (b) { fin(b, b.width, b.height); }).catch(function () { shrinkOld(file, cb); }); return; }
+  shrinkOld(file, cb);
+}
+function shrinkOld(file, cb) {
   var r = new FileReader(); r.onload = function () {
     var im = new Image(); im.onload = function () {
       var k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
@@ -571,14 +599,29 @@ function shrink(file, cb) {
 $('fb').onclick = function () { $('fi').click(); };
 $('fi').onchange = function () {
   var fs = [].slice.call(this.files || []).slice(0, 10 - S.photos.length); this.value = '';
-  fs.forEach(function (f) { shrink(f, function (d) { if (d) { S.photos.push(d); draw(); } }); });
+  fs.forEach(function (f) { shrink(f, function (d) { if (d && S.photos.length < 10) { S.photos.push(d); S.pm.push(upPhoto(d)); draw(); } }); });
 };
+// อัปโหลดรูปทันทีที่เลือก (หลายรูปพร้อมกัน) → ตอนกดส่งส่งแค่รหัสรูป ไม่ต้องรอ · พลาดจะลองใหม่ 1 ครั้ง · ไม่สำเร็จ = ส่งรูปไปกับหมุดแทน
+function upPhoto(d) {
+  var m = { fid: '', st: 'up', cid: S.cid };
+  function once() {
+    return fetch(CFG.API, { method: 'POST', body: JSON.stringify({ act: 'upphoto', sess: S.sess, token: S.sess ? '' : S.tok, cid: m.cid, d: d }) }).then(function (r) { return r.json(); }).then(function (r) {
+      if (!r || !r.ok || !r.fid) throw new Error(r && r.error || 'x'); m.fid = r.fid; m.st = 'ok'; if (r.sess) { S.sess = r.sess; lsSet('vsv_sess', r.sess); }
+    });
+  }
+  m.p = once().catch(function () { return once(); }).catch(function () { m.st = 'err'; }).then(function () { if (S.photos.length) draw(); });
+  return m;
+}
 function draw() {
   $('ph').innerHTML = '';
   S.photos.forEach(function (d, i) {
     var w = document.createElement('div'), im = document.createElement('img'), x = document.createElement('button');
     im.src = d; im.alt = 'รูป ' + (i + 1); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'ลบรูป ' + (i + 1));
-    x.onclick = function () { S.photos.splice(i, 1); draw(); }; w.appendChild(im); w.appendChild(x); $('ph').appendChild(w);
+    var m = S.pm[i]; if (m && m.st === 'up') { w.className = 'up'; }
+    x.onclick = function () {
+      var mm = S.pm[i]; S.photos.splice(i, 1); S.pm.splice(i, 1); draw();
+      if (mm) mm.p.then(function () { if (mm.fid) fetch(CFG.API, { method: 'POST', body: JSON.stringify({ act: 'delphoto', sess: S.sess, token: S.sess ? '' : S.tok, cid: mm.cid, fid: mm.fid }) }).catch(function () {}); });
+    }; w.appendChild(im); w.appendChild(x); $('ph').appendChild(w);
   });
   $('fb').disabled = S.photos.length >= 10; $('pcn').textContent = S.photos.length + ' รูป · ขั้นต่ำ 1 · สูงสุด 10'; $('pcn').style.color = S.photos.length >= 1 ? '' : '#ff8a8a'; chk();
 }
@@ -587,7 +630,12 @@ function draw() {
 $('go').onclick = function () {
   S.busy = true; $('st').removeAttribute('data-miss'); $('st').className = 'st'; chk(); $('st').style.color = 'var(--sub)'; $('st').textContent = 'กำลังส่ง…';
   function fail(m) { S.busy = false; chk(); $('st').style.color = 'var(--er)'; $('st').textContent = m; }
-  fetch(CFG.API, { method: 'POST', body: JSON.stringify({ sess: S.sess, token: S.sess ? '' : S.tok, cid: S.cid, k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, team: S.team, posAge: Math.round((Date.now() - S.posAt) / 1000), name: $('nm').value, media: S.media, pts: S.media ? S.pts : [], mt: S.media ? S.mt : [], cnt: S.media ? S.cnt : {}, ptother: S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: $('nt').value, photos: S.photos }) })
+  if (S.pm.some(function (m) { return m.st === 'up'; })) $('st').textContent = 'กำลังอัปโหลดรูป…';
+  Promise.all(S.pm.map(function (m) { return m.p; })).then(function () {
+    $('st').textContent = 'กำลังส่ง…';
+    var ids = [], fb = []; S.photos.forEach(function (d, i) { var m = S.pm[i]; if (m && m.fid) ids.push(m.fid); else fb.push(d); });
+    return fetch(CFG.API, { method: 'POST', body: JSON.stringify({ sess: S.sess, token: S.sess ? '' : S.tok, cid: S.cid, k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, team: S.team, posAge: Math.round((Date.now() - S.posAt) / 1000), name: $('nm').value, media: S.media, pts: S.media ? S.pts : [], mt: S.media ? S.mt : [], cnt: S.media ? S.cnt : {}, ptother: S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: $('nt').value, photos: fb, phids: ids }) });
+  })
     .then(function (r) { return r.json(); }).then(function (r) {
       if (!r || !r.ok) {
         var m = String(r && r.error || 'ไม่ทราบสาเหตุ');
@@ -597,6 +645,7 @@ $('go').onclick = function () {
       if (r.sess) { S.sess = r.sess; lsSet('vsv_sess', r.sess); }
       S.busy = false; $('st').textContent = ''; $('fm').style.display = 'none'; $('bar').style.display = 'none'; $('dn').style.display = 'block'; MP.t = 0; MP.d = null; try { localStorage.removeItem('vsv_mapd'); } catch (e) {}
       $('dm').textContent = r.dup ? 'หมุดนี้เคยส่งแล้ว (ไม่สร้างซ้ำ)' : 'ทีมงานจะเห็นหมุดนี้ใน VANTAGE'; window.scrollTo(0, 0);
+      S.last = r.dup ? '' : (r.id || ''); $('und').hidden = !S.last; $('und').textContent = 'ส่งผิด? ยกเลิกหมุดนี้';
     }).catch(function () { fail('ส่งไม่สำเร็จ: เชื่อมต่อไม่ได้ — กดส่งอีกครั้งได้ (ข้อมูลยังอยู่)'); });
 };
 [].forEach.call(document.querySelectorAll('#mt button'), function (x) {
@@ -608,10 +657,20 @@ $('go').onclick = function () {
 $('tmb').onclick = function () { var o = $('tml').hidden; $('tml').hidden = !o; $('tmb').setAttribute('aria-expanded', o ? 'true' : 'false'); };
 $('pb').onclick = function () { var o = $('pl').hidden; $('pl').hidden = !o; $('pb').setAttribute('aria-expanded', o ? 'true' : 'false'); };
 ptDraw();
+$('und').onclick = function () {
+  if (!S.last) return;
+  if ($('und').getAttribute('data-c') !== '1') { $('und').setAttribute('data-c', '1'); $('und').textContent = 'ยืนยัน: ยกเลิกหมุดนี้เลย'; setTimeout(function () { $('und').removeAttribute('data-c'); if (S.last) $('und').textContent = 'ส่งผิด? ยกเลิกหมุดนี้'; }, 6000); return; }
+  $('und').disabled = true; $('und').textContent = 'กำลังยกเลิก…';
+  fetch(CFG.API, { method: 'POST', body: JSON.stringify({ act: 'undo', sess: S.sess, token: S.sess ? '' : S.tok, id: S.last }) }).then(function (r) { return r.json(); }).then(function (r) {
+    $('und').disabled = false; $('und').removeAttribute('data-c');
+    if (!r || !r.ok) { $('und').textContent = 'ส่งผิด? ยกเลิกหมุดนี้'; $('dm').textContent = String(r && r.error || 'ยกเลิกไม่สำเร็จ'); return; }
+    S.last = ''; $('und').hidden = true; $('dm').textContent = 'ยกเลิกหมุดแล้ว — กด “ส่งหมุดต่อ” เพื่อส่งใหม่'; MP.t = 0; MP.d = null; try { localStorage.removeItem('vsv_mapd'); } catch (e) {}
+  }).catch(function () { $('und').disabled = false; $('und').textContent = 'ส่งผิด? ยกเลิกหมุดนี้'; $('dm').textContent = 'ยกเลิกไม่สำเร็จ: เชื่อมต่อไม่ได้ ลองอีกครั้ง'; });
+};
 $('again').onclick = function () {
   S.mt = []; [].forEach.call($('mt').children, function (y) { y.className = ''; y.setAttribute('aria-pressed', 'false'); });
   S.pts = []; S.cnt = {}; $('pc').innerHTML = ''; ptDraw(); $('pt').textContent = 'เลือกจุดติดตั้ง'; $('po').value = ''; $('po').hidden = true; $('pl').hidden = true;
-  S.k = ''; S.media = null; S.photos = []; S.lat = S.lng = null; newCid(); draw();
+  S.k = ''; S.media = null; S.photos = []; S.pm = []; S.last = ''; S.lat = S.lng = null; newCid(); draw();
   [].forEach.call($('mc').children, function (y) { y.className = ''; y.setAttribute('aria-pressed', 'false'); });
   $('nm').value = ''; $('nt').value = ''; $('gps').textContent = '📍 ยืนอยู่หน้าร้าน · กดใช้ตำแหน่งปัจจุบัน'; $('gm').className = 'm'; $('gm').textContent = 'ยังไม่ระบุตำแหน่ง · ต้องอยู่หน้าร้านจริงเท่านั้น';
   [].forEach.call($('br').children, function (x) { x.className = ''; x.setAttribute('aria-pressed', 'false'); });

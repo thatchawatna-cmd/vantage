@@ -36,6 +36,9 @@ function doPost(e) {
     if (p.act === 'admin') return out_(admin_(p));
     if (p.act === 'otp_send') return out_(otpSend_(p.email));
     if (p.act === 'otp_check') { var oe = otpCheck_(p.email, p.code); return out_({ ok: true, email: oe, sess: mkSess_(oe) }); }
+    if (p.act === 'upphoto') return out_(upPhoto_(p));
+    if (p.act === 'delphoto') return out_(delPhoto_(p));
+    if (p.act === 'undo') return out_(undo_(p));
     return out_(submit_(p));
   } catch (err) { return out_({ ok: false, error: String(err && err.message || err).replace(/^Error: /, '') }); }
 }
@@ -122,7 +125,9 @@ function submit_(p) {
   if (!(age >= 0 && age <= 600)) throw new Error('ตำแหน่งหมดอายุ — ต้องยืนอยู่หน้าสาขาแล้วกดใช้ตำแหน่งใหม่ก่อนส่ง');
   var cid = String(p.cid || '').replace(/[^\w-]/g, '').slice(0, 40); if (!cid) throw new Error('ไม่มีรหัสส่ง');
   var photos = (p.photos || []).slice(0, MAX_PHOTO);
-  if (photos.length < MIN_PHOTO) throw new Error('ต้องแนบรูปอย่างน้อย ' + MIN_PHOTO + ' รูป');
+  var phids = (p.phids || []).map(String).filter(function (x) { return /^[\w-]{20,80}$/.test(x); }).slice(0, MAX_PHOTO);
+  if (photos.length + phids.length < MIN_PHOTO) throw new Error('ต้องแนบรูปอย่างน้อย ' + MIN_PHOTO + ' รูป');
+  if (photos.length + phids.length > MAX_PHOTO) photos = photos.slice(0, Math.max(0, MAX_PHOTO - phids.length));
   if (!String(p.name || '').trim()) throw new Error('กรุณากรอกชื่อสาขา');
   photos.forEach(function (d) { if (typeof d !== 'string' || !/^data:image\/jpeg;base64,/.test(d) || d.length > MAX_B64) throw new Error('รูปไม่ถูกต้องหรือใหญ่เกินไป'); });
   var lock = LockService.getScriptLock(); lock.waitLock(25000);
@@ -135,9 +140,10 @@ function submit_(p) {
     if (nu >= PER_USER) throw new Error('วันนี้ส่งครบ ' + PER_USER + ' หมุดแล้ว');
     if (ng >= PER_DAY) throw new Error('วันนี้ระบบรับครบจำนวนแล้ว ลองใหม่พรุ่งนี้');
     var id = 'sv' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), fids = [];
+    fids = phids.slice();
     if (photos.length) {
       var pf = folder.getFoldersByName('Survey_Photos'), fo = pf.hasNext() ? pf.next() : folder.createFolder('Survey_Photos');
-      photos.forEach(function (d, i) { fids.push(fo.createFile(Utilities.newBlob(Utilities.base64Decode(d.split(',')[1]), 'image/jpeg', id + '_' + (i + 1) + '.jpg')).getId()); });
+      photos.forEach(function (d, i) { fids.push(fo.createFile(Utilities.newBlob(Utilities.base64Decode(d.split(',')[1]), 'image/jpeg', id + '_' + (phids.length + i + 1) + '.jpg')).getId()); });
     }
     pins.push({ id: id, cid: cid, k: k, lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6, acc: Math.round(acc),
       media: p.media === false ? false : (p.media === true ? true : null),
@@ -151,6 +157,55 @@ function submit_(p) {
     if (f) f.setContent(txt); else folder.createFile(FILE, txt, 'application/json');
     P.setProperty(uk, String(nu + 1)); P.setProperty(gk, String(ng + 1));
     return { ok: true, id: id, sess: mkSess_(me.email) };
+  } finally { lock.releaseLock(); }
+}
+
+// ===== r181: อัปโหลดรูปล่วงหน้าตอนเลือก (ตอนกดส่งไม่ต้องรอรูป) · ยกเลิกหมุดที่เพิ่งส่งได้ =====
+function photoFolder_() {
+  var folder = DriveApp.getFolderById(prop_('FOLDER_ID')), pf = folder.getFoldersByName('Survey_Photos');
+  return pf.hasNext() ? pf.next() : folder.createFolder('Survey_Photos');
+}
+function meOf_(p) {
+  var me = p.sess ? chkSess_(p.sess) : verify_(p.token);
+  if (prop_('BLOCKED').toLowerCase().split(',').map(function (x) { return x.trim(); }).indexOf(me.email) >= 0) throw new Error('บัญชีนี้ถูกระงับการส่ง');
+  return me;
+}
+function upPhoto_(p) {
+  var me = meOf_(p), cid = String(p.cid || '').replace(/[^\w-]/g, '').slice(0, 40); if (!cid) throw new Error('ไม่มีรหัสส่ง');
+  var d = p.d; if (typeof d !== 'string' || !/^data:image\/jpeg;base64,/.test(d) || d.length > MAX_B64) throw new Error('รูปไม่ถูกต้องหรือใหญ่เกินไป');
+  var C = CacheService.getScriptCache(), ck = 'upn_' + cid, n = Number(C.get(ck) || 0);
+  if (n >= MAX_PHOTO + 6) throw new Error('อัปโหลดรูปเกินจำนวน');
+  C.put(ck, String(n + 1), 3600);
+  var f = photoFolder_().createFile(Utilities.newBlob(Utilities.base64Decode(d.split(',')[1]), 'image/jpeg', cid + '_' + Date.now().toString(36) + Math.floor(Math.random() * 1e3) + '.jpg'));
+  return { ok: true, fid: f.getId(), sess: p.sess ? '' : mkSess_(me.email) };
+}
+function delPhoto_(p) {
+  var me = meOf_(p), cid = String(p.cid || '').replace(/[^\w-]/g, '').slice(0, 40), fid = String(p.fid || '');
+  if (!cid || !/^[\w-]{20,80}$/.test(fid)) throw new Error('ข้อมูลไม่ถูกต้อง');
+  var f = DriveApp.getFileById(fid);
+  if (f.getName().indexOf(cid + '_') === 0) f.setTrashed(true);
+  return { ok: true };
+}
+// ยกเลิกหมุดของตัวเอง: ภายใน 60 นาที และยังไม่ถูกตรวจ → ลบหมุด+รูป · คืนโควตา
+function undo_(p) {
+  var me = meOf_(p), id = String(p.id || '').replace(/[^\w-]/g, '').slice(0, 40); if (!id) throw new Error('ไม่พบหมุด');
+  var lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    var folder = DriveApp.getFolderById(prop_('FOLDER_ID')), it = folder.getFilesByName(FILE); if (!it.hasNext()) throw new Error('ไม่พบหมุด');
+    var f = it.next(), db = JSON.parse(f.getBlob().getDataAsString('UTF-8')), pins = db.pins || [], i = -1;
+    pins.forEach(function (x, j) { if (x.id === id) i = j; });
+    if (i < 0) throw new Error('ไม่พบหมุด (อาจถูกยกเลิกไปแล้ว)');
+    var pin = pins[i];
+    if (String(pin.by || '').toLowerCase() !== me.email) throw new Error('ยกเลิกได้เฉพาะหมุดของตัวเอง');
+    if (Date.now() - new Date(pin.at).getTime() > 3600000) throw new Error('เกิน 60 นาทีแล้ว ยกเลิกเองไม่ได้ — แจ้งหัวหน้าทีม');
+    var rv = reviewMap_(); if (rv.ok[id] || rv.no[id]) throw new Error('หมุดนี้ถูกตรวจแล้ว ยกเลิกเองไม่ได้ — แจ้งหัวหน้าทีม');
+    pins.splice(i, 1);
+    f.setContent(JSON.stringify({ pins: pins, upd: new Date().toISOString() }));
+    (pin.ph || []).forEach(function (fid) { try { DriveApp.getFileById(fid).setTrashed(true); } catch (e) {} });
+    var P = PropertiesService.getScriptProperties(), day = Utilities.formatDate(new Date(pin.at), TZ, 'yyyyMMdd'),
+      uk = 'SVN_' + day + '_' + Utilities.base64EncodeWebSafe(me.email).slice(0, 30), gk = 'SVG_' + day;
+    P.setProperty(uk, String(Math.max(0, Number(P.getProperty(uk) || 0) - 1))); P.setProperty(gk, String(Math.max(0, Number(P.getProperty(gk) || 0) - 1)));
+    return { ok: true };
   } finally { lock.releaseLock(); }
 }
 
