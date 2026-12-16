@@ -214,7 +214,7 @@ body.hasmap header{padding-right:84px}
 
 <script>
 // [r229] บังคับเวอร์ชันปัจจุบันเสมอ: ตรวจรหัสเวอร์ชัน (v.json) ทุกครั้งที่เปิดหน้า · ทุก 60 วิ · และทุกครั้งที่กลับมาเปิดแอป → ไม่ตรง = รีเฟรชเป็นเวอร์ชันใหม่ทันที (กำลังส่งข้อมูลอยู่จะรอให้เสร็จก่อน ไม่ทำข้อมูลหาย)
-var BUILD = 'b20261216175353', BCK = 0;
+var BUILD = 'b20261216182755', BCK = 0;
 function vChk() {
   if (BUILD.indexOf('__') === 0 || BCK) return; BCK = 1;
   fetch('v.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
@@ -687,27 +687,42 @@ setInterval(function () {
   }
 }, 10000);
 
-// รูป: ย่อฝั่งมือถือเป็น JPEG ด้านยาว 1280 px ก่อนส่ง
-function shrink(file, cb) {
-  function fin(src, w, hh) {
-    var k = Math.min(1, 1280 / Math.max(w, hh)), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(hh * k);
-    c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); if (src.close) src.close(); cb(c.toDataURL('image/jpeg', 0.7));
+// รูป: ย่อฝั่งมือถือเป็น JPEG ก่อนส่ง · [r232] รองรับ iPhone: ตรวจผลทุกครั้งว่าเป็น JPEG จริงและไม่เกินเพดานเซิร์ฟเวอร์ (600 KB) ไม่ผ่านก็ลดขนาด/คุณภาพลงอัตโนมัติ · ถอดรหัสรูปผ่าน <img> ก่อน (iOS ถูกต้องเรื่อง HEIC และการหมุนภาพ) แล้วค่อยสำรองด้วย createImageBitmap
+var PH_MAX = 520000;   // อักขระ base64 สูงสุดต่อรูป (เพดานเซิร์ฟเวอร์ 600000 เผื่อไว้)
+function encJpeg(src, w, hh) {
+  var sizes = [1280, 1024, 800, 640, 480], qs = [0.72, 0.55, 0.4];
+  for (var i = 0; i < sizes.length; i++) {
+    var k = Math.min(1, sizes[i] / Math.max(w, hh)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(hh * k));
+    var ok = false; try { c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); ok = true; } catch (e) {}
+    if (ok) for (var j = 0; j < qs.length; j++) {
+      var d = ''; try { d = c.toDataURL('image/jpeg', qs[j]); } catch (e) {}
+      if (d.indexOf('data:image/jpeg;base64,') === 0 && d.length <= PH_MAX) { c.width = c.height = 0; return d; }
+    }
+    c.width = c.height = 0;
   }
-  if (window.createImageBitmap) { createImageBitmap(file).then(function (b) { fin(b, b.width, b.height); }).catch(function () { shrinkOld(file, cb); }); return; }
-  shrinkOld(file, cb);
+  return null;
 }
-function shrinkOld(file, cb) {
-  var r = new FileReader(); r.onload = function () {
-    var im = new Image(); im.onload = function () {
-      var k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
-      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); cb(c.toDataURL('image/jpeg', 0.72));
-    }; im.onerror = function () { cb(null); }; im.src = r.result;
-  }; r.onerror = function () { cb(null); }; r.readAsDataURL(file);
+function shrink(file, cb) {
+  var fin = function (d) { cb(d); };
+  var viaBitmap = function () {
+    if (!window.createImageBitmap) { fin(null); return; }
+    createImageBitmap(file).then(function (bm) { var d = encJpeg(bm, bm.width, bm.height); if (bm.close) bm.close(); fin(d); }).catch(function () { fin(null); });
+  };
+  var u = ''; try { u = (window.URL || window.webkitURL).createObjectURL(file); } catch (e) {}
+  if (!u) { viaBitmap(); return; }
+  var im = new Image();
+  im.onload = function () {
+    var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, d = (w && h) ? encJpeg(im, w, h) : null;
+    try { (window.URL || window.webkitURL).revokeObjectURL(u); } catch (e) {}
+    if (d) fin(d); else viaBitmap();
+  };
+  im.onerror = function () { try { (window.URL || window.webkitURL).revokeObjectURL(u); } catch (e) {} viaBitmap(); };
+  im.src = u;
 }
 $('fb').onclick = function () { $('fi').click(); };
 $('fi').onchange = function () {
   var fs = [].slice.call(this.files || []).slice(0, 10 - S.photos.length); this.value = '';
-  fs.forEach(function (f) { shrink(f, function (d) { if (d && S.photos.length < 10) { S.photos.push(d); S.pm.push(upPhoto(d)); draw(); } }); });
+  fs.forEach(function (f) { shrink(f, function (d) { if (!d) { $('st').style.color = 'var(--er)'; $('st').textContent = 'อ่านรูปนี้ไม่ได้ — ลองถ่ายใหม่หรือเลือกรูปอื่น'; return; } if (d && S.photos.length < 10) { S.photos.push(d); S.pm.push(upPhoto(d)); draw(); } }); });
 };
 // อัปโหลดรูปทันทีที่เลือก (หลายรูปพร้อมกัน) → ตอนกดส่งส่งแค่รหัสรูป ไม่ต้องรอ · พลาดจะลองใหม่ 1 ครั้ง · ไม่สำเร็จ = ส่งรูปไปกับหมุดแทน
 function upPhoto(d) {
