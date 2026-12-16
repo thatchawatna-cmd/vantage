@@ -428,14 +428,21 @@ function loc_(p) {
   try {
     var db = jread_(TRKF, {}), a = db[me] || [], cut = now - 14 * 864e5;
     a.push([now, Math.round(la * 1e5) / 1e5, Math.round(lo * 1e5) / 1e5, ac]);
-    a = a.filter(function (x) { return x[0] >= cut; }); if (a.length > 1500) a = a.slice(-1500);
+    a = a.filter(function (x) { return x[0] >= cut; }); if (a.length > 2500) a = a.slice(-2500);
     db[me] = a; jwrite_(TRKF, db); C.put(key, JSON.stringify([now, la, lo]), 21600);
   } finally { lock.releaseLock(); }
   return { ok: true };
 }
 // Super Admin: ความเคลื่อนไหวของทีม (days = 1-14)
 function track_(p) {
-  adminChk_(p); var days = Math.max(1, Math.min(14, Number(p.days) || 2)), cut = Date.now() - days * 864e5, db = jread_(TRKF, {}), o = {};
+  adminChk_(p);
+  // [r214] เส้นวิ่งรายวัน: u = อีเมล · day = YYYY-MM-DD (เวลาไทย) → จุดทั้งหมดของวันนั้นของคนนั้นเท่านั้น (ย้อนหลังได้ 14 วัน)
+  if (p.u && /^\d{4}-\d{2}-\d{2}$/.test(String(p.day || ''))) {
+    var s0 = new Date(p.day + 'T00:00:00+07:00').getTime(), e0 = s0 + 864e5, dbr = jread_(TRKF, {}), ue = String(p.u).toLowerCase(), ar = dbr[ue] || dbr[p.u] || [], oo = {};
+    oo[ue] = ar.filter(function (x) { return x[0] >= s0 && x[0] < e0; });
+    return { ok: true, tr: oo, day: p.day, now: Date.now() };
+  }
+  var days = Math.max(1, Math.min(14, Number(p.days) || 2)), cut = Date.now() - days * 864e5, db = jread_(TRKF, {}), o = {};
   Object.keys(db).forEach(function (k) { var a = (db[k] || []).filter(function (x) { return x[0] >= cut; }); if (a.length) o[k] = p.last ? [a[a.length - 1]] : a; });
   return { ok: true, reg: presence_(), tr: o, now: Date.now() };
 }

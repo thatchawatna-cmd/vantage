@@ -518,7 +518,7 @@ function mpWarm() {
   mpData(function () {});
 }
 // [r213] แผนที่เปิดค้างอยู่ → อัปเดตหมุดทีม/หมุดของฉันเองทุก 30 วิ ไม่ต้องรีเฟรช (หยุดเมื่อปิดแผนที่หรือพับจอ)
-setInterval(function () { if (!document.hidden && $('mp') && !$('mp').hidden && MP.m) { mpMine(); mpRefresh(true); } }, 30000);
+setInterval(function () { if (!document.hidden && $('mp') && !$('mp').hidden && MP.m) { mpMine(); mpRefresh(true); } }, 20000);
 document.addEventListener('visibilitychange', function () { if (!document.hidden && $('mp') && !$('mp').hidden && MP.m) { mpMine(); mpRefresh(true); } });
 function mpOpen() {
   $('mp').hidden = false; document.body.style.overflow = 'hidden';
