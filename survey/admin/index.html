@@ -198,6 +198,7 @@ th{font-size:12px;letter-spacing:.2px}
 .rtc .rd{display:flex;gap:2px;align-items:center;margin:0 -6px}.rtc input[type=date]{flex:1;min-width:0;min-height:32px;border:0;background:transparent;color:inherit;font-size:13px;padding:0 4px;text-align:center;border-radius:8px}.rtc input[type=date]:hover{background:rgba(255,255,255,.06)}
 .rtc button{min-height:32px;min-width:32px;border-radius:8px;border:0;background:transparent;color:var(--sub);cursor:pointer;font-size:15px;padding:0 6px}.rtc button:hover:not(:disabled){background:rgba(255,255,255,.08);color:#fff}.rtc button:disabled{opacity:.25;cursor:default}
 .rtc #rtt{font-size:12px}
+.rtc .rdw{position:relative;flex:1;text-align:center;font-size:13px;cursor:pointer;padding:6px 0;border-radius:8px}.rtc .rdw:hover{background:rgba(255,255,255,.06)}.rtc .rdw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .rtc .rs{font-size:11.5px;color:var(--sub)}
 .rtc .rm{display:flex;gap:14px;margin:2px 0 0}.rtc .rm button{min-height:26px;min-width:0;padding:0 0 3px;border-radius:0;font-size:12px;border-bottom:2px solid transparent}.rtc .rm button.on{color:#fff;border-bottom-color:var(--cy,#35D0FF)}
 .mu>div.foc{border-color:rgba(53,208,255,.75);background:rgba(53,208,255,.09)}
@@ -278,7 +279,7 @@ th{font-size:12px;letter-spacing:.2px}
  </section>
  <section data-pane="map" hidden>
   <div class="mpw">
-   <div class="mside"><div class="mh2"><div class="tmw"><button type="button" class="tmb" id="tmb" aria-haspopup="true" aria-expanded="false"><span id="tmt">All teams</span><i></i></button><div class="tmp" id="tmp" hidden></div></div><span class="m" id="mcnt"></span></div><div class="rtc" id="rtc" hidden><div class="rh"><b id="rtn"></b><span class="rk" id="rtk"></span><button type="button" id="rtc_x" aria-label="Close">✕</button></div><div class="rd"><button type="button" id="rtp" aria-label="Previous day">‹</button><input type="date" id="rtd"><button type="button" id="rtx" aria-label="Next day">›</button><button type="button" id="rtt">Today</button></div><div class="rm" id="rtm"><button type="button" data-m="act">Actual route</button><button type="button" data-m="pos">Possible route</button></div><div class="rs" id="rts"></div></div><div class="mu" id="mu"></div></div>
+   <div class="mside"><div class="mh2"><div class="tmw"><button type="button" class="tmb" id="tmb" aria-haspopup="true" aria-expanded="false"><span id="tmt">All teams</span><i></i></button><div class="tmp" id="tmp" hidden></div></div><span class="m" id="mcnt"></span></div><div class="rtc" id="rtc" hidden><div class="rh"><b id="rtn"></b><span class="rk" id="rtk"></span><button type="button" id="rtc_x" aria-label="Close">✕</button></div><div class="rd"><button type="button" id="rtp" aria-label="Previous day">‹</button><label class="rdw" id="rdw"><span id="rtdl"></span><input type="date" id="rtd"></label><button type="button" id="rtx" aria-label="Next day">›</button><button type="button" id="rtt">Today</button></div><div class="rm" id="rtm"><button type="button" data-m="act">Actual route</button><button type="button" data-m="pos">Possible route</button></div><div class="rs" id="rts"></div></div><div class="mu" id="mu"></div></div>
    <div class="mmap" id="mmap"><div id="mmsg"></div></div>
   </div>
  </section>
@@ -313,7 +314,7 @@ var LGO = {"lw": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABHCAYAAACk
 var LANG = 'en'; try { LANG = localStorage.getItem('vsa_lang') || 'en'; } catch (e) {}
 var TH = {
   'Overview': 'ภาพรวม', 'Team map': 'แผนที่ทีม', 'Analytics': 'วิเคราะห์', 'Pins': 'หมุด', 'All': 'ทั้งหมด', 'Today': 'วันนี้', '7 days': '7 วัน', '30 days': '30 วัน',
-  'Brand: All': 'แบรนด์: ทั้งหมด', 'Team: All': 'ทีม: ทั้งหมด', 'All teams': 'ทุกทีม', 'Actual route': 'เส้นที่ขับจริง', 'Possible route': 'เส้นทางที่เป็นไปได้', 'Today': 'วันนี้', 'points': 'จุด', 'No route on this day': 'ไม่มีเส้นทางในวันนี้', 'Start': 'จุดเริ่มต้น', 'Latest': 'ล่าสุด', 'Route': 'เส้นทาง', 'teams': 'ทีม', 'Unassigned': 'ไม่ระบุทีม', 'Include test data': 'รวมข้อมูลจำลอง', 'From date': 'ตั้งแต่วันที่', 'To date': 'ถึงวันที่',
+  'Brand: All': 'แบรนด์: ทั้งหมด', 'Team: All': 'ทีม: ทั้งหมด', 'All teams': 'ทุกทีม', 'Actual route': 'เส้นที่ขับจริง', 'dashed = no signal': 'เส้นประ = ช่วงไม่มีสัญญาณ (ประมาณจากถนน)', 'Possible route': 'เส้นทางที่เป็นไปได้', 'Today': 'วันนี้', 'points': 'จุด', 'No route on this day': 'ไม่มีเส้นทางในวันนี้', 'Start': 'จุดเริ่มต้น', 'Latest': 'ล่าสุด', 'Route': 'เส้นทาง', 'teams': 'ทีม', 'Unassigned': 'ไม่ระบุทีม', 'Include test data': 'รวมข้อมูลจำลอง', 'From date': 'ตั้งแต่วันที่', 'To date': 'ถึงวันที่',
   'Total pins': 'หมุดทั้งหมด', 'With media': 'มีสื่อ', 'No media': 'ไม่มีสื่อ', 'Install points': 'จุดติดตั้ง', 'Screens': 'จอ', 'Contributors': 'ผู้ส่งหมุด', 'Photos': 'รูปภาพ', 'Pending approval': 'รออนุมัติ', 'Approved': 'อนุมัติแล้ว', 'Rejected': 'ไม่อนุมัติ', 'Edited': 'แก้ไขแล้ว',
   'Pins per day': 'หมุดต่อวัน', 'last 14 days': '14 วันล่าสุด', 'By brand': 'แยกตามแบรนด์', 'By install point · media type': 'แยกตามจุดติดตั้ง · ประเภทสื่อ', 'Team summary': 'สรุปรายทีม', 'follows the filters above': 'ตามตัวกรองด้านบน',
   'new branches only · existing branches are verified automatically': 'เฉพาะสาขาใหม่ · สาขาเดิมยืนยันอัตโนมัติ', 'By team': 'แยกตามทีม', 'Top contributors': 'ผู้ส่งหมุดสูงสุด', 'Top 10': '10 อันดับ',
@@ -792,11 +793,14 @@ function mapOpen() {
       m.touchZoomRotate.disableRotation(); m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right'); m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
       AM.m = m; var E = { type: 'FeatureCollection', features: [] };
       m.on('load', function () {
-        m.addSource('trl', { type: 'geojson', data: E }); m.addSource('dts', { type: 'geojson', data: E }); m.addSource('pps', { type: 'geojson', data: E }); m.addSource('rkm', { type: 'geojson', data: E });
-        m.addLayer({ id: 'trl', type: 'line', source: 'trl', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'c'], 'line-width': 3, 'line-opacity': 0.8 } });
+        m.addSource('trl', { type: 'geojson', data: E }); m.addSource('dts', { type: 'geojson', data: E }); m.addSource('pps', { type: 'geojson', data: E }); m.addSource('rkm', { type: 'geojson', data: E }); m.addSource('rpt', { type: 'geojson', data: E });
+        m.addLayer({ id: 'trl', type: 'line', source: 'trl', filter: ['!', ['has', 'g']], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'c'], 'line-width': 3, 'line-opacity': 0.8 } });
+        m.addLayer({ id: 'trg', type: 'line', source: 'trl', filter: ['has', 'g'], layout: { 'line-cap': 'butt', 'line-join': 'round' }, paint: { 'line-color': ['get', 'c'], 'line-width': 3, 'line-opacity': 0.75, 'line-dasharray': [1.6, 1.6] } });
+        m.addLayer({ id: 'tra', type: 'symbol', source: 'trl', layout: { 'symbol-placement': 'line', 'symbol-spacing': 80, 'text-field': '>', 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-keep-upright': false, 'text-rotation-alignment': 'map', 'text-allow-overlap': true }, paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(10,19,40,.9)', 'text-halo-width': 1.4 } });
         m.addLayer({ id: 'pps', type: 'circle', source: 'pps', paint: { 'circle-radius': 5.5, 'circle-color': ['get', 'c'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.6 } });
         m.addLayer({ id: 'dts', type: 'circle', source: 'dts', paint: { 'circle-radius': 3.4, 'circle-color': ['get', 'c'], 'circle-stroke-color': '#0B1530', 'circle-stroke-width': 1 } });
         m.addLayer({ id: 'rkm', type: 'symbol', source: 'rkm', layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-padding': 6, 'text-allow-overlap': false }, paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(10,19,40,.92)', 'text-halo-width': 2 } });
+        m.addLayer({ id: 'rpt', type: 'symbol', source: 'rpt', layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-offset': [0, -1.3], 'text-allow-overlap': true }, paint: { 'text-color': '#CFEFFF', 'text-halo-color': 'rgba(10,19,40,.95)', 'text-halo-width': 2 } });
         var pop = null, show = function (e) { var f = e.features && e.features[0]; if (!f) return; if (pop) pop.remove(); pop = new maplibregl.Popup({ closeButton: false, offset: 10 }).setLngLat(f.geometry.coordinates).setHTML(f.properties.h).addTo(m); };
         m.on('click', 'dts', show); m.on('click', 'pps', show); ['dts', 'pps'].forEach(function (id) { m.on('mouseenter', id, function () { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', id, function () { m.getCanvas().style.cursor = ''; }); });
         brandInit(m); m.on('click', function () { [].forEach.call(document.querySelectorAll('.mk2.sh'), function (x) { x.classList.remove('sh'); }); }); AM.ready = true; mapFetch();
@@ -812,11 +816,11 @@ AM.rt = { u: '', day: '', pts: [], ok: 0, busy: 0, seq: 0, fit: 0, nodes: [], ca
 function hm(t) { return new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Bangkok' }); }
 function rtUi() {
   var R = AM.rt, c = $('rtc'); c.hidden = !R.u; if (!R.u) return;
-  var td = day(Date.now()), mn = day(Date.now() - 13 * 864e5); $('rtn').textContent = R.u.split('@')[0]; $('rtd').min = mn; $('rtd').max = td; $('rtd').value = R.day;
+  var td = day(Date.now()), mn = day(Date.now() - 13 * 864e5); $('rtn').textContent = R.u.split('@')[0]; $('rtd').min = mn; $('rtd').max = td; $('rtd').value = R.day; $('rtdl').textContent = R.day.split('-').reverse().join('/');
   $('rtp').disabled = R.day <= mn; $('rtx').disabled = R.day >= td; $('rtt').textContent = L('Today'); $('rtt').hidden = R.day === td;
   var P = R.pts, T = R.mode === 'act' ? rtActView() : rtLegs(); [].forEach.call($('rtm').children, function (b) { b.className = b.getAttribute('data-m') === R.mode ? 'on' : ''; b.textContent = L(b.getAttribute('data-m') === 'act' ? 'Actual route' : 'Possible route'); });
   $('rtk').textContent = P.length > 1 ? (T.apx ? '≈ ' : '') + T.km.toFixed(1) + ' km' : '';
-  $('rts').textContent = !R.ok ? L('Loading…') : P.length ? P.length + ' ' + L('points') + ' · ' + hm(P[0][0]) + '–' + hm(P[P.length - 1][0]) : L('No route on this day');
+  $('rts').textContent = !R.ok ? L('Loading…') : P.length ? P.length + ' ' + L('points') + ' · ' + hm(P[0][0]) + '–' + hm(P[P.length - 1][0]) + (R.mode === 'act' && T.gaps ? ' · ' + L('dashed = no signal') : '') : L('No route on this day');
 }
 // [r217] เส้นวิ่งตามถนนจริงแบบ "มอเตอร์ไซค์": จุดห่างกัน ≥150 ม. เป็นจุดแวะ → ขอเส้นทางจาก Valhalla (ฟรี ไม่ใช้คีย์) ด้วยโปรไฟล์ motor_scooter = ไม่ขึ้นทางด่วน/มอเตอร์เวย์ · แคชรายช่วง (ไม่ขอซ้ำเมื่อมีจุดใหม่) · ขอไม่ได้ = เส้นตรง + เครื่องหมาย ≈
 var VAL = 'https://valhalla1.openstreetmap.de/route';
@@ -855,38 +859,59 @@ function rtRoute() {
 // [r219] "เส้นที่ขับจริง": เกาะเส้นตามร่องรอย GPS จริง (Valhalla map_snap · โปรไฟล์มอเตอร์ไซค์) ทีละ ≤120 จุด · ช่วงที่จบแล้วแคชไว้ · ช่วงท้าย (วันนี้) ขอใหม่ไม่ถี่เกิน 15 วิ · ขอไม่ได้ = เส้นตรงตามจุด GPS (≈)
 var VALT = 'https://valhalla1.openstreetmap.de/trace_route';
 function rtGo() { var R = AM.rt; if (R.mode === 'act') rtActRoute(); else rtRoute(); }
-function actChunks() {
-  var Q = [], R = AM.rt, ch = []; R.pts.forEach(function (a) { if (!Q.length || dkm([Q[Q.length - 1], a]) >= 0.008) Q.push(a); });
-  for (var i = 0; i < Q.length - 1; i += 119) ch.push(Q.slice(i, i + 120));
-  return ch;
+function actPieces() {   // แยกช่วงที่ GPS ต่อเนื่อง (run) กับช่วงที่หายไปเกิน 1 กม. (gap = ไม่มีข้อมูลระหว่างทาง)
+  var Q = [], pc = [], cur = []; AM.rt.pts.forEach(function (a) { if (!Q.length || dkm([Q[Q.length - 1], a]) >= 0.008) Q.push(a); });
+  Q.forEach(function (a) { if (cur.length && dkm([cur[cur.length - 1], a]) > 1.0) { pc.push({ run: cur }); pc.push({ gap: [cur[cur.length - 1], a] }); cur = [a]; } else cur.push(a); });
+  if (cur.length) pc.push({ run: cur });
+  return pc;
 }
+function kmLbl(co, d, st) { var m = co[Math.floor(co.length / 2)]; return { type: 'Feature', properties: { t: (st ? '≈' : '') + d.toFixed(1) + ' km' }, geometry: { type: 'Point', coordinates: m } }; }
 function rtActView() {
-  var R = AM.rt, ch = actChunks(), lines = [], km = 0, apx = false, raw = 0;
-  ch.forEach(function (c, i) {
-    var g = R.actc[i + ':' + c.length], rk = dkm(c); raw += rk;
-    if (!g || g.st) { g = { km: rk, co: c.map(function (a) { return [a[2], a[1]]; }), st: 1 }; apx = true; }
-    lines.push(g.co); km += g.km;
+  var R = AM.rt, pc = actPieces(), lines = [], labels = [], km = 0, apx = false, gaps = 0;
+  pc.forEach(function (p, pi) {
+    if (p.gap) {
+      var a = p.gap[0], b = p.gap[1], g = R.cache[lgKey(a, b)]; gaps++;
+      if (!g || g.st) { g = { d: dkm([a, b]), co: [[a[2], a[1]], [b[2], b[1]]], st: 1 }; apx = true; }
+      lines.push({ co: g.co, g: 1 }); km += g.d; labels.push(kmLbl(g.co, g.d, g.st)); return;
+    }
+    var c = p.run; if (c.length < 2) return;
+    for (var i = 0, ci = 0; i < c.length - 1; i += 119, ci++) {
+      var ch = c.slice(i, i + 120), g2 = R.actc[pi + ':' + ci + ':' + ch.length], rk = dkm(ch);
+      if (!g2 || g2.st) { g2 = { km: rk, co: ch.map(function (a) { return [a[2], a[1]]; }), st: 1 }; apx = true; }
+      lines.push({ co: g2.co }); km += g2.km;
+      var sc = rk > 0 ? g2.km / rk : 1, cum = 0, lc = 0, li = 0;   // ป้าย km ระหว่างจุดแวะ = ระยะตามร่องรอยจริง × สัดส่วนที่เกาะถนนแล้ว
+      for (var j = 1; j < ch.length; j++) {
+        cum += dkm([ch[j - 1], ch[j]]);
+        if (cum - lc >= 0.15 || (j === ch.length - 1 && cum - lc >= 0.05)) { var m = ch[Math.floor((li + j) / 2)]; labels.push({ type: 'Feature', properties: { t: (g2.st ? '≈' : '') + ((cum - lc) * sc).toFixed(1) + ' km' }, geometry: { type: 'Point', coordinates: [m[2], m[1]] } }); lc = cum; li = j; }
+      }
+    }
   });
-  var sc = raw > 0 ? km / raw : 1, labels = [], P = R.pts, cum = 0, li = 0, lc = 0;   // ป้าย km ระหว่างจุดแวะ = ระยะตามร่องรอยจริง × สัดส่วนที่เกาะถนนแล้ว
-  for (var i = 1; i < P.length; i++) {
-    cum += dkm([P[i - 1], P[i]]);
-    if (cum - lc >= 0.15 * 0.999 || (i === P.length - 1 && cum - lc >= 0.05)) { var m = P[Math.floor((li + i) / 2)]; labels.push({ type: 'Feature', properties: { t: (apx ? '≈' : '') + ((cum - lc) * sc).toFixed(1) + ' km' }, geometry: { type: 'Point', coordinates: [m[2], m[1]] } }); lc = cum; li = i; }
-  }
-  return { lines: lines, labels: labels, km: km, apx: apx };
+  return { lines: lines, labels: labels, km: km, apx: apx, gaps: gaps };
 }
 function rtActRoute() {
-  var R = AM.rt, ch = actChunks(), jobs = [], now = Date.now();
-  ch.forEach(function (c, i) { var k = i + ':' + c.length; if (R.actc[k]) return; if (c.length < 120 && now - R.aat < 15000 && R.aat) return; jobs.push([i, c, k]); });
+  var R = AM.rt, pc = actPieces(), jobs = [], now = Date.now();
+  pc.forEach(function (p, pi) {
+    if (p.gap) { if (!R.cache[lgKey(p.gap[0], p.gap[1])]) jobs.push({ gap: p.gap }); return; }
+    var c = p.run; for (var i = 0, ci = 0; i < c.length - 1; i += 119, ci++) { var ch = c.slice(i, i + 120), k = pi + ':' + ci + ':' + ch.length; if (R.actc[k]) continue; if (ch.length < 120 && R.aat && now - R.aat < 15000) continue; jobs.push({ ch: ch, k: k }); }
+  });
   if (!jobs.length || R.abusy) return; R.abusy = 1; var tok = R.tok;
   jobs.reduce(function (pr, j) {
     return pr.then(function () {
-      if (tok !== R.tok) return; if (j[1].length < 120) R.aat = Date.now();
-      var body = { shape: j[1].map(function (a) { return { lat: a[1], lon: a[2] }; }), costing: 'motor_scooter', shape_match: 'map_snap', directions_type: 'none' };
+      if (tok !== R.tok) return;
+      if (j.gap) {   // ช่วงไม่มีสัญญาณ: เส้นทางมอเตอร์ไซค์ที่เป็นไปได้ระหว่าง 2 จุด (วาดเป็นเส้นประ)
+        var a = j.gap[0], b = j.gap[1], key = lgKey(a, b);
+        return fetch(VAL, { method: 'POST', body: JSON.stringify({ locations: [{ lat: a[1], lon: a[2], type: 'break' }, { lat: b[1], lon: b[2], type: 'break' }], costing: 'motor_scooter', directions_type: 'none' }) }).then(function (r) { return r.json(); }).then(function (x) {
+          if (tok !== R.tok) return; var lg = x && x.trip && x.trip.legs && x.trip.legs[0]; var co = lg && lg.shape ? pl6(lg.shape) : null;
+          R.cache[key] = co && co.length > 1 ? { d: lg.summary.length, co: co } : { st: 1 }; rtUi(); mapDraw();
+        }).catch(function () { R.cache[key] = { st: 1 }; });
+      }
+      if (j.ch.length < 120) R.aat = Date.now();
+      var body = { shape: j.ch.map(function (a) { return { lat: a[1], lon: a[2] }; }), costing: 'motor_scooter', shape_match: 'map_snap', directions_type: 'none' };
       return fetch(VALT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (x) {
         if (tok !== R.tok) return; var lg = x && x.trip && x.trip.legs && x.trip.legs[0];
-        R.actc[j[2]] = lg && lg.shape ? { km: x.trip.summary.length, co: pl6(lg.shape) } : { st: 1 };
+        R.actc[j.k] = lg && lg.shape ? { km: x.trip.summary.length, co: pl6(lg.shape) } : { st: 1 };
         rtUi(); mapDraw();
-      }).catch(function () { R.actc[j[2]] = { st: 1 }; });
+      }).catch(function () { R.actc[j.k] = { st: 1 }; });
     });
   }, Promise.resolve()).then(function () { R.abusy = 0; if (tok === R.tok) { rtUi(); mapDraw(); } }, function () { R.abusy = 0; });
 }
@@ -908,6 +933,7 @@ function rtDay(d) {
 function rtShift(n) { rtDay(day(new Date(AM.rt.day + 'T12:00:00+07:00').getTime() + n * 864e5)); }
 [].forEach.call($('rtm').children, function (b) { b.onclick = function () { AM.rt.mode = b.getAttribute('data-m'); rtGo(); rtUi(); mapDraw(); }; });
 $('rtp').onclick = function () { rtShift(-1); }; $('rtx').onclick = function () { rtShift(1); }; $('rtt').onclick = function () { rtDay(day(Date.now())); };
+$('rdw').onclick = function () { try { $('rtd').showPicker(); } catch (e) {} };
 $('rtd').onchange = function () { rtDay($('rtd').value); }; $('rtc_x').onclick = function () { if (AM.rt.u) rtPick(AM.rt.u); };
 function mapFetch(quiet) {
   if (AM.busy) return; AM.busy = 1; if (!quiet) { AM.live = false; $('mmsg').textContent = L('Loading…'); }
@@ -946,7 +972,7 @@ function mapDraw() {
   [].forEach.call($('mu').children, function (el) { el.onclick = function (ev) { var e = el.getAttribute('data-e'); if (ev.target.classList.contains('sw')) { AM.sel[e] = !AM.sel[e]; AM.man[e] = 1; AM.fit = true; mapDraw(); return; } rtPick(e); }; });
   tr($('mu'));
   if (!AM.ready || !m.getSource('trl')) return;
-  var lines = [], dots = [], pps = [], kms = [], b = null, ext = function (c) { if (!b) b = [[c[0], c[1]], [c[0], c[1]]]; else { b[0][0] = Math.min(b[0][0], c[0]); b[0][1] = Math.min(b[0][1], c[1]); b[1][0] = Math.max(b[1][0], c[0]); b[1][1] = Math.max(b[1][1], c[1]); } };
+  var lines = [], dots = [], pps = [], kms = [], rpts = [], b = null, ext = function (c) { if (!b) b = [[c[0], c[1]], [c[0], c[1]]]; else { b[0][0] = Math.min(b[0][0], c[0]); b[0][1] = Math.min(b[0][1], c[1]); b[1][0] = Math.max(b[1][0], c[0]); b[1][1] = Math.max(b[1][1], c[1]); } };
   var keep = {};
   var tm = function (t) { return new Date(t).toLocaleString(LC(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Bangkok' }); };
   list.forEach(function (u) {
@@ -966,19 +992,21 @@ function mapDraw() {
   if (RT.u && RT.pts.length) {
     var rc = PAL[0]; list.forEach(function (u) { if (u.e === RT.u) rc = u.c; });
     var nP = RT.pts.length, act = RT.mode === 'act', LG = act ? rtActView() : rtLegs(), N = RT.nodes || [], allc = [];
-    if (act) { LG.lines.forEach(function (co) { if (co.length > 1) lines.push({ type: 'Feature', properties: { c: rc }, geometry: { type: 'LineString', coordinates: co } }); co.forEach(function (c) { allc.push(c); }); }); LG.labels.forEach(function (k) { kms.push(k); }); }
+    if (act) { LG.lines.forEach(function (o) { if (o.co.length > 1) lines.push({ type: 'Feature', properties: o.g ? { c: rc, g: 1 } : { c: rc }, geometry: { type: 'LineString', coordinates: o.co } }); o.co.forEach(function (c) { allc.push(c); }); }); LG.labels.forEach(function (k) { kms.push(k); }); }
     else LG.legs.forEach(function (g) {
       lines.push({ type: 'Feature', properties: { c: rc }, geometry: { type: 'LineString', coordinates: g.co } }); g.co.forEach(function (c) { allc.push(c); });
       var mid = g.co[Math.floor(g.co.length / 2)]; if (g.d >= 0.05) kms.push({ type: 'Feature', properties: { t: (g.st ? '≈' : '') + g.d.toFixed(1) + ' km' }, geometry: { type: 'Point', coordinates: mid } });
     });
-    N.forEach(function (a, i) { if (i === 0 || i === N.length - 1) return; dots.push({ type: 'Feature', properties: { c: rc, h: '<b>' + tm(a[0]) + '</b><br>±' + a[3] + ' m' }, geometry: { type: 'Point', coordinates: [a[2], a[1]] } }); });
+    var sparse = nP <= 40, DS = sparse ? RT.pts : N;
+    if (sparse) RT.pts.forEach(function (a, i) { rpts.push({ type: 'Feature', properties: { t: (i + 1) + ' · ' + hm(a[0]) }, geometry: { type: 'Point', coordinates: [a[2], a[1]] } }); });
+    DS.forEach(function (a, i) { if (i === 0 || i === DS.length - 1) return; dots.push({ type: 'Feature', properties: { c: rc, h: '<b>' + tm(a[0]) + '</b><br>±' + a[3] + ' m' }, geometry: { type: 'Point', coordinates: [a[2], a[1]] } }); });
     var p0 = RT.pts[0], pl = RT.pts[nP - 1];
     pps.push({ type: 'Feature', properties: { c: nP > 1 ? '#2FD07A' : rc, h: '<b>' + (nP > 1 ? esc(L('Start')) + ' · ' : '') + tm(p0[0]) + '</b><br>±' + p0[3] + ' m' }, geometry: { type: 'Point', coordinates: [p0[2], p0[1]] } });
     if (nP > 1) pps.push({ type: 'Feature', properties: { c: rc, h: '<b>' + esc(L('Latest')) + ' · ' + tm(pl[0]) + '</b><br>±' + pl[3] + ' m · ' + (LG.apx ? '≈ ' : '') + LG.km.toFixed(1) + ' km' }, geometry: { type: 'Point', coordinates: [pl[2], pl[1]] } });
     if (RT.fit) { RT.fit = 0; b = null; RT.pts.forEach(function (a) { ext([a[2], a[1]]); }); allc.forEach(ext); AM.fit = true; }
   }
   Object.keys(AM.mkm).forEach(function (k) { if (!keep[k]) { AM.mkm[k].remove(); delete AM.mkm[k]; } });
-  m.getSource('trl').setData({ type: 'FeatureCollection', features: lines }); m.getSource('dts').setData({ type: 'FeatureCollection', features: dots }); m.getSource('pps').setData({ type: 'FeatureCollection', features: pps }); m.getSource('rkm').setData({ type: 'FeatureCollection', features: kms });
+  m.getSource('trl').setData({ type: 'FeatureCollection', features: lines }); m.getSource('dts').setData({ type: 'FeatureCollection', features: dots }); m.getSource('pps').setData({ type: 'FeatureCollection', features: pps }); m.getSource('rkm').setData({ type: 'FeatureCollection', features: kms }); m.getSource('rpt').setData({ type: 'FeatureCollection', features: rpts });
   var sig = Object.keys(keep).sort().join('|'); if (sig !== AM.sig) { AM.sig = sig; AM.fit = true; }
   if ($('mcnt')) $('mcnt').textContent = Object.keys(keep).length + ' ' + L('on map');
   if (AM.fit && b) { AM.fit = false; try { m.fitBounds(b, { padding: 60, maxZoom: 15, duration: 600 }); } catch (e) {} }
