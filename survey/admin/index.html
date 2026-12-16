@@ -817,8 +817,9 @@ function rtUi() {
   $('rtk').textContent = P.length > 1 ? (T.apx ? '≈ ' : '') + T.km.toFixed(1) + ' km' : '';
   $('rts').textContent = !R.ok ? L('Loading…') : P.length ? P.length + ' ' + L('points') + ' · ' + hm(P[0][0]) + '–' + hm(P[P.length - 1][0]) : L('No route on this day');
 }
-// [r215] เส้นวิ่งตามถนนจริง: จุดห่างกัน ≥150 ม. เป็น "จุดแวะ" → ขอเส้นทางขับรถจาก OSRM (ฟรี ไม่ใช้คีย์) ทีละช่วง · แคชรายช่วงไว้ (ไม่ขอซ้ำเมื่อมีจุดใหม่) · ขอไม่ได้ = เส้นตรง + เครื่องหมาย ≈
-var OSRM = 'https://router.project-osrm.org/route/v1/driving/';
+// [r217] เส้นวิ่งตามถนนจริงแบบ "มอเตอร์ไซค์": จุดห่างกัน ≥150 ม. เป็นจุดแวะ → ขอเส้นทางจาก Valhalla (ฟรี ไม่ใช้คีย์) ด้วยโปรไฟล์ motor_scooter = ไม่ขึ้นทางด่วน/มอเตอร์เวย์ · แคชรายช่วง (ไม่ขอซ้ำเมื่อมีจุดใหม่) · ขอไม่ได้ = เส้นตรง + เครื่องหมาย ≈
+var VAL = 'https://valhalla1.openstreetmap.de/route';
+function pl6(s) { var i = 0, la = 0, lo = 0, o = [], b, sh, r; while (i < s.length) { sh = 0; r = 0; do { b = s.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32); la += (r & 1) ? ~(r >> 1) : (r >> 1); sh = 0; r = 0; do { b = s.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32); lo += (r & 1) ? ~(r >> 1) : (r >> 1); o.push([lo / 1e6, la / 1e6]); } return o; }
 function rtNodes(P) { var o = [], l = null; P.forEach(function (a) { if (!l || dkm([l, a]) >= 0.15) { o.push(a); l = a; } }); return o; }
 function lgKey(a, b) { return a[0] + '>' + b[0]; }
 function rtLegs() {   // ช่วงระหว่างจุดแวะ: ใช้ถนนจริงถ้ามีในแคช ไม่มี = เส้นตรง (apx)
@@ -833,18 +834,17 @@ function rtLegs() {   // ช่วงระหว่างจุดแวะ: �
 function rtRoute() {
   var R = AM.rt; R.nodes = rtNodes(R.pts); var N = R.nodes, runs = [];
   for (var k = 0; k < N.length - 1; k++) if (!R.cache[lgKey(N[k], N[k + 1])]) { var lr = runs[runs.length - 1]; if (lr && lr.e === k - 1) lr.e = k; else runs.push({ s: k, e: k }); }
-  var jobs = []; runs.forEach(function (r) { for (var s0 = r.s; s0 <= r.e; s0 += 59) jobs.push([s0, Math.min(r.e, s0 + 58)]); });
+  var jobs = []; runs.forEach(function (r) { for (var s0 = r.s; s0 <= r.e; s0 += 9) jobs.push([s0, Math.min(r.e, s0 + 8)]); });
   if (!jobs.length || R.rbusy) return; R.rbusy = 1; var tok = R.tok;
   jobs.reduce(function (pr, j) {
     return pr.then(function () {
       if (tok !== R.tok) return;
-      var seg = N.slice(j[0], j[1] + 2), url = OSRM + seg.map(function (a) { return a[2].toFixed(5) + ',' + a[1].toFixed(5); }).join(';') + '?overview=false&steps=true&geometries=geojson';
-      return fetch(url).then(function (r) { return r.json(); }).then(function (x) {
-        if (tok !== R.tok) return; var lg = x && x.code === 'Ok' && x.routes && x.routes[0] && x.routes[0].legs;
+      var seg = N.slice(j[0], j[1] + 2), body = { locations: seg.map(function (a) { return { lat: a[1], lon: a[2], type: 'break' }; }), costing: 'motor_scooter', directions_type: 'none' };
+      return fetch(VAL, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (x) {
+        if (tok !== R.tok) return; var lg = x && x.trip && x.trip.legs;
         for (var q = 0; q < seg.length - 1; q++) {
-          var L0 = lg && lg[q], key = lgKey(seg[q], seg[q + 1]);
-          if (L0) { var co = []; L0.steps.forEach(function (st) { st.geometry.coordinates.forEach(function (c) { co.push(c); }); }); R.cache[key] = { d: L0.distance / 1000, co: co.length > 1 ? co : [[seg[q][2], seg[q][1]], [seg[q + 1][2], seg[q + 1][1]]] }; }
-          else R.cache[key] = { st: 1 };
+          var L0 = lg && lg.length === seg.length - 1 && lg[q], key = lgKey(seg[q], seg[q + 1]), co = L0 && L0.shape ? pl6(L0.shape) : null;
+          if (co && co.length > 1) R.cache[key] = { d: L0.summary.length, co: co }; else R.cache[key] = { st: 1 };
         }
         rtUi(); mapDraw();
       }).catch(function () { for (var q = 0; q < seg.length - 1; q++) R.cache[lgKey(seg[q], seg[q + 1])] = { st: 1 }; });
