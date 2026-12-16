@@ -688,12 +688,15 @@ function mapOpen() {
     }).catch(function () { $('mmsg').textContent = L('Map failed to load'); });
   });
 }
+// นาฬิกา Live วิ่งทุกวินาที (เวลาไทย) ขณะเชื่อมต่ออยู่
+function liveTick() { if (!AM.live || TAB !== 'map') return; $('mmsg').innerHTML = '<span class="dot"></span>' + L('Live') + ' · ' + new Date().toLocaleTimeString(LC(), { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'Asia/Bangkok' }); }
+setInterval(liveTick, 1000);
 function mapFetch(quiet) {
-  if (AM.busy) return; AM.busy = 1; if (!quiet) $('mmsg').textContent = L('Loading…');
+  if (AM.busy) return; AM.busy = 1; if (!quiet) { AM.live = false; $('mmsg').textContent = L('Loading…'); }
   post({ act: 'track', days: 14, last: 1 }).then(function (x) {
     if (!x || !x.ok) { AM.busy = 0; $('mmsg').textContent = (x && x.error) || L('Could not load'); return; }
-    AM.busy = 0; AM.d = x; $('mmsg').innerHTML = '<span class="dot"></span>' + L('Live') + ' · ' + new Date().toLocaleTimeString(LC(), { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'Asia/Bangkok' }); mapDraw();
-  }).catch(function () { AM.busy = 0; $('mmsg').textContent = L('Connection failed'); });
+    AM.busy = 0; AM.d = x; AM.live = true; liveTick(); mapDraw();
+  }).catch(function () { AM.busy = 0; AM.live = false; $('mmsg').textContent = L('Connection failed'); });
 }
 // ระยะเวลาที่ออฟไลน์ (สั้นๆ): 5 นาที / 2 ชม. / 3 วัน
 function offAgo(t) { var m = Math.max(0, Math.round((Date.now() - t) / 6e4)); if (m < 1) return '<1 ' + L('min'); if (m < 60) return m + ' ' + L('min'); if (m < 1440) return Math.round(m / 60) + ' ' + L('h'); return Math.round(m / 1440) + ' ' + L('d'); }
