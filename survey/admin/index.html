@@ -188,7 +188,7 @@ th{font-size:12px;letter-spacing:.2px}
 .mh2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mh2 select{min-height:36px;border-radius:10px;font-size:13px}
 .mu{overflow:auto;flex:1;display:flex;flex-direction:column;gap:6px;padding-right:4px;min-height:0}
 .mu>div{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:14px;cursor:pointer;background:rgba(255,255,255,.03);transition:border-color .15s}
-.mu>div:hover{border-color:rgba(53,208,255,.4)}.mu>div.off{opacity:.45}
+.mu>div:hover{border-color:rgba(53,208,255,.4)}.mu>div.off{opacity:.45}.mu>div.hid .sw{opacity:.25}
 .mu .av{width:34px;height:34px;font-size:14px;flex:none}.mu .on .av,.mu .av.on{opacity:1}
 .mu b{display:block;font-size:13px;font-weight:600}.mu small{display:block;color:var(--sub);font-size:11.5px;line-height:1.35}
 .mu .sw{margin-left:auto;width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 0 6px rgba(255,255,255,0)}
@@ -954,18 +954,20 @@ function teamUi() {
 }
 $('tmb').onclick = function (ev) { ev.stopPropagation(); var o = $('tmp').hidden; $('tmp').hidden = !o; $('tmb').setAttribute('aria-expanded', o); };
 document.addEventListener('click', function (ev) { if (!$('tmp').hidden && !ev.target.closest('.tmw')) { $('tmp').hidden = true; $('tmb').setAttribute('aria-expanded', false); } });
+// [r226] การ์ดรายชื่อ: แสดงทุกคนที่เคยเข้าใช้งาน · คนที่ออนไลน์ "วันนี้" (เวลาไทย) การ์ดเข้ม · คนที่ไม่ได้ออนไลน์วันนี้การ์ดจาง
+function onToday(u) { return !!(u.on || (u.t && day(u.t) === day(Date.now()))); }
 function mapDraw() {
   var x = AM.d, m = AM.m; if (!x) return; var cut = Date.now() - 14 * 864e5, users = {};
   (x.reg || []).forEach(function (r) { users[r.e] = { e: r.e, team: r.team, pic: r.pic, on: r.on, t: r.t, pts: [] }; });
   Object.keys(x.tr || {}).forEach(function (k) { var u = users[k] || (users[k] = { e: k, team: '', pic: '', on: false, t: 0, pts: [] }); u.pts = x.tr[k].filter(function (a) { return a[0] >= cut; }).sort(function (a, b) { return a[0] - b[0]; }); });
-  var list = Object.keys(users).map(function (k) { return users[k]; }).sort(function (a, b) { var la = a.pts.length ? a.pts[a.pts.length - 1][0] : 0, lb = b.pts.length ? b.pts[b.pts.length - 1][0] : 0; return (lb - la) || (b.on - a.on); });
+  var list = Object.keys(users).map(function (k) { return users[k]; }).sort(function (a, b) { var ta = onToday(a) ? 1 : 0, tb = onToday(b) ? 1 : 0; if (ta !== tb) return tb - ta; var la = a.pts.length ? a.pts[a.pts.length - 1][0] : 0, lb = b.pts.length ? b.pts[b.pts.length - 1][0] : 0; return (lb - la) || (b.on - a.on); });
   var tl = {}; list.forEach(function (u) { var t = u.team || ''; tl[t] = (tl[t] || 0) + 1; }); AM.tl = tl; teamUi();
   var ts = Object.keys(AM.teams).filter(function (t) { return AM.teams[t]; });
   if (ts.length) list = list.filter(function (u) { return AM.teams[u.team || '']; });
   list.forEach(function (u, i) { u.c = PAL[i % PAL.length]; if (AM.sel[u.e] === undefined || (AM.sel[u.e] === false && u.pts.length && !AM.man[u.e])) AM.sel[u.e] = u.pts.length > 0; });
   $('mu').innerHTML = list.map(function (u) {
     var lp = u.pts.length ? u.pts[u.pts.length - 1] : null;
-    return '<div class="' + (AM.sel[u.e] ? '' : 'off') + (AM.rt.u === u.e ? ' foc' : '') + '" data-e="' + esc(u.e) + '">' + avHtml(u).replace('class="av"', 'class="av' + (u.on ? ' on' : '') + '"') + '<div><b>' + esc(String(u.e).split('@')[0]) + '</b><small>' + esc((u.team || L('Unassigned')) + ' · ' + (u.on ? L('Online') : L('Offline'))) + '</small><small>' + (lp ? (u.on ? L('location') + ' ' + ago(lp[0]) : L('Offline for') + ' ' + offAgo(u.t || lp[0])) : L('No location yet')) + '</small></div><i class="sw" style="background:' + u.c + '"></i></div>';
+    return '<div class="' + (onToday(u) ? '' : 'off') + (AM.sel[u.e] ? '' : ' hid') + (AM.rt.u === u.e ? ' foc' : '') + '" data-e="' + esc(u.e) + '">' + avHtml(u).replace('class="av"', 'class="av' + (u.on ? ' on' : '') + '"') + '<div><b>' + esc(String(u.e).split('@')[0]) + '</b><small>' + esc((u.team || L('Unassigned')) + ' · ' + (u.on ? L('Online') : L('Offline'))) + '</small><small>' + (lp ? (u.on ? L('location') + ' ' + ago(lp[0]) : L('Offline for') + ' ' + offAgo(u.t || lp[0])) : L('No location yet')) + '</small></div><i class="sw" style="background:' + u.c + '"></i></div>';
   }).join('') || '<span class="m">' + L('No users yet') + '</span>';
   [].forEach.call($('mu').children, function (el) { el.onclick = function (ev) { var e = el.getAttribute('data-e'); if (ev.target.classList.contains('sw')) { AM.sel[e] = !AM.sel[e]; AM.man[e] = 1; AM.fit = true; mapDraw(); return; } rtPick(e); }; });
   tr($('mu'));
