@@ -43,6 +43,9 @@ td.n{white-space:normal;min-width:200px;max-width:520px}td.c1{text-align:center}
 .th{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;margin:10px 0}.pt{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.pt span{padding:4px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px}.pt b{font-family:Montserrat,sans-serif}
 .th img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:zoom-in;background:#111a35}
 .th i{display:grid;place-items:center;aspect-ratio:1;border-radius:10px;border:1px dashed var(--line);color:var(--sub);font-size:12px;font-style:normal}
+.zx{position:absolute;top:16px;right:16px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(15,27,61,.7);color:#fff;font-size:15px;cursor:pointer;display:grid;place-items:center}.zx:hover,.zn:hover{background:rgba(53,208,255,.25)}
+.zn{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(15,27,61,.7);color:#fff;font-size:26px;line-height:1;cursor:pointer;padding:0 0 3px}.zp{left:14px}.zq{right:14px}.zn[hidden]{display:none}
+.zc{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:999px;background:rgba(15,27,61,.7);color:#E8EEFF;font:600 12px Montserrat,sans-serif}.zm img{touch-action:pan-y;user-select:none;-webkit-user-drag:none}
 .zm{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);display:none;place-items:center}.zm.on{display:grid}.zm img{max-width:96vw;max-height:94vh}
 .vb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.vb .btn.ok{border-color:#5CF2A8;color:#5CF2A8}.vb .btn.bad{border-color:#FF8B94;color:#FF8B94}
 .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;border:1px solid var(--line)}.tag.t1{color:#FFD27A;border-color:#FFD27A}
@@ -226,7 +229,7 @@ th{font-size:12px;letter-spacing:.2px}
  </section>
  <section data-pane="map" hidden>
   <div class="mpw">
-   <div class="mside"><div class="mh2"><select id="mr"><option value="2">Last 2 hours</option><option value="24">Last 24 hours</option><option value="48" selected>Last 48 hours</option><option value="168">Last 7 days</option><option value="336">Last 14 days</option></select><label class="m"><input type="checkbox" id="mpn" checked> Show submitted pins</label></div><div class="mu" id="mu"></div></div>
+   <div class="mside"><div class="mh2"><span class="m" id="mcnt"></span></div><div class="mu" id="mu"></div></div>
    <div class="mmap" id="mmap"><div id="mmsg"></div></div>
   </div>
  </section>
@@ -252,7 +255,7 @@ th{font-size:12px;letter-spacing:.2px}
  </section>
 </div>
 </div>
-<div class="md" id="md"><div id="mdc"></div></div><div class="zm" id="zm"><img alt=""></div>
+<div class="md" id="md"><div id="mdc"></div></div><div class="zm" id="zm"><img alt=""><button type="button" class="zx" id="zx" aria-label="Close">&#10005;</button><button type="button" class="zn zp" id="zp" aria-label="Previous">&#8249;</button><button type="button" class="zn zq" id="zq" aria-label="Next">&#8250;</button><span class="zc" id="zc"></span></div>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbxXE8eBH8ampX05W3IoQOY7618Bayoqy0sZqz_BLCCu46_Yr92hR_z4kxBueXqdaWl2cg/exec';
 var D = null;
@@ -286,7 +289,7 @@ var TH = {
   'total': 'ทั้งหมด', 'No users yet': 'ยังไม่มีผู้ใช้', 'just now': 'เมื่อสักครู่', 'min ago': 'นาทีที่แล้ว', 'h ago': 'ชม.ที่แล้ว', 'd ago': 'วันที่แล้ว', 'never': 'ยังไม่เคย', 'Showing': 'แสดง', 'of': 'จาก', 'updated': 'อัปเดต', 'new branch': 'สาขาใหม่', 'pending approval': 'รออนุมัติ',
   'No data yet': 'ยังไม่มีข้อมูล', 'No location in this period': 'ไม่มีตำแหน่งในช่วงเวลานี้', 'Map failed to load': 'โหลดแผนที่ไม่ได้', 'Could not load': 'โหลดไม่สำเร็จ', 'Last seen': 'เห็นล่าสุด', 'pts': 'จุด', 'accuracy': 'ความแม่นยำ', 'Submitted pin': 'หมุดที่ส่ง',
   'Not signed in — open the survey app, sign in, then come back': 'ยังไม่ได้เข้าสู่ระบบ — ไปหน้าสำรวจเพื่อเข้าสู่ระบบก่อน แล้วกลับมาหน้านี้', 'Connection failed — try Refresh': 'เชื่อมต่อไม่ได้ — ลองรีเฟรช', 'Load failed': 'โหลดไม่สำเร็จ',
-  'Live': 'สด', 'Online users': 'ผู้ใช้ออนไลน์', 'Everyone who has used the survey': 'ทุกคนที่เคยใช้งาน Survey'
+  'Live': 'สด', 'on map': 'คนบนแผนที่', 'Online users': 'ผู้ใช้ออนไลน์', 'Everyone who has used the survey': 'ทุกคนที่เคยใช้งาน Survey'
 };
 function L(s) { return LANG === 'th' && TH[s] !== undefined ? TH[s] : s; }
 function LC() { return LANG === 'th' ? 'th-TH' : 'en-GB'; }
@@ -323,7 +326,7 @@ function load() {
   msg(esc(L('Loading…')));
   fetch(API, { method: 'POST', body: JSON.stringify({ act: 'admin', sess: s }) }).then(function (r) { return r.json(); }).then(function (x) {
     if (!x || !x.ok) { msg(esc(String(x && x.error || L('Load failed')).replace(/^AUTH:\s*/, '')), true); return; }
-    x.pins = noHide(x.pins); x.on = noHide(x.on); x.teams = (x.teams || []).filter(function (t) { return HIDE.indexOf(t) < 0; }); D = x; msg(''); $('dash').hidden = false; init(); draw(); drawOn(x.on); if (!window._t) { window._t = setInterval(poll, 20000); setInterval(function () { if (TAB === 'map' && !document.hidden) mapFetch(true); }, 8000); }
+    x.pins = noHide(x.pins); x.on = noHide(x.on); x.teams = (x.teams || []).filter(function (t) { return HIDE.indexOf(t) < 0; }); D = x; msg(''); $('dash').hidden = false; init(); draw(); drawOn(x.on); if (!window._t) { window._t = setInterval(poll, 20000); setInterval(function () { if (TAB === 'map' && !document.hidden) mapFetch(true); }, 5000); }
   }).catch(function () { msg(esc(L('Connection failed — try Refresh')), true); });
 }
 function opts(el, first, arr) { el.innerHTML = '<option value="">' + first + '</option>' + arr.map(function (a) { return '<option>' + esc(a) + '</option>'; }).join(''); }
@@ -342,7 +345,6 @@ function init() {
     $('fd').value = r ? day(Date.now() - (r - 1) * 864e5) : ''; $('fe').value = ''; draw(); }; });
   [].forEach.call($('tabs').children, function (b) { b.onclick = function () { setTab(b.getAttribute('data-tab')); }; });
   [].forEach.call($('lng').children, function (b) { b.onclick = function () { setLang(b.getAttribute('data-l')); }; });
-  $('mr').onchange = function () { AM.fit = true; AM.busy = 0; mapFetch(); }; $('mpn').onchange = function () { mapDraw(); };
   $('anU').onclick = function (e) { var r = e.target.closest('tr[data-u]'); if (!r) return; $('fq').value = r.getAttribute('data-u'); setTab('pins'); draw(); };
   [].forEach.call($('lng').children, function (b) { b.className = b.getAttribute('data-l') === LANG ? 'on' : ''; }); document.documentElement.lang = LANG;
   var t0 = ''; try { t0 = sessionStorage.getItem('vsa_tab') || ''; } catch (e) {} if (t0 && t0 !== 'ov') setTab(t0);
@@ -511,7 +513,7 @@ function showPhotos(p) {
   (p.ph || []).forEach(function (fid, k) {
     getPh(fid, function (img) {
       if ($('md').className.indexOf('on') < 0) return; var c = $('th') && $('th').children[k]; if (!c) return;
-      if (img) { var im = new Image(); im.src = img; im.onclick = function () { $('zm').firstChild.src = img; $('zm').className = 'zm on'; }; $('th').replaceChild(im, c); } else c.textContent = 'โหลดไม่ได้';
+      if (img) { var im = new Image(); im.src = img; im.onclick = function () { zoomOpen(p, fid); }; $('th').replaceChild(im, c); } else c.textContent = 'โหลดไม่ได้';
     });
   });
 }
@@ -522,7 +524,25 @@ function drawQ() {
 }
 $('sq').onclick = function (e) { var b = e.target.closest('[data-id]'); if (b) openCard(b.getAttribute('data-id')); };
 $('tb').onclick = function (e) { var b = e.target.closest('button[data-id]'); if (b) openCard(b.getAttribute('data-id'), !!b.getAttribute('data-e')); };
-$('zm').onclick = function () { $('zm').className = 'zm'; };
+// ดูรูปเต็ม: เลื่อนซ้าย-ขวา (ปัด / ลูกศร / ปุ่ม) · ปุ่ม ✕ มุมขวาบนปิด
+var ZP = { a: [], i: 0 };
+function zoomOpen(p, fid) {
+  ZP.a = (p.ph || []).filter(function (f) { return PC[f]; }); ZP.i = Math.max(0, ZP.a.indexOf(fid)); zoomShow(); $('zm').className = 'zm on';
+}
+function zoomShow() {
+  var n = ZP.a.length; $('zm').firstChild.src = PC[ZP.a[ZP.i]] || ''; $('zc').textContent = (ZP.i + 1) + ' / ' + n; $('zc').hidden = n < 2; $('zp').hidden = $('zq').hidden = n < 2;
+}
+function zoomGo(d) { var n = ZP.a.length; if (n < 2) return; ZP.i = (ZP.i + d + n) % n; zoomShow(); }
+function zoomClose() { $('zm').className = 'zm'; }
+$('zx').onclick = function (e) { e.stopPropagation(); zoomClose(); };
+$('zp').onclick = function (e) { e.stopPropagation(); zoomGo(-1); };
+$('zq').onclick = function (e) { e.stopPropagation(); zoomGo(1); };
+$('zm').onclick = function (e) { if (e.target === $('zm')) zoomClose(); };
+(function () { var x0 = null; var z = $('zm');
+  z.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  z.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) zoomGo(dx < 0 ? 1 : -1); }, { passive: true });
+  document.addEventListener('keydown', function (e) { if (!z.classList.contains('on')) return; if (e.key === 'Escape') zoomClose(); else if (e.key === 'ArrowLeft') zoomGo(-1); else if (e.key === 'ArrowRight') zoomGo(1); });
+})();
 $('md').onclick = function (e) { if (e.target === $('md')) $('md').className = 'md'; };
 function drawOn(a) {
   a = (a || []).slice(); var nOn = a.filter(function (x) { return x.on; }).length, MAXA = window.innerWidth < 760 ? 5 : 12, show = a.slice(0, MAXA), rest = a.length - show.length;
@@ -590,7 +610,7 @@ function drawAn(all) {
 }
 
 // ================= Team map =================
-var AM = { m: null, d: null, sel: {}, mkm: {}, mk: [], ready: false, fit: true };
+var AM = { man: {}, m: null, d: null, sel: {}, mkm: {}, mk: [], ready: false, fit: true };
 var PAL = ['#35D0FF', '#FFB84D', '#B28DFF', '#FF6B8B', '#5CF2A8', '#FFE066', '#4DA3FF', '#FF8F5C', '#7EE8E8', '#D9A0FF'], BCOLS = { cj: '#fddb01', lw: '#1c4f9c', td: '#ff1000', bc: '#e0007f', lg: '#35c61a', lt: '#00beb1', mx: '#00a34b' };
 function mapLib(cb) {
   if (window.maplibregl) return cb();
@@ -620,23 +640,23 @@ function mapOpen() {
 }
 function mapFetch(quiet) {
   if (AM.busy) return; AM.busy = 1; if (!quiet) $('mmsg').textContent = L('Loading…');
-  post({ act: 'track', days: Math.max(1, Math.ceil(Number($('mr').value) / 24)) }).then(function (x) {
+  post({ act: 'track', days: 1, last: 1 }).then(function (x) {
     if (!x || !x.ok) { AM.busy = 0; $('mmsg').textContent = (x && x.error) || L('Could not load'); return; }
     AM.busy = 0; AM.d = x; $('mmsg').innerHTML = '<span class="dot"></span>' + L('Live') + ' · ' + new Date().toLocaleTimeString(LC(), { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'Asia/Bangkok' }); mapDraw();
   }).catch(function () { AM.busy = 0; $('mmsg').textContent = L('Connection failed'); });
 }
 function dkm(pts) { var s = 0, r = Math.PI / 180; for (var i = 1; i < pts.length; i++) { var a = pts[i - 1], b = pts[i], x = (b[1] - a[1]) * r, y = (b[2] - a[2]) * r * Math.cos(a[1] * r), q = Math.sqrt(x * x + y * y) * 6371; s += q; } return s; }
 function mapDraw() {
-  var x = AM.d, m = AM.m; if (!x) return; var cut = Date.now() - Number($('mr').value) * 36e5, users = {};
+  var x = AM.d, m = AM.m; if (!x) return; var cut = Date.now() - 864e5, users = {};
   (x.reg || []).forEach(function (r) { users[r.e] = { e: r.e, team: r.team, pic: r.pic, on: r.on, t: r.t, pts: [] }; });
   Object.keys(x.tr || {}).forEach(function (k) { var u = users[k] || (users[k] = { e: k, team: '', pic: '', on: false, t: 0, pts: [] }); u.pts = x.tr[k].filter(function (a) { return a[0] >= cut; }).sort(function (a, b) { return a[0] - b[0]; }); });
   var list = Object.keys(users).map(function (k) { return users[k]; }).sort(function (a, b) { var la = a.pts.length ? a.pts[a.pts.length - 1][0] : 0, lb = b.pts.length ? b.pts[b.pts.length - 1][0] : 0; return (lb - la) || (b.on - a.on); });
-  list.forEach(function (u, i) { u.c = PAL[i % PAL.length]; if (AM.sel[u.e] === undefined) AM.sel[u.e] = u.pts.length > 0; });
+  list.forEach(function (u, i) { u.c = PAL[i % PAL.length]; if (AM.sel[u.e] === undefined || (AM.sel[u.e] === false && u.pts.length && !AM.man[u.e])) AM.sel[u.e] = u.pts.length > 0; });
   $('mu').innerHTML = list.map(function (u) {
     var lp = u.pts.length ? u.pts[u.pts.length - 1] : null;
     return '<div class="' + (AM.sel[u.e] ? '' : 'off') + '" data-e="' + esc(u.e) + '">' + avHtml(u).replace('class="av"', 'class="av' + (u.on ? ' on' : '') + '"') + '<div><b>' + esc(String(u.e).split('@')[0]) + '</b><small>' + esc((u.team || L('Unassigned')) + ' · ' + (u.on ? L('Online') : L('Offline'))) + '</small><small>' + (lp ? L('Last seen') + ' ' + ago(lp[0]) + ' · ' + u.pts.length + ' ' + L('pts') + ' · ' + dkm(u.pts).toFixed(1) + ' km' : L('No location in this period')) + '</small></div><i class="sw" style="background:' + u.c + '"></i></div>';
   }).join('') || '<span class="m">' + L('No users yet') + '</span>';
-  [].forEach.call($('mu').children, function (el) { el.onclick = function () { var e = el.getAttribute('data-e'); AM.sel[e] = !AM.sel[e]; AM.fit = true; mapDraw(); }; });
+  [].forEach.call($('mu').children, function (el) { el.onclick = function () { var e = el.getAttribute('data-e'); AM.sel[e] = !AM.sel[e]; AM.man[e] = 1; AM.fit = true; mapDraw(); }; });
   tr($('mu'));
   if (!AM.ready || !m.getSource('trl')) return;
   var lines = [], dots = [], pps = [], b = null, ext = function (c) { if (!b) b = [[c[0], c[1]], [c[0], c[1]]]; else { b[0][0] = Math.min(b[0][0], c[0]); b[0][1] = Math.min(b[0][1], c[1]); b[1][0] = Math.max(b[1][0], c[0]); b[1][1] = Math.max(b[1][1], c[1]); } };
@@ -644,9 +664,7 @@ function mapDraw() {
   var tm = function (t) { return new Date(t).toLocaleString(LC(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Bangkok' }); };
   list.forEach(function (u) {
     if (!AM.sel[u.e] || !u.pts.length) return;
-    var co = u.pts.map(function (a) { return [a[2], a[1]]; }); co.forEach(ext);
-    if (co.length > 1) lines.push({ type: 'Feature', properties: { c: u.c }, geometry: { type: 'LineString', coordinates: co } });
-    u.pts.forEach(function (a) { dots.push({ type: 'Feature', properties: { c: u.c, h: '<b>' + esc(String(u.e).split('@')[0]) + '</b><span>' + esc(tm(a[0])) + ' · ±' + a[3] + ' m</span>' }, geometry: { type: 'Point', coordinates: [a[2], a[1]] } }); });
+    ext([u.pts[u.pts.length - 1][2], u.pts[u.pts.length - 1][1]]);
     var lp = u.pts[u.pts.length - 1], live = u.on && Date.now() - lp[0] < 3e5, k = u.e; keep[k] = 1;
     var mk = AM.mkm[k], sub = esc((u.team || L('Unassigned')) + ' · ' + (live ? L('Online') : L('Offline')) + ' · ' + ago(lp[0]) + ' · ±' + lp[3] + ' m');
     if (!mk) {   // ไอคอนเหมือนวงกลมออนไลน์ด้านบน · แตะ/เอาเมาส์ชี้ = แสดงอีเมล
@@ -658,8 +676,9 @@ function mapDraw() {
     var me = mk.getElement(); me.classList.toggle('on', !!live); me.querySelector('span:last-child').innerHTML = sub;
   });
   Object.keys(AM.mkm).forEach(function (k) { if (!keep[k]) { AM.mkm[k].remove(); delete AM.mkm[k]; } });
-  if ($('mpn').checked && D) { D.pins.forEach(function (p) { var u = users[p.by]; if (!u || !AM.sel[p.by] || p.test) return; if (new Date(p.at).getTime() < cut) return; ext([p.lng, p.lat]); pps.push({ type: 'Feature', properties: { c: BCOLS[p.k] || '#fff', h: '<b>' + esc(p.name || '-') + '</b><span>' + esc(BN[p.k] || p.k) + ' · ' + esc(String(p.by).split('@')[0]) + '</span><br><span>' + esc(tm(p.at)) + '</span>' }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } }); }); }
   m.getSource('trl').setData({ type: 'FeatureCollection', features: lines }); m.getSource('dts').setData({ type: 'FeatureCollection', features: dots }); m.getSource('pps').setData({ type: 'FeatureCollection', features: pps });
+  var sig = Object.keys(keep).sort().join('|'); if (sig !== AM.sig) { AM.sig = sig; AM.fit = true; }
+  if ($('mcnt')) $('mcnt').textContent = Object.keys(keep).length + ' ' + L('on map');
   if (AM.fit && b) { AM.fit = false; try { m.fitBounds(b, { padding: 60, maxZoom: 15, duration: 600 }); } catch (e) {} }
 }
 function ping() { var s = lsGet('vsv_sess'); if (s && !document.hidden) fetch(API, { method: 'POST', body: JSON.stringify({ act: 'ping', sess: s, pic: lsGet('vsv_pic') }) }).catch(function () {}); }

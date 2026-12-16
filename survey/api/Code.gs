@@ -414,7 +414,7 @@ function loc_(p) {
 // Super Admin: ความเคลื่อนไหวของทีม (days = 1-14)
 function track_(p) {
   adminChk_(p); var days = Math.max(1, Math.min(14, Number(p.days) || 2)), cut = Date.now() - days * 864e5, db = jread_(TRKF, {}), o = {};
-  Object.keys(db).forEach(function (k) { var a = (db[k] || []).filter(function (x) { return x[0] >= cut; }); if (a.length) o[k] = a; });
+  Object.keys(db).forEach(function (k) { var a = (db[k] || []).filter(function (x) { return x[0] >= cut; }); if (a.length) o[k] = p.last ? [a[a.length - 1]] : a; });
   return { ok: true, reg: presence_(), tr: o, now: Date.now() };
 }
 
