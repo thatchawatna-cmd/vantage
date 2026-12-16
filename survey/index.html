@@ -344,7 +344,7 @@ function enter(email) {
   var lo = document.createElement('button'); lo.type = 'button'; lo.className = 'lo'; lo.textContent = 'ออกจากระบบ'; lo.onclick = logout; $('who').appendChild(lo);
   document.body.classList.remove('out'); window.scrollTo(0, 0); chk();
   $('mapb').className = 'adm on'; document.body.classList.add('hasmap');
-  mpWarm(); locGate();   // [r196] ต้องอนุญาตตำแหน่งทุกครั้ง · ผ่านแล้วค่อยเริ่มใช้งาน (quickStart)
+  locGate();   // [r196] ต้องอนุญาตตำแหน่งทุกครั้ง · ผ่านแล้วค่อยเริ่มใช้งาน (quickStart)
   hb(); if (!window._hb) window._hb = setInterval(hb, 45000);
   api({ act: 'isadmin', sess: S.sess }).then(function (x) { if (x && x.ok && x.admin) $('adm').className = 'adm on'; }).catch(function () {});
 }
@@ -357,7 +357,7 @@ function locSend(p, force) {
   var now = Date.now(), mv = LC.last ? dist(LC.last[0], LC.last[1], c.latitude, c.longitude) : 1e9;
   if (!force && mv < 10 && now - LC.t < 6e4) return;   // ไม่ขยับ → ส่งทุก 5 นาที
   LC.t = now; LC.last = [c.latitude, c.longitude];
-  api({ act: 'loc', sess: S.sess, lat: c.latitude, lng: c.longitude, acc: c.accuracy }).catch(function () {});
+  return api({ act: 'loc', sess: S.sess, lat: c.latitude, lng: c.longitude, acc: c.accuracy }).catch(function () {});
 }
 function locPoll() { if (document.hidden || !S.sess || !navigator.geolocation) return; navigator.geolocation.getCurrentPosition(function (p) { locSend(p, false); }, function () {}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }); }
 // ตำแหน่งแม่นยำสุด: ฟัง GPS สูงสุด ~12 วิ รับค่าเมื่อคลาดเคลื่อน ≤25 ม. หรือใช้ค่าที่ดีที่สุดเมื่อหมดเวลา
@@ -368,9 +368,9 @@ function bestFix(ok, bad) {
   tm = setTimeout(fin, 12000);
 }
 function locStart(p) {
-  LC.ok = true; locSend(p, true); try { localStorage.setItem('vsv_loc2', '1'); } catch (e) {}
+  LC.ok = true; var lp = locSend(p, true); try { localStorage.setItem('vsv_loc2', '1'); } catch (e) {}
   if (!window._loc) { window._loc = setInterval(locPoll, 15e3); document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - LC.t > 15e3) locPoll(); }); }
-  if (!LC.started) { LC.started = 1; setTimeout(quickStart, 200); }
+  if (!LC.started) { LC.started = 1; var st = function () { mpWarm(); setTimeout(quickStart, 200); }; Promise.resolve(lp).then(st, st); }   // รอเซิร์ฟเวอร์บันทึกการยืนยันตำแหน่งก่อน แล้วค่อยโหลดแผนที่/งานของฉัน
 }
 // เครื่องที่เคยกดยืนยันแล้ว (ระบบปัจจุบัน) และยังอนุญาตอยู่ = ไม่ถามซ้ำ · เครื่องเก่า/ยังไม่เคยกด/ถูกเพิกถอน = ต้องกดเชื่อมต่อก่อนใช้งาน
 function locGate() {
@@ -398,7 +398,7 @@ function logout() {
   try { sessionStorage.removeItem('vsv_nonce'); } catch (e) {}
   location.href = location.pathname;
 }
-function api(o) { return fetch(CFG.API, { method: 'POST', body: JSON.stringify(o) }).then(function (x) { return x.json(); }); }
+function api(o) { return fetch(CFG.API, { method: 'POST', body: JSON.stringify(o) }).then(function (x) { return x.json(); }).then(function (r) { if (r && r.ok === false && /^LOC:/.test(String(r.error || '')) && o.act !== 'loc') { LC.ok = false; try { localStorage.removeItem('vsv_loc2'); } catch (e) {} locGate(); } return r; }); }
 function loginDone(x) {
   if (!x || !x.ok) { S.tok = ''; $('who').className = 'm er'; $('who').textContent = String(x && x.error || 'เข้าสู่ระบบไม่สำเร็จ').replace(/^AUTH:\s*/, ''); return; }
   S.sess = x.sess; lsSet('vsv_sess', x.sess); lsSet('vsv_em', x.email); lsSet('vsv_pic', x.pic || ''); enter(x.email);

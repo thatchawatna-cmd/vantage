@@ -22,11 +22,30 @@ function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
 var TEAMS = ['MA GBKK', 'MA UPC 1', 'MA UPC 2', 'QC Onsite', 'Photo Report', 'Store Management'];
 function doGet() { return out_({ ok: true, svc: 'vantage-survey' }); }
 
+// act ที่ไม่ต้องผ่านด่านตำแหน่ง (ล็อกอิน/สถานะ/หน้า Admin) · ที่เหลือทั้งหมด (map, mine, ส่งหมุด, รูป, undo) ต้องผ่าน
+var ACTS_ = { login: 1, photo: 1, review: 1, edit: 1, loc: 1, del: 1, track: 1, ping: 1, online: 1, isadmin: 1, admin: 1, otp_send: 1, otp_check: 1 };
+function lcKey_(email) { return 'lc_' + Utilities.base64EncodeWebSafe(email).slice(0, 60); }
+function lcMark_(email) {
+  var C = CacheService.getScriptCache(), now = Date.now(); C.put(lcKey_(email), String(now), 21600);
+  var reg = regGet_(), o = reg[email];
+  if (o && o.lc && now - o.lc < 36e5) return;   // บันทึกลงไฟล์ไม่เกินชั่วโมงละครั้ง
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try { var r = jread_(REGF, {}), x = r[email] || { f: now }; x.lc = now; x.l = x.l || now; r[email] = x; jwrite_(REGF, r); C.put('REG', JSON.stringify(r), 21600); } finally { lock.releaseLock(); }
+}
+function lcOk_(email) {
+  var v = CacheService.getScriptCache().get(lcKey_(email)); if (v) return true;
+  var o = regGet_()[email]; return !!(o && o.lc && Date.now() - o.lc < 864e5);
+}
+function locGuard_(p) {
+  var me = chkSess_(p.sess).email;
+  if (!lcOk_(me)) throw new Error('LOC: ต้องกดเชื่อมต่อตำแหน่งก่อนใช้งาน — รีเฟรชหน้านี้แล้วกด “อนุญาตและเชื่อมต่อตำแหน่ง” (ทุกบัญชี รวม Super Admin)');
+}
 function doPost(e) {
   try {
     var p = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (p.act === 'login') { var u = verify_(p.token); return out_({ ok: true, email: u.email, pic: u.pic, sess: mkSess_(u.email) }); }
     if (p.act === 'photo') return out_(photo_(p));
+    if (['map', 'mine', 'upphoto', 'delphoto', 'undo'].indexOf(p.act) >= 0 || !ACTS_[p.act]) locGuard_(p);   // [r208] ทุกคน (รวม Super Admin) ต้องเคยกดยืนยันตำแหน่งก่อนใช้งานหน้า Survey
     if (p.act === 'map') return out_(map_(p));
     if (p.act === 'mine') return out_(mine_(p));
     if (p.act === 'review') return out_(review_(p));
@@ -399,6 +418,7 @@ function regTouch_(email, team, pic) {
 function loc_(p) {
   var me = chkSess_(p.sess).email, la = Number(p.lat), lo = Number(p.lng), ac = Math.round(Number(p.acc) || 0);
   if (!(la >= TH.s && la <= TH.n && lo >= TH.w && lo <= TH.e)) throw new Error('พิกัดไม่ถูกต้อง');
+  try { lcMark_(me); } catch (e9) {}
   if (!(ac > 0 && ac <= 500)) return { ok: true, skip: 1 };
   var now = Date.now(), C = CacheService.getScriptCache(), key = 'trl_' + Utilities.base64EncodeWebSafe(me).slice(0, 60), last = null;
   try { last = JSON.parse(C.get(key) || 'null'); } catch (e) {}
