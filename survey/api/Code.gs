@@ -32,6 +32,7 @@ function doPost(e) {
     if (p.act === 'review') return out_(review_(p));
     if (p.act === 'edit') return out_(edit_(p));
     if (p.act === 'loc') return out_(loc_(p));
+    if (p.act === 'del') return out_(del_(p));
     if (p.act === 'track') return out_(track_(p));
     if (p.act === 'ping') return out_(ping_(p));
     if (p.act === 'online') { var oa = chkSess_(p.sess).email; if (admins_().indexOf(oa) < 0) throw new Error('บัญชีนี้ไม่มีสิทธิ์ Super Admin'); return out_({ ok: true, on: presence_() }); }
@@ -476,6 +477,21 @@ function edit_(p) {
     var txt = JSON.stringify({ pins: pins, upd: new Date().toISOString() }); f.setContent(txt);
     try { var C = CacheService.getScriptCache(); C.remove('adm_nw'); } catch (e2) {}
     return { ok: true, pin: { id: pin.id, k: pin.k, team: pin.team || '', media: pin.media, pts: pin.pts || [], ptc: pin.ptc || {}, mt: pin.mt || [], name: pin.name, note: pin.note || '', ed: pin.ed } };
+  } finally { lock.releaseLock(); }
+}
+
+// [r202] Super Admin ลบหมุดที่ทีมส่งซ้ำ/มั่ว · ไม่ลบทิ้งถาวร: ย้ายไปเก็บที่ comp_survey_deleted.json (กู้คืนได้) · หมุดจะหายจากทุกหน้า (Survey/Admin/Vantage ภายใน ~2 นาที)
+function del_(p) {
+  var me = adminChk_(p), id = String(p.id || '').replace(/[^\w-]/g, ''); if (!id) throw new Error('ข้อมูลไม่ถูกต้อง');
+  var lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    var it = DriveApp.getFolderById(prop_('FOLDER_ID')).getFilesByName(FILE); if (!it.hasNext()) throw new Error('ไม่พบข้อมูล');
+    var f = it.next(), db = JSON.parse(f.getBlob().getDataAsString('UTF-8')), pins = db.pins || [], pin = pins.filter(function (x) { return x.id === id; })[0];
+    if (!pin) throw new Error('ไม่พบหมุดนี้ (อาจถูกลบไปแล้ว)');
+    var arc = jread_('comp_survey_deleted.json', []); arc.push({ pin: pin, by: me.email, at: new Date().toISOString() }); if (arc.length > 2000) arc = arc.slice(-2000); jwrite_('comp_survey_deleted.json', arc);
+    f.setContent(JSON.stringify({ pins: pins.filter(function (x) { return x.id !== id; }), upd: new Date().toISOString() }));
+    try { CacheService.getScriptCache().remove('adm_nw'); } catch (e2) {}
+    return { ok: true, id: id };
   } finally { lock.releaseLock(); }
 }
 
