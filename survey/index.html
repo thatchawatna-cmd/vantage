@@ -355,11 +355,11 @@ var LC = { ok: false, t: 0, last: null };
 function locSend(p, force) {
   var c = p && p.coords; if (!c || !S.sess) return;
   var now = Date.now(), mv = LC.last ? dist(LC.last[0], LC.last[1], c.latitude, c.longitude) : 1e9;
-  if (!force && mv < 25 && now - LC.t < 3e5) return;   // ไม่ขยับ → ส่งทุก 5 นาที
+  if (!force && mv < 10 && now - LC.t < 6e4) return;   // ไม่ขยับ → ส่งทุก 5 นาที
   LC.t = now; LC.last = [c.latitude, c.longitude];
   api({ act: 'loc', sess: S.sess, lat: c.latitude, lng: c.longitude, acc: c.accuracy }).catch(function () {});
 }
-function locPoll() { if (document.hidden || !S.sess || !navigator.geolocation) return; navigator.geolocation.getCurrentPosition(function (p) { locSend(p, false); }, function () {}, { enableHighAccuracy: false, timeout: 15000, maximumAge: 20000 }); }
+function locPoll() { if (document.hidden || !S.sess || !navigator.geolocation) return; navigator.geolocation.getCurrentPosition(function (p) { locSend(p, false); }, function () {}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }); }
 function locGate() {
   var o = $('lg'), b = $('lgb'), st = $('lgs'); o.hidden = false; document.body.style.overflow = 'hidden'; st.textContent = ''; b.disabled = false; b.textContent = 'อนุญาตและเชื่อมต่อตำแหน่ง';
   if (!navigator.geolocation) { st.textContent = 'เบราว์เซอร์นี้ไม่รองรับตำแหน่ง — เปิดด้วย Chrome หรือ Safari บนมือถือ'; b.style.display = 'none'; return; }
@@ -367,7 +367,7 @@ function locGate() {
     b.disabled = true; st.style.color = 'var(--sub)'; st.textContent = 'กำลังเชื่อมต่อตำแหน่ง…';
     navigator.geolocation.getCurrentPosition(function (p) {
       LC.ok = true; o.hidden = true; document.body.style.overflow = ''; locSend(p, true);
-      if (!window._loc) { window._loc = setInterval(locPoll, 6e4); document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - LC.t > 6e4) locPoll(); }); }
+      if (!window._loc) { window._loc = setInterval(locPoll, 15e3); document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - LC.t > 15e3) locPoll(); }); }
       if (!LC.started) { LC.started = 1; setTimeout(quickStart, 200); }
     }, function (e) {
       b.disabled = false; b.textContent = 'ลองใหม่'; st.style.color = 'var(--er)';

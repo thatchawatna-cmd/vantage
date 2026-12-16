@@ -173,6 +173,11 @@ th{font-size:12px;letter-spacing:.2px}
 .mu .sw{margin-left:auto;width:12px;height:12px;border-radius:50%;flex:none}
 .mmap{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;min-height:360px;background:#0A1328}
 #mmsg{position:absolute;left:12px;bottom:12px;z-index:5;padding:5px 12px;border-radius:999px;background:rgba(15,27,61,.9);border:1px solid var(--line);font-size:12px;color:var(--sub)}#mmsg:empty{display:none}
+.mk2{position:relative;cursor:pointer;z-index:1}.mk2:hover,.mk2.sh{z-index:9}.mk2 .av{width:40px;height:40px;font-size:16px;border:2px solid #0B1530;box-shadow:0 0 0 1.5px rgba(169,184,216,.5),0 4px 12px rgba(0,0,0,.5);opacity:.6}
+.mk2.on .av{box-shadow:0 0 0 2.5px #2fd46b,0 0 0 6px rgba(47,212,107,.22),0 4px 12px rgba(0,0,0,.5);opacity:1}
+.mk2.on:after{content:'';position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#2fd46b;border:2px solid #0B1530}
+.mk2 .tp{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translate(-50%,4px);min-width:max-content;max-width:300px;padding:8px 13px;border-radius:14px;background:#0F1B3D;border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.45);font-size:12px;line-height:1.45;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;text-align:left}
+.mk2 .tp b{display:block;font:600 13px Anuphan,sans-serif}.mk2 .tp span{color:var(--sub)}.mk2:hover .tp,.mk2.sh .tp{opacity:1;transform:translate(-50%,0)}
 .mk-u{width:38px;height:38px;border-radius:50%;border:2.5px solid #7b8bb0;background:#16264F;color:#fff;display:grid;place-items:center;font:700 15px Montserrat,sans-serif;overflow:hidden;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45);opacity:.8}
 .mk-u.on{border-color:#2fd46b;box-shadow:0 0 0 3px rgba(47,212,107,.28),0 4px 14px rgba(0,0,0,.45);opacity:1}.mk-u img{width:100%;height:100%;object-fit:cover;display:block}
 .maplibregl-popup .maplibregl-popup-content{background:#0F1B3D;color:#E8EEFF;border:1px solid rgba(234,241,255,.16);border-radius:16px;padding:10px 14px;font:13px/1.45 Anuphan,sans-serif;box-shadow:0 14px 34px rgba(0,0,0,.5)}
@@ -281,7 +286,7 @@ var TH = {
   'total': 'ทั้งหมด', 'No users yet': 'ยังไม่มีผู้ใช้', 'just now': 'เมื่อสักครู่', 'min ago': 'นาทีที่แล้ว', 'h ago': 'ชม.ที่แล้ว', 'd ago': 'วันที่แล้ว', 'never': 'ยังไม่เคย', 'Showing': 'แสดง', 'of': 'จาก', 'updated': 'อัปเดต', 'new branch': 'สาขาใหม่', 'pending approval': 'รออนุมัติ',
   'No data yet': 'ยังไม่มีข้อมูล', 'No location in this period': 'ไม่มีตำแหน่งในช่วงเวลานี้', 'Map failed to load': 'โหลดแผนที่ไม่ได้', 'Could not load': 'โหลดไม่สำเร็จ', 'Last seen': 'เห็นล่าสุด', 'pts': 'จุด', 'accuracy': 'ความแม่นยำ', 'Submitted pin': 'หมุดที่ส่ง',
   'Not signed in — open the survey app, sign in, then come back': 'ยังไม่ได้เข้าสู่ระบบ — ไปหน้าสำรวจเพื่อเข้าสู่ระบบก่อน แล้วกลับมาหน้านี้', 'Connection failed — try Refresh': 'เชื่อมต่อไม่ได้ — ลองรีเฟรช', 'Load failed': 'โหลดไม่สำเร็จ',
-  'Online users': 'ผู้ใช้ออนไลน์', 'Everyone who has used the survey': 'ทุกคนที่เคยใช้งาน Survey'
+  'Live': 'สด', 'Online users': 'ผู้ใช้ออนไลน์', 'Everyone who has used the survey': 'ทุกคนที่เคยใช้งาน Survey'
 };
 function L(s) { return LANG === 'th' && TH[s] !== undefined ? TH[s] : s; }
 function LC() { return LANG === 'th' ? 'th-TH' : 'en-GB'; }
@@ -318,7 +323,7 @@ function load() {
   msg(esc(L('Loading…')));
   fetch(API, { method: 'POST', body: JSON.stringify({ act: 'admin', sess: s }) }).then(function (r) { return r.json(); }).then(function (x) {
     if (!x || !x.ok) { msg(esc(String(x && x.error || L('Load failed')).replace(/^AUTH:\s*/, '')), true); return; }
-    x.pins = noHide(x.pins); x.on = noHide(x.on); x.teams = (x.teams || []).filter(function (t) { return HIDE.indexOf(t) < 0; }); D = x; msg(''); $('dash').hidden = false; init(); draw(); drawOn(x.on); if (!window._t) { window._t = setInterval(poll, 20000); setInterval(function () { if (TAB === 'map' && !document.hidden) mapFetch(); }, 30000); }
+    x.pins = noHide(x.pins); x.on = noHide(x.on); x.teams = (x.teams || []).filter(function (t) { return HIDE.indexOf(t) < 0; }); D = x; msg(''); $('dash').hidden = false; init(); draw(); drawOn(x.on); if (!window._t) { window._t = setInterval(poll, 20000); setInterval(function () { if (TAB === 'map' && !document.hidden) mapFetch(true); }, 8000); }
   }).catch(function () { msg(esc(L('Connection failed — try Refresh')), true); });
 }
 function opts(el, first, arr) { el.innerHTML = '<option value="">' + first + '</option>' + arr.map(function (a) { return '<option>' + esc(a) + '</option>'; }).join(''); }
@@ -337,7 +342,7 @@ function init() {
     $('fd').value = r ? day(Date.now() - (r - 1) * 864e5) : ''; $('fe').value = ''; draw(); }; });
   [].forEach.call($('tabs').children, function (b) { b.onclick = function () { setTab(b.getAttribute('data-tab')); }; });
   [].forEach.call($('lng').children, function (b) { b.onclick = function () { setLang(b.getAttribute('data-l')); }; });
-  $('mr').onchange = function () { AM.fit = true; mapFetch(); }; $('mpn').onchange = function () { mapDraw(); };
+  $('mr').onchange = function () { AM.fit = true; AM.busy = 0; mapFetch(); }; $('mpn').onchange = function () { mapDraw(); };
   $('anU').onclick = function (e) { var r = e.target.closest('tr[data-u]'); if (!r) return; $('fq').value = r.getAttribute('data-u'); setTab('pins'); draw(); };
   [].forEach.call($('lng').children, function (b) { b.className = b.getAttribute('data-l') === LANG ? 'on' : ''; }); document.documentElement.lang = LANG;
   var t0 = ''; try { t0 = sessionStorage.getItem('vsa_tab') || ''; } catch (e) {} if (t0 && t0 !== 'ov') setTab(t0);
@@ -585,7 +590,7 @@ function drawAn(all) {
 }
 
 // ================= Team map =================
-var AM = { m: null, d: null, sel: {}, mk: [], ready: false, fit: true };
+var AM = { m: null, d: null, sel: {}, mkm: {}, mk: [], ready: false, fit: true };
 var PAL = ['#35D0FF', '#FFB84D', '#B28DFF', '#FF6B8B', '#5CF2A8', '#FFE066', '#4DA3FF', '#FF8F5C', '#7EE8E8', '#D9A0FF'], BCOLS = { cj: '#fddb01', lw: '#1c4f9c', td: '#ff1000', bc: '#e0007f', lg: '#35c61a', lt: '#00beb1', mx: '#00a34b' };
 function mapLib(cb) {
   if (window.maplibregl) return cb();
@@ -593,7 +598,7 @@ function mapLib(cb) {
   var s = document.createElement('script'); s.src = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js'; s.onload = cb; s.onerror = function () { $('mmsg').textContent = L('Map failed to load'); }; document.head.appendChild(s);
 }
 function mapOpen() {
-  if (AM.m) { AM.m.resize(); mapFetch(); return; }
+  if (AM.m) { AM.m.resize(); AM.busy = 0; mapFetch(); return; }
   $('mmsg').textContent = L('Loading…');
   mapLib(function () {
     fetch('../mapstyle.json?v=r174r').then(function (r) { return r.json(); }).then(function (st) {
@@ -608,17 +613,17 @@ function mapOpen() {
         m.addLayer({ id: 'dts', type: 'circle', source: 'dts', paint: { 'circle-radius': 3.4, 'circle-color': ['get', 'c'], 'circle-stroke-color': '#0B1530', 'circle-stroke-width': 1 } });
         var pop = null, show = function (e) { var f = e.features && e.features[0]; if (!f) return; if (pop) pop.remove(); pop = new maplibregl.Popup({ closeButton: false, offset: 10 }).setLngLat(f.geometry.coordinates).setHTML(f.properties.h).addTo(m); };
         m.on('click', 'dts', show); m.on('click', 'pps', show); ['dts', 'pps'].forEach(function (id) { m.on('mouseenter', id, function () { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', id, function () { m.getCanvas().style.cursor = ''; }); });
-        AM.ready = true; mapFetch();
+        m.on('click', function () { [].forEach.call(document.querySelectorAll('.mk2.sh'), function (x) { x.classList.remove('sh'); }); }); AM.ready = true; mapFetch();
       });
     }).catch(function () { $('mmsg').textContent = L('Map failed to load'); });
   });
 }
-function mapFetch() {
-  $('mmsg').textContent = L('Loading…');
+function mapFetch(quiet) {
+  if (AM.busy) return; AM.busy = 1; if (!quiet) $('mmsg').textContent = L('Loading…');
   post({ act: 'track', days: Math.max(1, Math.ceil(Number($('mr').value) / 24)) }).then(function (x) {
-    if (!x || !x.ok) { $('mmsg').textContent = (x && x.error) || L('Could not load'); return; }
-    AM.d = x; $('mmsg').textContent = ''; mapDraw();
-  }).catch(function () { $('mmsg').textContent = L('Connection failed'); });
+    if (!x || !x.ok) { AM.busy = 0; $('mmsg').textContent = (x && x.error) || L('Could not load'); return; }
+    AM.busy = 0; AM.d = x; $('mmsg').innerHTML = '<span class="dot"></span>' + L('Live') + ' · ' + new Date().toLocaleTimeString(LC(), { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'Asia/Bangkok' }); mapDraw();
+  }).catch(function () { AM.busy = 0; $('mmsg').textContent = L('Connection failed'); });
 }
 function dkm(pts) { var s = 0, r = Math.PI / 180; for (var i = 1; i < pts.length; i++) { var a = pts[i - 1], b = pts[i], x = (b[1] - a[1]) * r, y = (b[2] - a[2]) * r * Math.cos(a[1] * r), q = Math.sqrt(x * x + y * y) * 6371; s += q; } return s; }
 function mapDraw() {
@@ -635,17 +640,24 @@ function mapDraw() {
   tr($('mu'));
   if (!AM.ready || !m.getSource('trl')) return;
   var lines = [], dots = [], pps = [], b = null, ext = function (c) { if (!b) b = [[c[0], c[1]], [c[0], c[1]]]; else { b[0][0] = Math.min(b[0][0], c[0]); b[0][1] = Math.min(b[0][1], c[1]); b[1][0] = Math.max(b[1][0], c[0]); b[1][1] = Math.max(b[1][1], c[1]); } };
-  AM.mk.forEach(function (k) { k.remove(); }); AM.mk = [];
+  var keep = {};
   var tm = function (t) { return new Date(t).toLocaleString(LC(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Bangkok' }); };
   list.forEach(function (u) {
     if (!AM.sel[u.e] || !u.pts.length) return;
     var co = u.pts.map(function (a) { return [a[2], a[1]]; }); co.forEach(ext);
     if (co.length > 1) lines.push({ type: 'Feature', properties: { c: u.c }, geometry: { type: 'LineString', coordinates: co } });
     u.pts.forEach(function (a) { dots.push({ type: 'Feature', properties: { c: u.c, h: '<b>' + esc(String(u.e).split('@')[0]) + '</b><span>' + esc(tm(a[0])) + ' · ±' + a[3] + ' m</span>' }, geometry: { type: 'Point', coordinates: [a[2], a[1]] } }); });
-    var lp = u.pts[u.pts.length - 1], el = document.createElement('div'); el.className = 'mk-u' + (u.on && Date.now() - lp[0] < 6e5 ? ' on' : ''); el.title = u.e;
-    if (u.pic) { var im = new Image(); im.referrerPolicy = 'no-referrer'; im.alt = ''; im.src = u.pic; im.onerror = function () { im.remove(); el.textContent = u.e.charAt(0).toUpperCase(); }; el.appendChild(im); } else el.textContent = u.e.charAt(0).toUpperCase();
-    var mk = new maplibregl.Marker({ element: el }).setLngLat([lp[2], lp[1]]).setPopup(new maplibregl.Popup({ offset: 22, closeButton: false }).setHTML('<b>' + esc(u.e) + '</b><span>' + esc((u.team || L('Unassigned')) + ' · ' + (u.on ? L('Online') : L('Offline'))) + '</span><br><span>' + L('Last seen') + ' ' + esc(tm(lp[0])) + ' · ' + L('accuracy') + ' ±' + lp[3] + ' m</span>')).addTo(m); AM.mk.push(mk);
+    var lp = u.pts[u.pts.length - 1], live = u.on && Date.now() - lp[0] < 3e5, k = u.e; keep[k] = 1;
+    var mk = AM.mkm[k], sub = esc((u.team || L('Unassigned')) + ' · ' + (live ? L('Online') : L('Offline')) + ' · ' + ago(lp[0]) + ' · ±' + lp[3] + ' m');
+    if (!mk) {   // ไอคอนเหมือนวงกลมออนไลน์ด้านบน · แตะ/เอาเมาส์ชี้ = แสดงอีเมล
+      var el = document.createElement('div'); el.classList.add('u', 'mk2');
+      el.innerHTML = avHtml(u) + '<div class="tp"><b></b><span></span></div>'; el.querySelector('b').textContent = u.e;
+      el.onclick = function (ev) { ev.stopPropagation(); el.classList.toggle('sh'); };
+      mk = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([lp[2], lp[1]]).addTo(m); AM.mkm[k] = mk;
+    } else mk.setLngLat([lp[2], lp[1]]);
+    var me = mk.getElement(); me.classList.toggle('on', !!live); me.querySelector('span:last-child').innerHTML = sub;
   });
+  Object.keys(AM.mkm).forEach(function (k) { if (!keep[k]) { AM.mkm[k].remove(); delete AM.mkm[k]; } });
   if ($('mpn').checked && D) { D.pins.forEach(function (p) { var u = users[p.by]; if (!u || !AM.sel[p.by] || p.test) return; if (new Date(p.at).getTime() < cut) return; ext([p.lng, p.lat]); pps.push({ type: 'Feature', properties: { c: BCOLS[p.k] || '#fff', h: '<b>' + esc(p.name || '-') + '</b><span>' + esc(BN[p.k] || p.k) + ' · ' + esc(String(p.by).split('@')[0]) + '</span><br><span>' + esc(tm(p.at)) + '</span>' }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } }); }); }
   m.getSource('trl').setData({ type: 'FeatureCollection', features: lines }); m.getSource('dts').setData({ type: 'FeatureCollection', features: dots }); m.getSource('pps').setData({ type: 'FeatureCollection', features: pps });
   if (AM.fit && b) { AM.fit = false; try { m.fitBounds(b, { padding: 60, maxZoom: 15, duration: 600 }); } catch (e) {} }

@@ -401,12 +401,12 @@ function loc_(p) {
   if (!(ac > 0 && ac <= 500)) return { ok: true, skip: 1 };
   var now = Date.now(), C = CacheService.getScriptCache(), key = 'trl_' + Utilities.base64EncodeWebSafe(me).slice(0, 60), last = null;
   try { last = JSON.parse(C.get(key) || 'null'); } catch (e) {}
-  if (last && now - last[0] < 300000 && distM_(last[1], last[2], la, lo) < 25) return { ok: true, skip: 1 };
+  if (last && now - last[0] < 60000 && distM_(last[1], last[2], la, lo) < 10) return { ok: true, skip: 1 };
   var lock = LockService.getScriptLock(); lock.waitLock(15000);
   try {
     var db = jread_(TRKF, {}), a = db[me] || [], cut = now - 14 * 864e5;
     a.push([now, Math.round(la * 1e5) / 1e5, Math.round(lo * 1e5) / 1e5, ac]);
-    a = a.filter(function (x) { return x[0] >= cut; }); if (a.length > 700) a = a.slice(-700);
+    a = a.filter(function (x) { return x[0] >= cut; }); if (a.length > 1500) a = a.slice(-1500);
     db[me] = a; jwrite_(TRKF, db); C.put(key, JSON.stringify([now, la, lo]), 21600);
   } finally { lock.releaseLock(); }
   return { ok: true };
