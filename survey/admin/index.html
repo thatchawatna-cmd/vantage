@@ -199,6 +199,7 @@ th{font-size:12px;letter-spacing:.2px}
 .rtc button{min-height:32px;min-width:32px;border-radius:8px;border:0;background:transparent;color:var(--sub);cursor:pointer;font-size:15px;padding:0 6px}.rtc button:hover:not(:disabled){background:rgba(255,255,255,.08);color:#fff}.rtc button:disabled{opacity:.25;cursor:default}
 .rtc #rtt{font-size:12px}
 .rtc .rs{font-size:11.5px;color:var(--sub)}
+.rtc .rm{display:flex;gap:14px;margin:2px 0 0}.rtc .rm button{min-height:26px;min-width:0;padding:0 0 3px;border-radius:0;font-size:12px;border-bottom:2px solid transparent}.rtc .rm button.on{color:#fff;border-bottom-color:var(--cy,#35D0FF)}
 .mu>div.foc{border-color:rgba(53,208,255,.75);background:rgba(53,208,255,.09)}
 .mmap{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;min-height:360px;background:#0A1328}
 #mmsg{position:absolute;left:12px;bottom:12px;z-index:5;padding:5px 12px;border-radius:999px;background:rgba(15,27,61,.9);border:1px solid var(--line);font-size:12px;color:var(--sub)}#mmsg:empty{display:none}
@@ -277,7 +278,7 @@ th{font-size:12px;letter-spacing:.2px}
  </section>
  <section data-pane="map" hidden>
   <div class="mpw">
-   <div class="mside"><div class="mh2"><div class="tmw"><button type="button" class="tmb" id="tmb" aria-haspopup="true" aria-expanded="false"><span id="tmt">All teams</span><i></i></button><div class="tmp" id="tmp" hidden></div></div><span class="m" id="mcnt"></span></div><div class="rtc" id="rtc" hidden><div class="rh"><b id="rtn"></b><span class="rk" id="rtk"></span><button type="button" id="rtc_x" aria-label="Close">✕</button></div><div class="rd"><button type="button" id="rtp" aria-label="Previous day">‹</button><input type="date" id="rtd"><button type="button" id="rtx" aria-label="Next day">›</button><button type="button" id="rtt">Today</button></div><div class="rs" id="rts"></div></div><div class="mu" id="mu"></div></div>
+   <div class="mside"><div class="mh2"><div class="tmw"><button type="button" class="tmb" id="tmb" aria-haspopup="true" aria-expanded="false"><span id="tmt">All teams</span><i></i></button><div class="tmp" id="tmp" hidden></div></div><span class="m" id="mcnt"></span></div><div class="rtc" id="rtc" hidden><div class="rh"><b id="rtn"></b><span class="rk" id="rtk"></span><button type="button" id="rtc_x" aria-label="Close">✕</button></div><div class="rd"><button type="button" id="rtp" aria-label="Previous day">‹</button><input type="date" id="rtd"><button type="button" id="rtx" aria-label="Next day">›</button><button type="button" id="rtt">Today</button></div><div class="rm" id="rtm"><button type="button" data-m="act">Actual route</button><button type="button" data-m="pos">Possible route</button></div><div class="rs" id="rts"></div></div><div class="mu" id="mu"></div></div>
    <div class="mmap" id="mmap"><div id="mmsg"></div></div>
   </div>
  </section>
@@ -312,7 +313,7 @@ var LGO = {"lw": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABHCAYAAACk
 var LANG = 'en'; try { LANG = localStorage.getItem('vsa_lang') || 'en'; } catch (e) {}
 var TH = {
   'Overview': 'ภาพรวม', 'Team map': 'แผนที่ทีม', 'Analytics': 'วิเคราะห์', 'Pins': 'หมุด', 'All': 'ทั้งหมด', 'Today': 'วันนี้', '7 days': '7 วัน', '30 days': '30 วัน',
-  'Brand: All': 'แบรนด์: ทั้งหมด', 'Team: All': 'ทีม: ทั้งหมด', 'All teams': 'ทุกทีม', 'Today': 'วันนี้', 'points': 'จุด', 'No route on this day': 'ไม่มีเส้นทางในวันนี้', 'Start': 'จุดเริ่มต้น', 'Latest': 'ล่าสุด', 'Route': 'เส้นทาง', 'teams': 'ทีม', 'Unassigned': 'ไม่ระบุทีม', 'Include test data': 'รวมข้อมูลจำลอง', 'From date': 'ตั้งแต่วันที่', 'To date': 'ถึงวันที่',
+  'Brand: All': 'แบรนด์: ทั้งหมด', 'Team: All': 'ทีม: ทั้งหมด', 'All teams': 'ทุกทีม', 'Actual route': 'เส้นที่ขับจริง', 'Possible route': 'เส้นทางที่เป็นไปได้', 'Today': 'วันนี้', 'points': 'จุด', 'No route on this day': 'ไม่มีเส้นทางในวันนี้', 'Start': 'จุดเริ่มต้น', 'Latest': 'ล่าสุด', 'Route': 'เส้นทาง', 'teams': 'ทีม', 'Unassigned': 'ไม่ระบุทีม', 'Include test data': 'รวมข้อมูลจำลอง', 'From date': 'ตั้งแต่วันที่', 'To date': 'ถึงวันที่',
   'Total pins': 'หมุดทั้งหมด', 'With media': 'มีสื่อ', 'No media': 'ไม่มีสื่อ', 'Install points': 'จุดติดตั้ง', 'Screens': 'จอ', 'Contributors': 'ผู้ส่งหมุด', 'Photos': 'รูปภาพ', 'Pending approval': 'รออนุมัติ', 'Approved': 'อนุมัติแล้ว', 'Rejected': 'ไม่อนุมัติ', 'Edited': 'แก้ไขแล้ว',
   'Pins per day': 'หมุดต่อวัน', 'last 14 days': '14 วันล่าสุด', 'By brand': 'แยกตามแบรนด์', 'By install point · media type': 'แยกตามจุดติดตั้ง · ประเภทสื่อ', 'Team summary': 'สรุปรายทีม', 'follows the filters above': 'ตามตัวกรองด้านบน',
   'new branches only · existing branches are verified automatically': 'เฉพาะสาขาใหม่ · สาขาเดิมยืนยันอัตโนมัติ', 'By team': 'แยกตามทีม', 'Top contributors': 'ผู้ส่งหมุดสูงสุด', 'Top 10': '10 อันดับ',
@@ -807,13 +808,13 @@ function mapOpen() {
 function liveTick() { if (!AM.live || TAB !== 'map') return; $('mmsg').innerHTML = '<span class="dot"></span>' + L('Live') + ' · ' + new Date().toLocaleTimeString(LC(), { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'Asia/Bangkok' }); }
 setInterval(liveTick, 1000);
 // ===== [r214] เส้นวิ่งรายวันของ User (กดชื่อใน Team map · เลือกวันย้อนหลังได้ 14 วัน) =====
-AM.rt = { u: '', day: '', pts: [], ok: 0, busy: 0, seq: 0, fit: 0, nodes: [], cache: {}, rbusy: 0, tok: 0 };
+AM.rt = { u: '', day: '', pts: [], ok: 0, busy: 0, seq: 0, fit: 0, nodes: [], cache: {}, rbusy: 0, tok: 0, mode: 'act', actc: {}, abusy: 0, aat: 0 };
 function hm(t) { return new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Bangkok' }); }
 function rtUi() {
   var R = AM.rt, c = $('rtc'); c.hidden = !R.u; if (!R.u) return;
   var td = day(Date.now()), mn = day(Date.now() - 13 * 864e5); $('rtn').textContent = R.u.split('@')[0]; $('rtd').min = mn; $('rtd').max = td; $('rtd').value = R.day;
   $('rtp').disabled = R.day <= mn; $('rtx').disabled = R.day >= td; $('rtt').textContent = L('Today'); $('rtt').hidden = R.day === td;
-  var P = R.pts, T = rtLegs();
+  var P = R.pts, T = R.mode === 'act' ? rtActView() : rtLegs(); [].forEach.call($('rtm').children, function (b) { b.className = b.getAttribute('data-m') === R.mode ? 'on' : ''; b.textContent = L(b.getAttribute('data-m') === 'act' ? 'Actual route' : 'Possible route'); });
   $('rtk').textContent = P.length > 1 ? (T.apx ? '≈ ' : '') + T.km.toFixed(1) + ' km' : '';
   $('rts').textContent = !R.ok ? L('Loading…') : P.length ? P.length + ' ' + L('points') + ' · ' + hm(P[0][0]) + '–' + hm(P[P.length - 1][0]) : L('No route on this day');
 }
@@ -851,22 +852,61 @@ function rtRoute() {
     });
   }, Promise.resolve()).then(function () { R.rbusy = 0; if (tok === R.tok) { rtUi(); mapDraw(); } }, function () { R.rbusy = 0; });
 }
+// [r219] "เส้นที่ขับจริง": เกาะเส้นตามร่องรอย GPS จริง (Valhalla map_snap · โปรไฟล์มอเตอร์ไซค์) ทีละ ≤120 จุด · ช่วงที่จบแล้วแคชไว้ · ช่วงท้าย (วันนี้) ขอใหม่ไม่ถี่เกิน 15 วิ · ขอไม่ได้ = เส้นตรงตามจุด GPS (≈)
+var VALT = 'https://valhalla1.openstreetmap.de/trace_route';
+function rtGo() { var R = AM.rt; if (R.mode === 'act') rtActRoute(); else rtRoute(); }
+function actChunks() {
+  var Q = [], R = AM.rt, ch = []; R.pts.forEach(function (a) { if (!Q.length || dkm([Q[Q.length - 1], a]) >= 0.008) Q.push(a); });
+  for (var i = 0; i < Q.length - 1; i += 119) ch.push(Q.slice(i, i + 120));
+  return ch;
+}
+function rtActView() {
+  var R = AM.rt, ch = actChunks(), lines = [], km = 0, apx = false, raw = 0;
+  ch.forEach(function (c, i) {
+    var g = R.actc[i + ':' + c.length], rk = dkm(c); raw += rk;
+    if (!g || g.st) { g = { km: rk, co: c.map(function (a) { return [a[2], a[1]]; }), st: 1 }; apx = true; }
+    lines.push(g.co); km += g.km;
+  });
+  var sc = raw > 0 ? km / raw : 1, labels = [], P = R.pts, cum = 0, li = 0, lc = 0;   // ป้าย km ระหว่างจุดแวะ = ระยะตามร่องรอยจริง × สัดส่วนที่เกาะถนนแล้ว
+  for (var i = 1; i < P.length; i++) {
+    cum += dkm([P[i - 1], P[i]]);
+    if (cum - lc >= 0.15 * 0.999 || (i === P.length - 1 && cum - lc >= 0.05)) { var m = P[Math.floor((li + i) / 2)]; labels.push({ type: 'Feature', properties: { t: (apx ? '≈' : '') + ((cum - lc) * sc).toFixed(1) + ' km' }, geometry: { type: 'Point', coordinates: [m[2], m[1]] } }); lc = cum; li = i; }
+  }
+  return { lines: lines, labels: labels, km: km, apx: apx };
+}
+function rtActRoute() {
+  var R = AM.rt, ch = actChunks(), jobs = [], now = Date.now();
+  ch.forEach(function (c, i) { var k = i + ':' + c.length; if (R.actc[k]) return; if (c.length < 120 && now - R.aat < 15000 && R.aat) return; jobs.push([i, c, k]); });
+  if (!jobs.length || R.abusy) return; R.abusy = 1; var tok = R.tok;
+  jobs.reduce(function (pr, j) {
+    return pr.then(function () {
+      if (tok !== R.tok) return; if (j[1].length < 120) R.aat = Date.now();
+      var body = { shape: j[1].map(function (a) { return { lat: a[1], lon: a[2] }; }), costing: 'motor_scooter', shape_match: 'map_snap', directions_type: 'none' };
+      return fetch(VALT, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (x) {
+        if (tok !== R.tok) return; var lg = x && x.trip && x.trip.legs && x.trip.legs[0];
+        R.actc[j[2]] = lg && lg.shape ? { km: x.trip.summary.length, co: pl6(lg.shape) } : { st: 1 };
+        rtUi(); mapDraw();
+      }).catch(function () { R.actc[j[2]] = { st: 1 }; });
+    });
+  }, Promise.resolve()).then(function () { R.abusy = 0; if (tok === R.tok) { rtUi(); mapDraw(); } }, function () { R.abusy = 0; });
+}
 function rtFetch(quiet) {
   var R = AM.rt; if (!R.u || (quiet && R.busy)) return; var q = ++R.seq, u = R.u; R.busy = 1;
   post({ act: 'track', u: u, day: R.day }).then(function (x) {
     if (q !== R.seq) return; R.busy = 0; if (!x || !x.ok) return;
-    var a = (x.tr && (x.tr[u] || x.tr[String(u).toLowerCase()])) || []; R.pts = a.slice().sort(function (p, r) { return p[0] - r[0]; }); R.ok = 1; rtRoute(); rtUi(); mapDraw();
+    var a = (x.tr && (x.tr[u] || x.tr[String(u).toLowerCase()])) || []; R.pts = a.slice().sort(function (p, r) { return p[0] - r[0]; }); R.ok = 1; R.nodes = rtNodes(R.pts); rtGo(); rtUi(); mapDraw();
   }).catch(function () { if (q === R.seq) R.busy = 0; });
 }
 function rtPick(e) {
-  var R = AM.rt; if (R.u === e) { R.u = ''; R.pts = []; R.nodes = []; R.cache = {}; R.tok++; R.rbusy = 0; R.seq++; rtUi(); AM.fit = true; mapDraw(); return; }
-  R.u = e; R.day = day(Date.now()); R.pts = []; R.nodes = []; R.cache = {}; R.tok++; R.rbusy = 0; R.ok = 0; R.fit = 1; AM.sel[e] = true; AM.man[e] = 1; rtUi(); rtFetch(); mapDraw();
+  var R = AM.rt; if (R.u === e) { R.u = ''; R.pts = []; R.nodes = []; R.cache = {}; R.actc = {}; R.tok++; R.rbusy = 0; R.seq++; rtUi(); AM.fit = true; mapDraw(); return; }
+  R.u = e; R.day = day(Date.now()); R.pts = []; R.nodes = []; R.cache = {}; R.actc = {}; R.tok++; R.rbusy = 0; R.ok = 0; R.fit = 1; AM.sel[e] = true; AM.man[e] = 1; rtUi(); rtFetch(); mapDraw();
 }
 function rtDay(d) {
   var R = AM.rt, td = day(Date.now()), mn = day(Date.now() - 13 * 864e5); if (!d || d < mn) d = mn; if (d > td) d = td;
-  R.day = d; R.pts = []; R.nodes = []; R.cache = {}; R.tok++; R.rbusy = 0; R.ok = 0; R.fit = 1; rtUi(); rtFetch();
+  R.day = d; R.pts = []; R.nodes = []; R.cache = {}; R.actc = {}; R.tok++; R.rbusy = 0; R.ok = 0; R.fit = 1; rtUi(); rtFetch();
 }
 function rtShift(n) { rtDay(day(new Date(AM.rt.day + 'T12:00:00+07:00').getTime() + n * 864e5)); }
+[].forEach.call($('rtm').children, function (b) { b.onclick = function () { AM.rt.mode = b.getAttribute('data-m'); rtGo(); rtUi(); mapDraw(); }; });
 $('rtp').onclick = function () { rtShift(-1); }; $('rtx').onclick = function () { rtShift(1); }; $('rtt').onclick = function () { rtDay(day(Date.now())); };
 $('rtd').onchange = function () { rtDay($('rtd').value); }; $('rtc_x').onclick = function () { if (AM.rt.u) rtPick(AM.rt.u); };
 function mapFetch(quiet) {
@@ -925,8 +965,9 @@ function mapDraw() {
   var RT = AM.rt;   // เส้นวิ่งของ User ที่เลือก (เฉพาะวันที่เลือก)
   if (RT.u && RT.pts.length) {
     var rc = PAL[0]; list.forEach(function (u) { if (u.e === RT.u) rc = u.c; });
-    var nP = RT.pts.length, LG = rtLegs(), N = RT.nodes || [], allc = [];
-    LG.legs.forEach(function (g) {
+    var nP = RT.pts.length, act = RT.mode === 'act', LG = act ? rtActView() : rtLegs(), N = RT.nodes || [], allc = [];
+    if (act) { LG.lines.forEach(function (co) { if (co.length > 1) lines.push({ type: 'Feature', properties: { c: rc }, geometry: { type: 'LineString', coordinates: co } }); co.forEach(function (c) { allc.push(c); }); }); LG.labels.forEach(function (k) { kms.push(k); }); }
+    else LG.legs.forEach(function (g) {
       lines.push({ type: 'Feature', properties: { c: rc }, geometry: { type: 'LineString', coordinates: g.co } }); g.co.forEach(function (c) { allc.push(c); });
       var mid = g.co[Math.floor(g.co.length / 2)]; if (g.d >= 0.05) kms.push({ type: 'Feature', properties: { t: (g.st ? '≈' : '') + g.d.toFixed(1) + ' km' }, geometry: { type: 'Point', coordinates: mid } });
     });

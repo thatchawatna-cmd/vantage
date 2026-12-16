@@ -517,9 +517,28 @@ function mpWarm() {
   fetch('mapstyle.json?v=r174r').then(function (r) { return r.json(); }).then(function (st) { MP.st = st; }).catch(function () {});
   mpData(function () {});
 }
-// [r213] แผนที่เปิดค้างอยู่ → อัปเดตหมุดทีม/หมุดของฉันเองทุก 30 วิ ไม่ต้องรีเฟรช (หยุดเมื่อปิดแผนที่หรือพับจอ)
-setInterval(function () { if (!document.hidden && $('mp') && !$('mp').hidden && MP.m) { mpMine(); mpRefresh(true); } }, 20000);
-document.addEventListener('visibilitychange', function () { if (!document.hidden && $('mp') && !$('mp').hidden && MP.m) { mpMine(); mpRefresh(true); } });
+// [r218] แผนที่เปิดค้างอยู่ → รู้ทันทีว่าทีมเข้าสาขาไหนแล้ว (กันไปซ้ำ) แบบเบา: ขอเฉพาะรายการ "เข้าแล้ว" ทุก 30 วิ (เล็กกว่าฐานสาขาหลายสิบเท่า · เซิร์ฟเวอร์แคชกลาง 20 วิ) · หยุดเมื่อปิดแผนที่/พับจอ · ไม่ดึงฐานสาขาซ้ำ
+function mpTp() {
+  if (MP.tpb || !MP.m || !MP.d) return; MP.tpb = 1;
+  api({ act: 'tp', sess: S.sess }).then(function (x) { MP.tpb = 0; if (x && x.ok) mpTpApply(x.v || []); }).catch(function () { MP.tpb = 0; });
+}
+function mpTpApply(v) {
+  var sig = JSON.stringify(v); if (sig === MP.tps) return; MP.tps = sig;
+  var d = MP.d, m = MP.m; if (!d || !d.b || !m || !m.getSource || !m.getSource('c')) return; var ch = 0;
+  v.forEach(function (p) {
+    var g = null; d.b.forEach(function (x) { if (x.k === p[2]) g = x; }); if (!g) return;
+    var r = g.r, best = -1, bd = 81, i;
+    for (i = 0; i < r.length; i++) { if (Math.abs(r[i][0] - p[0]) > 0.002 || Math.abs(r[i][1] - p[1]) > 0.002) continue; var dd = dist(r[i][0], r[i][1], p[0], p[1]); if (dd < bd) { bd = dd; best = i; } }
+    if (best < 0 && !p[4]) return;
+    if (best < 0) { r.push([p[0], p[1], p[5]]); best = r.length - 1; ch++; }
+    if (p[3] && (r[best].length < 4 || String(p[3]) > String(r[best][3]))) { r[best][3] = p[3]; ch++; }
+  });
+  if (!ch) return;
+  var f = []; d.b.forEach(function (g) { g.r.forEach(function (r) { f.push({ type: 'Feature', properties: { k: g.k, n: r[2], v: r[3] || 0 }, geometry: { type: 'Point', coordinates: [r[1], r[0]] } }); }); });
+  m.getSource('c').setData({ type: 'FeatureCollection', features: f });
+}
+setInterval(function () { if (!document.hidden && $('mp') && !$('mp').hidden) mpTp(); }, 30000);
+document.addEventListener('visibilitychange', function () { if (!document.hidden && $('mp') && !$('mp').hidden) mpTp(); });
 function mpOpen() {
   $('mp').hidden = false; document.body.style.overflow = 'hidden';
   if (MP.m) { MP.m.resize(); mpMine(); mpRefresh(); return; }

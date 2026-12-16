@@ -46,8 +46,9 @@ function doPost(e) {
     var p = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (p.act === 'login') { var u = verify_(p.token); return out_({ ok: true, email: u.email, pic: u.pic, sess: mkSess_(u.email) }); }
     if (p.act === 'photo') return out_(photo_(p));
-    if (['map', 'mine', 'upphoto', 'delphoto', 'undo'].indexOf(p.act) >= 0 || !ACTS_[p.act]) locGuard_(p);   // [r208] ทุกคน (รวม Super Admin) ต้องเคยกดยืนยันตำแหน่งก่อนใช้งานหน้า Survey
+    if (['map', 'mine', 'tp', 'upphoto', 'delphoto', 'undo'].indexOf(p.act) >= 0 || !ACTS_[p.act]) locGuard_(p);   // [r208] ทุกคน (รวม Super Admin) ต้องเคยกดยืนยันตำแหน่งก่อนใช้งานหน้า Survey
     if (p.act === 'map') return out_(map_(p));
+    if (p.act === 'tp') return out_(tp_(p));
     if (p.act === 'mine') return out_(mine_(p));
     if (p.act === 'review') return out_(review_(p));
     if (p.act === 'edit') return out_(edit_(p));
@@ -372,6 +373,14 @@ function mapData_() {
     if (r.length) b.push({ k: k, n: r.length, r: r });
   });
   return { ok: true, asof: bs.asof, b: b };
+}
+// [r218] อัปเดตแผนที่คู่แข่งบนมือถือแบบเบา: ส่งเฉพาะ "สาขาที่ทีมเข้าแล้ว" [lat,lng,แบรนด์,วันที่เข้า,อนุมัติ,ชื่อ] (ไม่ส่งฐานสาขาทั้งก้อน) · แคชกลาง 20 วิ → กี่เครื่องถามก็คำนวณ/อ่าน Drive ครั้งเดียว
+function tp_(p) {
+  chkSess_(p.sess); var C = CacheService.getScriptCache(), s = C.get('tpc');
+  if (s) { try { return { ok: true, v: JSON.parse(s) }; } catch (e) {} }
+  var v = teamPins_().map(function (x) { var t = new Date(x.at).getTime(); return [Math.round(Number(x.lat) * 1e5) / 1e5, Math.round(Number(x.lng) * 1e5) / 1e5, x.k, isFinite(t) ? new Date(t).toISOString().slice(0, 10) : '', x.ap ? 1 : 0, String(x.name || '').slice(0, 48)]; });
+  try { var js = JSON.stringify(v); if (js.length < 95000) C.put('tpc', js, 20); } catch (e2) {}
+  return { ok: true, v: v };
 }
 // หมุดของผู้ใช้คนนั้นเอง (แสดงบนแผนที่คู่แข่ง) — ส่งเฉพาะของอีเมลตัวเอง
 function mine_(p) {
