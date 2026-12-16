@@ -214,7 +214,7 @@ body.hasmap header{padding-right:84px}
 
 <script>
 // [r229] บังคับเวอร์ชันปัจจุบันเสมอ: ตรวจรหัสเวอร์ชัน (v.json) ทุกครั้งที่เปิดหน้า · ทุก 60 วิ · และทุกครั้งที่กลับมาเปิดแอป → ไม่ตรง = รีเฟรชเป็นเวอร์ชันใหม่ทันที (กำลังส่งข้อมูลอยู่จะรอให้เสร็จก่อน ไม่ทำข้อมูลหาย)
-var BUILD = 'b20261216173203', BCK = 0;
+var BUILD = 'b20261216174233', BCK = 0;
 function vChk() {
   if (BUILD.indexOf('__') === 0 || BCK) return; BCK = 1;
   fetch('v.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
@@ -354,7 +354,6 @@ function lsSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorag
 function quickStart() {
   var k = lsGet('vsv_k'), i = -1; V.brands.forEach(function (b, j) { if (b.k === k) i = j; });
   if (i >= 0 && !S.k) $('br').children[i].onclick();
-  if (S.lat == null && !$('gps').disabled && navigator.geolocation) $('gps').onclick();
 }
 function enter(email) {
   $('who').className = 'm ok'; $('who').textContent = '✓ ' + (email || 'เข้าสู่ระบบแล้ว'); $('gbtn').style.display = 'none'; $('alt').style.display = 'none';
@@ -402,7 +401,8 @@ function locGate() {
   };
   b.onclick = function () { go(false); };
   if (!navigator.geolocation) { show(); st.textContent = 'เบราว์เซอร์นี้ไม่รองรับตำแหน่ง — เปิดด้วย Chrome หรือ Safari บนมือถือ'; b.style.display = 'none'; return; }
-  show();   // [r225] ทุกครั้งที่เปิดหน้า ต้องกดยืนยันตำแหน่งก่อนเข้าทำงาน (ไม่ข้ามแม้เคยอนุญาตแล้ว)
+  // [r230] ครั้งแรกถามป๊อปอัพ · ครั้งต่อไปถ้าเคยอนุญาตแล้วเข้าได้เลย (ตำแหน่งยืนยันจริงตอนกดการ์ด 2 ที่หน้าร้าน)
+  if (flag && navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'geolocation' }).then(function (r) { if (r.state === 'granted') go(true); else show(); }, show); else show();
 }
 function hb() { if (!S.sess || document.hidden) return; api({ act: 'ping', sess: S.sess, team: S.team, pic: lsGet('vsv_pic') }).catch(function () {}); }
 document.addEventListener('visibilitychange', function () { if (!document.hidden) hb(); });
@@ -631,7 +631,7 @@ var POS_TTL = 300000; // ตำแหน่งใช้ได้ 5 นาที 
 function gpStop() { if (GP.id !== null) { navigator.geolocation.clearWatch(GP.id); GP.id = null; } clearTimeout(GP.t); $('gps').disabled = false; $('gps').textContent = '📍 ยืนอยู่หน้าร้าน · กดใช้ตำแหน่งปัจจุบัน'; }
 function gpDone() {
   var b = GP.best; gpStop();
-  if (b && b.coords.accuracy <= 30) { setPos(b.coords.latitude, b.coords.longitude, b.coords.accuracy, 'ล็อกตำแหน่งแล้ว (แม่นยำ ±' + Math.round(b.coords.accuracy) + ' ม.)'); $('gps').textContent = '📍 ถ่ายตำแหน่งใหม่'; }
+  if (b && b.coords.accuracy <= 30) { setPos(b.coords.latitude, b.coords.longitude, b.coords.accuracy, 'ล็อกตำแหน่งแล้ว (แม่นยำ ±' + Math.round(b.coords.accuracy) + ' ม.)'); $('gps').textContent = '📍 ถ่ายตำแหน่งใหม่'; if (S.sess) api({ act: 'loc', sess: S.sess, lat: b.coords.latitude, lng: b.coords.longitude, acc: b.coords.accuracy, first: 1 }).catch(function () {}); }   // [r230] กดการ์ด 2 ที่หน้าร้าน = ยืนยันตำแหน่งให้ระบบด้วย
   else { S.lat = S.lng = null; chk(); posErr(b ? 'สัญญาณ GPS ยังไม่แม่นพอ (±' + Math.round(b.coords.accuracy) + ' ม.) — ขยับไปที่โล่ง แล้วกดใหม่' : 'ไม่ได้ตำแหน่ง — กดใหม่อีกครั้ง'); }
 }
 $('gps').onclick = function () {
@@ -728,7 +728,7 @@ $('go').onclick = function () {
   Promise.all(S.pm.map(function (m) { return m.p; })).then(function () {
     $('st').textContent = 'กำลังส่ง…';
     var ids = [], fb = []; S.photos.forEach(function (d, i) { var m = S.pm[i]; if (m && m.fid) ids.push(m.fid); else fb.push(d); });
-    return fetch(CFG.API, { method: 'POST', body: JSON.stringify({ sess: S.sess, token: S.sess ? '' : S.tok, cid: S.cid, k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, team: S.team, posAge: Math.round((Date.now() - S.posAt) / 1000), name: $('nm').value, media: S.media, pts: S.media ? S.pts : [], mt: S.media ? S.mt : [], cnt: S.media ? S.cnt : {}, ptother: S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: $('nt').value, photos: fb, phids: ids }) });
+    return fetch(CFG.API, { method: 'POST', body: JSON.stringify({ vn: VN, dk: IS_DESK ? 1 : 0, sess: S.sess, token: S.sess ? '' : S.tok, cid: S.cid, k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, team: S.team, posAge: Math.round((Date.now() - S.posAt) / 1000), name: $('nm').value, media: S.media, pts: S.media ? S.pts : [], mt: S.media ? S.mt : [], cnt: S.media ? S.cnt : {}, ptother: S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: $('nt').value, photos: fb, phids: ids }) });
   })
     .then(function (r) { return r.json(); }).then(function (r) {
       if (!r || !r.ok) {
