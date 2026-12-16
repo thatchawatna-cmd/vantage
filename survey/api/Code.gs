@@ -38,6 +38,7 @@ function lcOk_(email) {
 }
 function locGuard_(p) {
   var me = chkSess_(p.sess).email;
+  if (admins_().indexOf(me) >= 0 || p.dk === 1) return;   // [r209] Super Admin และเครื่องคอม (ไม่ใช่มือถือ) ไม่ต้องยืนยันตำแหน่ง
   if (!lcOk_(me)) throw new Error('LOC: ต้องกดเชื่อมต่อตำแหน่งก่อนใช้งาน — รีเฟรชหน้านี้แล้วกด “อนุญาตและเชื่อมต่อตำแหน่ง” (ทุกบัญชี รวม Super Admin)');
 }
 function doPost(e) {
