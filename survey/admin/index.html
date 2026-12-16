@@ -199,6 +199,23 @@ th{font-size:12px;letter-spacing:.2px}
 .qm{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(234,241,255,.07);font-size:13px}.qm span{color:var(--sub)}.qm b{font:600 13.5px Montserrat,sans-serif}
 .tt2 td.num,.tt2 th.num{text-align:right;font-variant-numeric:tabular-nums}.tt2 td{padding:8px 10px}.tt2 th{font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;white-space:nowrap}
 .tt2 tbody tr.cl{cursor:pointer}.tt2 tbody tr:hover td{background:rgba(53,208,255,.06)}
+/* r203 กราฟแท่งแบบมีเส้นกริด/แกน/จุดสูงสุด */
+.an3>.c{display:flex;flex-direction:column}.an3>.c>div:not(.hd){flex:1;min-height:0}
+.xc{display:flex;flex-direction:column;height:100%;min-height:230px}
+.xp{position:relative;flex:1;min-height:170px;margin:6px 0 0 26px}
+.xg{position:absolute;left:0;right:0;border-top:1px dashed rgba(234,241,255,.1)}.xg:first-child{border-top-style:solid;border-color:rgba(234,241,255,.2)}
+.xg span{position:absolute;left:-26px;top:-7px;width:20px;text-align:right;font:500 9.5px Montserrat,sans-serif;color:var(--sub)}
+.xb{position:absolute;inset:0;display:flex;align-items:flex-end;gap:3px;padding:0 2px}
+.xk{position:relative;flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;cursor:default}
+.xk i{display:block;width:100%;max-width:26px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,rgba(53,208,255,.75),rgba(10,99,232,.75));transition:filter .15s,transform .15s;min-height:3px}
+.xk i.z{background:rgba(255,255,255,.07);min-height:2px;height:2px!important}
+.xk.we i{background:linear-gradient(180deg,rgba(178,141,255,.8),rgba(110,80,220,.8))}
+.xk.pk i{background:linear-gradient(180deg,#8FF0C0,#2fd46b);box-shadow:0 0 16px rgba(47,212,107,.45)}
+.xk:hover i{filter:brightness(1.25);transform:translateY(-2px)}
+.xk em{position:absolute;left:50%;transform:translateX(-50%);font:600 10.5px Montserrat,sans-serif;font-style:normal;color:var(--ink);white-space:nowrap;pointer-events:none}
+.xk[data-xt]:hover{z-index:5}.xk[data-xt]:hover:after{content:attr(data-xt);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);padding:6px 11px;border-radius:12px;background:#0F1B3D;border:1px solid var(--line);box-shadow:0 10px 24px rgba(0,0,0,.5);font:500 12px Anuphan,sans-serif;white-space:nowrap;color:var(--ink);pointer-events:none}
+.xl{display:flex;gap:3px;padding:6px 2px 0 28px;font-size:10px;color:var(--sub)}.xl span{flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:visible}
+.xs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.xs span{padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:11.5px;color:var(--sub)}.xs b{color:var(--ink);font-weight:600}.xs .pkc{border-color:rgba(47,212,107,.45)}.xs .pkc b{color:#6FE8A0}
 .cols.s24{gap:3px}.cols.s24 i{max-width:18px}.cols.s24 small{font-size:9px}
 </style></head><body>
 <div class="w">
@@ -293,7 +310,7 @@ var TH = {
   'total': 'ทั้งหมด', 'No users yet': 'ยังไม่มีผู้ใช้', 'just now': 'เมื่อสักครู่', 'min ago': 'นาทีที่แล้ว', 'h ago': 'ชม.ที่แล้ว', 'd ago': 'วันที่แล้ว', 'never': 'ยังไม่เคย', 'Showing': 'แสดง', 'of': 'จาก', 'updated': 'อัปเดต', 'new branch': 'สาขาใหม่', 'pending approval': 'รออนุมัติ',
   'No data yet': 'ยังไม่มีข้อมูล', 'No location in this period': 'ไม่มีตำแหน่งในช่วงเวลานี้', 'Map failed to load': 'โหลดแผนที่ไม่ได้', 'Could not load': 'โหลดไม่สำเร็จ', 'Last seen': 'เห็นล่าสุด', 'pts': 'จุด', 'accuracy': 'ความแม่นยำ', 'Submitted pin': 'หมุดที่ส่ง',
   'Not signed in — open the survey app, sign in, then come back': 'ยังไม่ได้เข้าสู่ระบบ — ไปหน้าสำรวจเพื่อเข้าสู่ระบบก่อน แล้วกลับมาหน้านี้', 'Connection failed — try Refresh': 'เชื่อมต่อไม่ได้ — ลองรีเฟรช', 'Load failed': 'โหลดไม่สำเร็จ',
-  'Live': 'สด', 'Delete': 'ลบ', 'Delete this pin?': 'ลบหมุดนี้?', 'on map': 'คนบนแผนที่', 'Online users': 'ผู้ใช้ออนไลน์', 'Everyone who has used the survey': 'ทุกคนที่เคยใช้งาน Survey'
+  'Live': 'สด', 'Peak hour': 'ชั่วโมงที่ส่งมากสุด', 'Active hours': 'ชั่วโมงที่มีการส่ง', 'Before noon': 'ก่อนเที่ยง', 'After noon': 'หลังเที่ยง', 'Busiest day': 'วันที่ส่งมากสุด', 'Weekdays': 'จันทร์-ศุกร์', 'Weekend': 'เสาร์-อาทิตย์', 'Delete': 'ลบ', 'Delete this pin?': 'ลบหมุดนี้?', 'on map': 'คนบนแผนที่', 'Online users': 'ผู้ใช้ออนไลน์', 'Everyone who has used the survey': 'ทุกคนที่เคยใช้งาน Survey'
 };
 function L(s) { return LANG === 'th' && TH[s] !== undefined ? TH[s] : s; }
 function LC() { return LANG === 'th' ? 'th-TH' : 'en-GB'; }
@@ -578,17 +595,30 @@ $('ol').onclick = function (e) {
 };
 document.addEventListener('click', function (e) { [].forEach.call($('ol').querySelectorAll('.u.sh'), function (x) { x.classList.remove('sh'); }); if (!e.target.closest('#olp')) $('olp').hidden = true; });
 // ================= Analytics =================
-function colsHtml(vals, labels, every) {
-  var mx = Math.max.apply(null, vals.concat([1]));
-  return '<div class="cols s24">' + vals.map(function (v, i) { return '<div title="' + esc(labels[i]) + ' · ' + v + '"><em>' + (v || '') + '</em><i class="' + (v ? '' : 'z') + '" style="height:' + (v ? Math.max(4, Math.round(v / mx * 100)) : 3) + '%"></i><small>' + (i % (every || 1) === 0 ? labels[i] : '&nbsp;') + '</small></div>'; }).join('') + '</div>';
+function niceMax(m) { if (m <= 4) return 4; var st = Math.pow(10, Math.floor(Math.log10(m / 2))), f = [1, 2, 5, 10]; for (var i = 0; i < f.length; i++) { var u = f[i] * st; if (u * 2 >= m) return u * 2; } return m; }
+// กราฟแท่ง: เส้นกริด+แกน Y · จุดสูงสุดเป็นสีเขียว · ชี้เมาส์ดูค่า · every = แสดงป้ายแกน X ทุกกี่แท่ง · we = ดัชนีแท่งที่เป็นสีม่วง (เสาร์-อาทิตย์)
+function barChart(vals, labels, tips, o) {
+  o = o || {}; var tot = vals.reduce(function (s, v) { return s + v; }, 0), mx = Math.max.apply(null, vals.concat([0])), top = niceMax(mx), pk = mx > 0 ? vals.indexOf(mx) : -1;
+  var grid = [0, 1, 2].map(function (k) { var v = Math.round(top * (2 - k) / 2); return '<div class="xg" style="top:' + (k * 50) + '%"><span>' + v + '</span></div>'; }).join('');
+  var bars = vals.map(function (v, i) {
+    var h = v ? Math.max(4, v / top * 100) : 0, pct = tot ? Math.round(v / tot * 100) : 0;
+    return '<div class="xk' + (i === pk ? ' pk' : '') + ((o.we || []).indexOf(i) >= 0 ? ' we' : '') + '" data-xt="' + esc(tips[i] + ' · ' + v + ' ' + L('pins') + (v ? ' (' + pct + '%)' : '')) + '"><i class="' + (v ? '' : 'z') + '" style="height:' + h + '%"></i>' + (v ? '<em style="bottom:calc(' + h + '% + 3px)">' + v + '</em>' : '') + '</div>';
+  }).join('');
+  var lab = labels.map(function (t, i) { return '<span>' + (i % (o.every || 1) === 0 ? esc(t) : '') + '</span>'; }).join('');
+  return '<div class="xc"><div class="xp">' + grid + '<div class="xb">' + bars + '</div></div><div class="xl">' + lab + '</div><div class="xs">' + (o.chips || '') + '</div></div>';
 }
+function chip(k, v, pkc) { return '<span' + (pkc ? ' class="pkc"' : '') + '>' + L(k) + ' <b>' + v + '</b></span>'; }
 function drawAn(all) {
   var H = [], W = [0, 0, 0, 0, 0, 0, 0], hm = [], i, d;
   for (i = 0; i < 24; i++) H.push(0); for (d = 0; d < 7; d++) { var z = []; for (i = 0; i < 24; i++) z.push(0); hm.push(z); }
   all.forEach(function (p) { var x = new Date(new Date(p.at).toLocaleString('en-US', { timeZone: 'Asia/Bangkok' })); if (isNaN(x)) return; var hr = x.getHours(), wd = (x.getDay() + 6) % 7; H[hr]++; W[wd]++; hm[wd][hr]++; });
   var WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  $('anH').innerHTML = colsHtml(H, H.map(function (v, k) { return k + ':00'; }), 3);
-  $('anW').innerHTML = colsHtml(W, WD.map(function (x) { return L(x); }), 1).replace('cols s24', 'cols');
+  var tot = all.length, pctOf = function (v) { return tot ? Math.round(v / tot * 100) + '%' : '-'; };
+  var hmx = Math.max.apply(null, H.concat([0])), hpk = hmx ? H.indexOf(hmx) : -1, hact = H.filter(function (v) { return v > 0; }).length;
+  var am = H.slice(0, 12).reduce(function (s, v) { return s + v; }, 0);
+  $('anH').innerHTML = barChart(H, H.map(function (v, k) { return (k < 10 ? '0' : '') + k; }), H.map(function (v, k) { return k + ':00–' + k + ':59'; }), { every: 3, chips: chip('Peak hour', hpk >= 0 ? hpk + ':00 · ' + hmx : '-', true) + chip('Before noon', pctOf(am)) + chip('After noon', pctOf(tot - am)) });
+  var wmx = Math.max.apply(null, W.concat([0])), wpk = wmx ? W.indexOf(wmx) : -1, wk = W.slice(0, 5).reduce(function (s, v) { return s + v; }, 0);
+  $('anW').innerHTML = barChart(W, WD.map(function (x) { return L(x); }), WD.map(function (x) { return L(x); }), { we: [5, 6], chips: chip('Busiest day', wpk >= 0 ? L(WD[wpk]) + ' · ' + wmx + ' (' + pctOf(wmx) + ')' : '-', true) + chip('Weekdays', pctOf(wk)) + chip('Weekend', pctOf(tot - wk)) });
   var mxh = 1; hm.forEach(function (r) { r.forEach(function (v) { if (v > mxh) mxh = v; }); });
   var hh = '<div class="hm"><span></span>' + H.map(function (v, k) { return '<span class="hl">' + (k % 3 === 0 ? k : '') + '</span>'; }).join('');
   hm.forEach(function (r, wd) { hh += '<em>' + L(WD[wd]) + '</em>' + r.map(function (v, k) { return '<i title="' + L(WD[wd]) + ' ' + k + ':00 · ' + v + '" style="background:rgba(53,208,255,' + (v ? (0.12 + v / mxh * 0.85).toFixed(2) : '0.05') + ')"></i>'; }).join(''); });
