@@ -429,6 +429,8 @@ function loc_(p) {
     var db = jread_(TRKF, {}), a = db[me] || [], cut = now - 14 * 864e5;
     a.push([now, Math.round(la * 1e5) / 1e5, Math.round(lo * 1e5) / 1e5, ac]);
     a = a.filter(function (x) { return x[0] >= cut; }); if (a.length > 2500) a = a.slice(-2500);
+    var adm = false; try { adm = admins_().indexOf(me) >= 0; } catch (e8) {}
+    if (adm) a = a.slice(-1);   // [r216] Super Admin: เก็บแค่ตำแหน่งล่าสุด (ให้หมุดขึ้น Team map) ไม่เก็บเส้นเดินทาง · ล้างประวัติเก่าของ Super Admin ทิ้งเมื่อส่งตำแหน่งครั้งถัดไป
     db[me] = a; jwrite_(TRKF, db); C.put(key, JSON.stringify([now, la, lo]), 21600);
   } finally { lock.releaseLock(); }
   return { ok: true };
