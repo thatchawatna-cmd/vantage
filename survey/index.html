@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#060B18">
 <!-- [r172b] ฟอร์มสำรวจร้านคู่แข่ง (ทีม Onsite) · หน้าใหม่ทั้งหน้า ธีมเดียวกับ VANTAGE: กรมท่าลึก + แสงฟ้า/ม่วง + กระจกฝ้า · Montserrat/Anuphan · ไม่มีไลบรารี -->
+<link rel="preconnect" href="https://unpkg.com" crossorigin><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin><link rel="preload" as="style" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin><link rel="preload" as="script" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin><link rel="preload" as="fetch" href="mapstyle.json?v=r174r" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&family=Montserrat:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -148,12 +149,21 @@ body.hasmap header{padding-right:84px}
 .maplibregl-ctrl-group{background:#fff!important;border-radius:10px!important;box-shadow:0 1px 6px rgba(60,64,67,.35)!important}
 .maplibregl-ctrl-attrib{background:rgba(255,255,255,.8)!important}.maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) .maplibregl-ctrl-attrib-inner{display:none}
 .maplibregl-popup-tip{display:none}
+.lg{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:20px;background:rgba(3,7,18,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.lg[hidden]{display:none}
+.lgc{width:min(380px,100%);text-align:center;padding:26px 22px 22px;border-radius:24px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 55%),#0B1530;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.lgi{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--cy),var(--bl));box-shadow:0 10px 30px -8px rgba(10,99,232,.9)}.lgi svg{width:30px;height:30px}
+.lgc h2{margin:0 0 8px;font-size:19px}.lgc p{margin:0 0 16px;font-size:13.5px;line-height:1.55;color:var(--sub)}.lgc p small{display:block;margin-top:6px;font-size:12px;opacity:.85}
+.lgc .go{width:100%;border-radius:999px;cursor:pointer}.lgc .go:disabled{opacity:.6}
+#lgs{margin-top:12px;font-size:12.5px;color:var(--er);min-height:18px}
 .maplibregl-popup .maplibregl-popup-content{border-radius:20px;padding:12px 16px 12px;box-shadow:0 10px 30px rgba(15,23,42,.22),0 1px 3px rgba(15,23,42,.12);min-width:160px}
 .maplibregl-popup .maplibregl-popup-content a.nv{border-radius:999px;min-height:36px;font-weight:600;box-shadow:none}
 .maplibregl-popup .maplibregl-popup-content span em.vk{font-style:normal;font-weight:700;color:#1E9E5A}
 [data-tip]{position:relative}[data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);right:0;padding:6px 12px;border-radius:999px;background:rgba(15,27,61,.92);border:1px solid rgba(234,241,255,.14);box-shadow:0 8px 22px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#E8EEFF;font:500 12px/1.3 Anuphan,sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transform:translateY(-3px);transition:opacity .14s,transform .14s}
 @media(hover:hover){[data-tip]:hover::after{opacity:1;transform:none}}
 </style></head><body class="out noteam"><div class="w">
+<div class="lg" id="lg" hidden role="dialog" aria-modal="true" aria-labelledby="lgt"><div class="lgc"><div class="lgi"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
+<h2 id="lgt">เชื่อมต่อตำแหน่งของคุณ</h2><p>ต้องอนุญาตตำแหน่งทุกครั้งที่เปิดใช้งาน<small>ส่งตำแหน่งเฉพาะตอนเปิดแอปนี้อยู่เท่านั้น</small></p>
+<button type="button" class="go" id="lgb">อนุญาตและเชื่อมต่อตำแหน่ง</button><div id="lgs" role="status"></div></div></div>
 <div class="tl"><button type="button" class="adm" id="mapb" aria-label="แผนที่คู่แข่ง" data-tip="แผนที่คู่แข่ง"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button><a class="adm" id="adm" href="admin/" aria-label="Super Admin" data-tip="Super Admin"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9.5 12l1.8 1.8L15 10"/></svg></a></div>
 <header><svg width="44" height="44" viewBox="-14 -14 820 748" role="img" aria-label="VANTAGE" style="overflow: visible"><defs><linearGradient id="asv" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="420" y2="720"><stop offset="0" stop-color="#F2FDFF"/><stop offset=".45" stop-color="#8FD6FF"/><stop offset="1" stop-color="#3E8CFF"/></linearGradient><linearGradient id="bsv" gradientUnits="userSpaceOnUse" x1="200" y1="0" x2="460" y2="720"><stop offset="0" stop-color="#6CC4FF"/><stop offset=".55" stop-color="#2F73F5"/><stop offset="1" stop-color="#4F46E5"/></linearGradient><linearGradient id="csv" gradientUnits="userSpaceOnUse" x1="640" y1="0" x2="420" y2="700"><stop offset="0" stop-color="#C6F3FF"/><stop offset="1" stop-color="#3C86FF"/></linearGradient><radialGradient id="osv" cx=".38" cy=".34" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#8FE3FF"/><stop offset="1" stop-color="#2F73F5"/></radialGradient></defs><g fill="none" stroke="#0A2A78" stroke-width="34" stroke-linejoin="miter" stroke-miterlimit="2.5"><path d="M65.2 6.0 154.6 6.0 396.4 720.1Z"/><path d="M154.6 6.0 244.3 6.0 440.7 485.8 396.4 720.1Z"/><path d="M396.4 720.1 440.7 485.8 646.7 3.0 708.3 3.0Z"/><path d="M616.9 72.6Q629.7 42.6 614.1 26.3Q598.5 10.0 578.9 10.0H569.9V0.0H776.3L792.3 10.0H775.3Q753.3 10.0 728.6 24.5Q703.9 39.0 678.0 73.0Z"/><path d="M271.9 72.6 96.0 73.0Q80.4 39.0 55.7 24.5Q31.0 10.0 8.0 10.0L-8.0 10.0 L8.0 0.0H318.5V10.0H309.5Q290.5 10.0 276.0 26.3Q261.5 42.6 271.9 72.6Z"/></g><g fill="none" stroke="#0A2A78" stroke-width="34" stroke-linejoin="round"><circle cx="443" cy="218" r="62"/></g><g fill="none" stroke="#7FD4FF" stroke-width="9" stroke-linejoin="miter" stroke-miterlimit="2"><path d="M65.2 6.0 154.6 6.0 396.4 720.1Z"/><path d="M154.6 6.0 244.3 6.0 440.7 485.8 396.4 720.1Z"/><path d="M396.4 720.1 440.7 485.8 646.7 3.0 708.3 3.0Z"/><path d="M616.9 72.6Q629.7 42.6 614.1 26.3Q598.5 10.0 578.9 10.0H569.9V0.0H776.3L792.3 10.0H775.3Q753.3 10.0 728.6 24.5Q703.9 39.0 678.0 73.0Z"/><path d="M271.9 72.6 96.0 73.0Q80.4 39.0 55.7 24.5Q31.0 10.0 8.0 10.0L-8.0 10.0 L8.0 0.0H318.5V10.0H309.5Q290.5 10.0 276.0 26.3Q261.5 42.6 271.9 72.6Z"/></g><path d="M65.2 6.0 154.6 6.0 396.4 720.1Z" fill="url(#asv)"/><path d="M396.4 720.1 440.7 485.8 646.7 3.0 708.3 3.0Z" fill="url(#csv)"/><path d="M154.6 6.0 244.3 6.0 440.7 485.8 396.4 720.1Z" fill="url(#bsv)"/><path d="M616.9 72.6Q629.7 42.6 614.1 26.3Q598.5 10.0 578.9 10.0H569.9V0.0H776.3L792.3 10.0H775.3Q753.3 10.0 728.6 24.5Q703.9 39.0 678.0 73.0Z" fill="url(#csv)"/><path d="M271.9 72.6 96.0 73.0Q80.4 39.0 55.7 24.5Q31.0 10.0 8.0 10.0L-8.0 10.0 L8.0 0.0H318.5V10.0H309.5Q290.5 10.0 276.0 26.3Q261.5 42.6 271.9 72.6Z" fill="url(#asv)"/><circle cx="443" cy="218" r="62" fill="#0A1A44" fill-opacity=".6" stroke="#CFFAF1" stroke-opacity=".85" stroke-width="7"/><circle cx="443" cy="218" r="36" fill="url(#osv)" stroke="#fff" stroke-opacity=".9" stroke-width="4"/><circle cx="443" cy="218" r="36" fill="none" stroke="#35D0FF" stroke-width="6"><animate attributeName="r" values="36;120" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.7;0" dur="2.4s" repeatCount="indefinite"/></circle></svg><div><b>Competitor In-Store Media Survey</b><small>By VANTAGE</small></div></header>
 <div class="pg"><i id="pg"></i></div>
@@ -334,12 +344,39 @@ function enter(email) {
   var lo = document.createElement('button'); lo.type = 'button'; lo.className = 'lo'; lo.textContent = 'ออกจากระบบ'; lo.onclick = logout; $('who').appendChild(lo);
   document.body.classList.remove('out'); window.scrollTo(0, 0); chk();
   $('mapb').className = 'adm on'; document.body.classList.add('hasmap');
-  mpWarm(); setTimeout(quickStart, 400);
+  mpWarm(); locGate();   // [r196] ต้องอนุญาตตำแหน่งทุกครั้ง · ผ่านแล้วค่อยเริ่มใช้งาน (quickStart)
   hb(); if (!window._hb) window._hb = setInterval(hb, 45000);
   api({ act: 'isadmin', sess: S.sess }).then(function (x) { if (x && x.ok && x.admin) $('adm').className = 'adm on'; }).catch(function () {});
 }
 // ออกจากระบบ: ลบเซสชันในเครื่องนี้ แล้วกลับไปหน้าเข้าสู่ระบบ (ไม่ใช้ confirm() เพราะ browser ในแอปมักบล็อก)
 // heartbeat: บอกเซิร์ฟเวอร์ว่ายังออนไลน์ (เฉพาะตอนเปิดหน้าอยู่)
+// [r196] ป๊อปอัปขอตำแหน่งทุกครั้งที่เปิดใช้งาน · ผ่านแล้วส่งตำแหน่งให้ Super Admin ดูความเคลื่อนไหวทีม (เฉพาะตอนเปิดแอป)
+var LC = { ok: false, t: 0, last: null };
+function locSend(p, force) {
+  var c = p && p.coords; if (!c || !S.sess) return;
+  var now = Date.now(), mv = LC.last ? dist(LC.last[0], LC.last[1], c.latitude, c.longitude) : 1e9;
+  if (!force && mv < 25 && now - LC.t < 3e5) return;   // ไม่ขยับ → ส่งทุก 5 นาที
+  LC.t = now; LC.last = [c.latitude, c.longitude];
+  api({ act: 'loc', sess: S.sess, lat: c.latitude, lng: c.longitude, acc: c.accuracy }).catch(function () {});
+}
+function locPoll() { if (document.hidden || !S.sess || !navigator.geolocation) return; navigator.geolocation.getCurrentPosition(function (p) { locSend(p, false); }, function () {}, { enableHighAccuracy: false, timeout: 15000, maximumAge: 20000 }); }
+function locGate() {
+  var o = $('lg'), b = $('lgb'), st = $('lgs'); o.hidden = false; document.body.style.overflow = 'hidden'; st.textContent = ''; b.disabled = false; b.textContent = 'อนุญาตและเชื่อมต่อตำแหน่ง';
+  if (!navigator.geolocation) { st.textContent = 'เบราว์เซอร์นี้ไม่รองรับตำแหน่ง — เปิดด้วย Chrome หรือ Safari บนมือถือ'; b.style.display = 'none'; return; }
+  var go = function () {
+    b.disabled = true; st.style.color = 'var(--sub)'; st.textContent = 'กำลังเชื่อมต่อตำแหน่ง…';
+    navigator.geolocation.getCurrentPosition(function (p) {
+      LC.ok = true; o.hidden = true; document.body.style.overflow = ''; locSend(p, true);
+      if (!window._loc) { window._loc = setInterval(locPoll, 6e4); document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - LC.t > 6e4) locPoll(); }); }
+      if (!LC.started) { LC.started = 1; setTimeout(quickStart, 200); }
+    }, function (e) {
+      b.disabled = false; b.textContent = 'ลองใหม่'; st.style.color = 'var(--er)';
+      st.textContent = e && e.code === 1 ? 'ตำแหน่งถูกบล็อก — เปิดสิทธิ์ตำแหน่งของเว็บนี้ในการตั้งค่าเบราว์เซอร์ แล้วกดลองใหม่' : 'ยังหาตำแหน่งไม่ได้ — ออกไปที่โล่งแล้วกดลองใหม่';
+    }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  };
+  b.onclick = go;
+  try { if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'geolocation' }).then(function (r) { if (r.state === 'granted') go(); }).catch(function () {}); } catch (e) {}
+}
 function hb() { if (!S.sess || document.hidden) return; api({ act: 'ping', sess: S.sess, team: S.team, pic: lsGet('vsv_pic') }).catch(function () {}); }
 document.addEventListener('visibilitychange', function () { if (!document.hidden) hb(); });
 function logout() {
@@ -434,7 +471,7 @@ function mpLoad(cb) {
 }
 function mpData(cb) {
   if (MP.d) { cb(MP.d); return; }
-  try { var c = JSON.parse(lsGet('vsv_mapd') || 'null'); if (c && Date.now() - c.t < 3 * 6e4 && c.d && c.d.b) { MP.d = c.d; cb(c.d); return; } } catch (e) {}
+  try { var c = JSON.parse(lsGet('vsv_mapd') || 'null'); if (c && Date.now() - c.t < 432e5 && c.d && c.d.b) { MP.d = c.d; MP.t = c.t; cb(c.d); return; } } catch (e) {}
   api({ act: 'map', sess: S.sess }).then(function (x) {
     if (!x || !x.ok) { $('mps').textContent = String(x && x.error || 'โหลดข้อมูลไม่สำเร็จ').replace(/^AUTH: */, ''); return; }
     MP.d = x; MP.t = Date.now(); try { localStorage.setItem('vsv_mapd', JSON.stringify({ t: Date.now(), d: x })); } catch (e) {} cb(x);
@@ -460,14 +497,15 @@ function mpMineDraw() {
 // โหลดล่วงหน้าตอนว่าง (ไลบรารี + สไตล์ + ข้อมูลหมุด) → กดปุ่มแล้วขึ้นทันที
 function mpWarm() {
   if (MP.warm) return; MP.warm = 1;
-  var go = function () { mpLoad(function () { fetch('mapstyle.json?v=r174r').then(function (r) { return r.json(); }).then(function (st) { MP.st = st; }).catch(function () {}); mpData(function () {}); }); };
-  if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 1500);
+  mpLoad(function () {});   // ไลบรารี · สไตล์ · ข้อมูลหมุด โหลดพร้อมกันทันทีหลังล็อกอิน
+  fetch('mapstyle.json?v=r174r').then(function (r) { return r.json(); }).then(function (st) { MP.st = st; }).catch(function () {});
+  mpData(function () {});
 }
 function mpOpen() {
   $('mp').hidden = false; document.body.style.overflow = 'hidden';
   if (MP.m) { MP.m.resize(); mpMine(); mpRefresh(); return; }
   $('mps').textContent = 'กำลังโหลดแผนที่…';
-  mpLoad(function () { (MP.st ? Promise.resolve(MP.st) : fetch('mapstyle.json?v=r174r').then(function (r) { return r.json(); })).then(function (st) { MP.st = st; mpData(mpBuild); }).catch(function () { $('mps').textContent = 'โหลดแผนที่ไม่ได้ — ลองใหม่'; }); });
+  mpLoad(function () { Promise.all([MP.st ? Promise.resolve(MP.st) : fetch('mapstyle.json?v=r174r').then(function (r) { return r.json(); }), new Promise(function (res) { mpData(res); })]).then(function (a) { MP.st = a[0]; mpBuild(a[1]); setTimeout(mpRefresh, 1500); }).catch(function () { $('mps').textContent = 'โหลดแผนที่ไม่ได้ — ลองใหม่'; }); });
 }
 function mpClose() { $('mpp').classList.remove('open'); $('mpt').classList.remove('on'); $('mp').hidden = true; document.body.style.overflow = ''; }
 function mpBuild(d) {

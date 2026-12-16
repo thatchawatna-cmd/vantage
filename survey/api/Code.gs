@@ -31,6 +31,8 @@ function doPost(e) {
     if (p.act === 'mine') return out_(mine_(p));
     if (p.act === 'review') return out_(review_(p));
     if (p.act === 'edit') return out_(edit_(p));
+    if (p.act === 'loc') return out_(loc_(p));
+    if (p.act === 'track') return out_(track_(p));
     if (p.act === 'ping') return out_(ping_(p));
     if (p.act === 'online') { var oa = chkSess_(p.sess).email; if (admins_().indexOf(oa) < 0) throw new Error('บัญชีนี้ไม่มีสิทธิ์ Super Admin'); return out_({ ok: true, on: presence_() }); }
     if (p.act === 'isadmin') { var ie = chkSess_(p.sess).email; return out_({ ok: true, admin: admins_().indexOf(ie) >= 0 }); }
@@ -263,7 +265,7 @@ function admin_(p) {
     var C5 = CacheService.getScriptCache(), nwm = {}; try { nwm = JSON.parse(C5.get('adm_nw') || '{}'); } catch (e6) {}
     var need = pins.filter(function (x) { return !(x.id in nwm); });
     if (need.length) {
-      var bs = baseSrc_();
+      var bs = baseCached_();
       need.forEach(function (x) { var rows = bs.src[x.k] || [], hit = false; for (var i = 0; i < rows.length && !hit; i++) { var la = Number(rows[i][2]), lo = Number(rows[i][3]); if (Math.abs(la - x.lat) > 0.002 || Math.abs(lo - x.lng) > 0.002) continue; if (distM_(la, lo, x.lat, x.lng) <= DUP_M) hit = true; } nwm[x.id] = hit ? 0 : 1; });
       try { var ns = JSON.stringify(nwm); if (ns.length < 90000) C5.put('adm_nw', ns, 3600); } catch (e7) {}
     }
@@ -287,6 +289,7 @@ function ping_(p) {
     var old = m[me.email] || []; m[me.email] = [now, team || old[1] || '', pic || old[2] || ''];
     c.put('PRES', JSON.stringify(m), 21600);
   } finally { lock.releaseLock(); }
+  try { regTouch_(me.email, team, pic); } catch (e8) {}
   return { ok: true };
 }
 // ===== แผนที่คู่แข่ง VANTAGE (ให้ทีมสำรวจดูตำแหน่งร้านคู่แข่ง · เฉพาะชื่อร้าน+พิกัด ไม่ส่งที่อยู่/เบอร์) =====
@@ -324,7 +327,7 @@ function baseSrc_() {
   return { src: src, asof: String(cb.asof || '') };
 }
 function mapData_() {
-  var bs = baseSrc_(), src = bs.src, KS = ['cj', 'lw', 'lg', 'mx', 'td', 'bc', 'lt'];
+  var bs = baseCached_(), src = bs.src, KS = ['cj', 'lw', 'lg', 'mx', 'td', 'bc', 'lt'];
   var pins = []; try { pins = teamPins_(); } catch (e4) {}
   var b = [];
   KS.forEach(function (k) {
@@ -358,9 +361,77 @@ function mine_(p) {
 }
 function presence_() {
   var m = {}; try { m = JSON.parse(CacheService.getScriptCache().get('PRES') || '{}'); } catch (e) {}
-  var now = Date.now();
-  return Object.keys(m).map(function (k) { return { e: k, t: m[k][0], team: m[k][1], pic: m[k][2], on: now - m[k][0] <= ONLINE_SEC * 1000 }; })
-    .sort(function (a, b) { return b.t - a.t; });
+  var reg = {}; try { reg = regGet_(); } catch (e2) {}
+  var now = Date.now(), seen = {}, out = [];
+  Object.keys(m).forEach(function (k) { seen[k] = 1; var rg = reg[k] || {}; out.push({ e: k, t: m[k][0], team: m[k][1] || rg.team || '', pic: m[k][2] || rg.pic || '', on: now - m[k][0] <= ONLINE_SEC * 1000, f: rg.f || 0 }); });
+  Object.keys(reg).forEach(function (k) { if (seen[k]) return; var rg = reg[k] || {}; out.push({ e: k, t: rg.l || 0, team: rg.team || '', pic: rg.pic || '', on: false, f: rg.f || 0 }); });
+  return out.sort(function (x, y) { return (y.on ? 1 : 0) - (x.on ? 1 : 0) || y.t - x.t; });
+}
+
+// ===== [r196] ทะเบียนผู้ใช้ทุกคนที่เคยเข้ามา (comp_survey_users.json) + เส้นทางตำแหน่งทีม (comp_survey_track.json) =====
+var REGF = 'comp_survey_users.json', TRKF = 'comp_survey_track.json';
+function jfile_(name) { var it = DriveApp.getFolderById(prop_('FOLDER_ID')).getFilesByName(name); return it.hasNext() ? it.next() : null; }
+function jread_(name, dflt) { var f = jfile_(name); if (!f) return dflt; try { return JSON.parse(f.getBlob().getDataAsString('UTF-8')); } catch (e) { return dflt; } }
+function jwrite_(name, obj) { var txt = JSON.stringify(obj), f = jfile_(name); if (f) f.setContent(txt); else DriveApp.getFolderById(prop_('FOLDER_ID')).createFile(name, txt, 'application/json'); }
+function regGet_() {
+  var c = CacheService.getScriptCache(), s = c.get('REG'); if (s) { try { return JSON.parse(s); } catch (e) {} }
+  var r = null, f = jfile_(REGF);
+  if (f) { try { r = JSON.parse(f.getBlob().getDataAsString('UTF-8')); } catch (e1) { r = {}; } }
+  else {   // ครั้งแรก: ตั้งต้นจากอีเมลผู้ส่งหมุดที่มีอยู่แล้ว
+    r = {}; try { var db = jread_(FILE, { pins: [] }); (db.pins || []).forEach(function (x) { var e2 = String(x.by || '').toLowerCase(); if (!e2) return; var t = new Date(x.at).getTime() || 0, o = r[e2] || { f: t, l: t }; if (t && (!o.f || t < o.f)) o.f = t; if (t > (o.l || 0)) { o.l = t; if (x.team) o.team = x.team; } r[e2] = o; }); } catch (e3) {}
+    try { jwrite_(REGF, r); } catch (e4) {}
+  }
+  try { c.put('REG', JSON.stringify(r), 21600); } catch (e5) {}
+  return r;
+}
+function regTouch_(email, team, pic) {
+  var c = CacheService.getScriptCache(), k = 'regt_' + Utilities.base64EncodeWebSafe(email).slice(0, 60);
+  if (c.get(k)) return; c.put(k, '1', 600);
+  regGet_();
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var r = jread_(REGF, {}), now = Date.now(), o = r[email] || { f: now };
+    o.l = now; if (team) o.team = team; if (pic) o.pic = pic; r[email] = o; jwrite_(REGF, r); c.put('REG', JSON.stringify(r), 21600);
+  } finally { lock.releaseLock(); }
+}
+// ตำแหน่งทีม: หน้าสำรวจส่งมาเมื่อเปิดใช้งาน (ผู้ใช้กดอนุญาตตำแหน่งทุกครั้ง) · เก็บเฉพาะเมื่อขยับ ≥25 ม. หรือครบ 5 นาที · เก็บ 14 วัน
+function loc_(p) {
+  var me = chkSess_(p.sess).email, la = Number(p.lat), lo = Number(p.lng), ac = Math.round(Number(p.acc) || 0);
+  if (!(la >= TH.s && la <= TH.n && lo >= TH.w && lo <= TH.e)) throw new Error('พิกัดไม่ถูกต้อง');
+  if (!(ac > 0 && ac <= 500)) return { ok: true, skip: 1 };
+  var now = Date.now(), C = CacheService.getScriptCache(), key = 'trl_' + Utilities.base64EncodeWebSafe(me).slice(0, 60), last = null;
+  try { last = JSON.parse(C.get(key) || 'null'); } catch (e) {}
+  if (last && now - last[0] < 300000 && distM_(last[1], last[2], la, lo) < 25) return { ok: true, skip: 1 };
+  var lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    var db = jread_(TRKF, {}), a = db[me] || [], cut = now - 14 * 864e5;
+    a.push([now, Math.round(la * 1e5) / 1e5, Math.round(lo * 1e5) / 1e5, ac]);
+    a = a.filter(function (x) { return x[0] >= cut; }); if (a.length > 700) a = a.slice(-700);
+    db[me] = a; jwrite_(TRKF, db); C.put(key, JSON.stringify([now, la, lo]), 21600);
+  } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+// Super Admin: ความเคลื่อนไหวของทีม (days = 1-14)
+function track_(p) {
+  adminChk_(p); var days = Math.max(1, Math.min(14, Number(p.days) || 2)), cut = Date.now() - days * 864e5, db = jread_(TRKF, {}), o = {};
+  Object.keys(db).forEach(function (k) { var a = (db[k] || []).filter(function (x) { return x[0] >= cut; }); if (a.length) o[k] = a; });
+  return { ok: true, reg: presence_(), tr: o, now: Date.now() };
+}
+
+// แคชฐานสาขา (comp_base.json ก้อนใหญ่) แบบบีบอัด 1 ชม. → แผนที่/แอดมินไม่ต้องอ่านไฟล์ใหญ่ทุกครั้ง
+function baseCached_() {
+  var C = CacheService.getScriptCache(), n = Number(C.get('cbN') || 0);
+  if (n > 0) {
+    var parts = [];
+    for (var i = 0; i < n; i++) { var x = C.get('cb' + i); if (!x) { parts = null; break; } parts.push(x); }
+    if (parts) { try { return JSON.parse(Utilities.ungzip(Utilities.newBlob(Utilities.base64Decode(parts.join('')), 'application/x-gzip')).getDataAsString()); } catch (e) {} }
+  }
+  var bs = baseSrc_();
+  try {
+    var b64 = Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(JSON.stringify(bs), 'application/json')).getBytes()), cnt = Math.ceil(b64.length / 90000);
+    if (cnt <= 40) { for (var j = 0; j < cnt; j++) C.put('cb' + j, b64.substr(j * 90000, 90000), 3600); C.put('cbN', String(cnt), 3600); }
+  } catch (e2) {}
+  return bs;
 }
 
 // ===== สุ่มตรวจงาน (Super Admin): ดูรูปหมุด + บันทึกผลตรวจ ผ่าน/ไม่ผ่าน =====

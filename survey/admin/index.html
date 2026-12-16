@@ -145,43 +145,166 @@ th{font-size:12px;letter-spacing:.2px}
 .pr.off input[type=number]{opacity:.3;pointer-events:none}
 .pr em{font-style:normal;color:var(--sub);font-size:11.5px;padding-left:4px}
 .ef h3{margin:0 0 8px;font-size:13px;color:#CFE0FF}
+
+/* ===== r196 tabs · language · map · analytics ===== */
+.lng{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:rgba(255,255,255,.05)}
+.lng button{border:0;background:transparent;color:var(--sub);font:600 11px Montserrat,sans-serif;letter-spacing:.8px;padding:0 11px;height:30px;cursor:pointer}
+.lng button.on{background:linear-gradient(135deg,var(--cy),var(--bl));color:#fff}
+.tabs{display:flex;gap:4px;margin:0 0 12px;padding:4px;border:1px solid var(--line);border-radius:999px;width:max-content;max-width:100%;overflow:auto;background:rgba(255,255,255,.04)}
+.tabs button{border:0;background:transparent;color:var(--sub);font:600 13px Anuphan,Montserrat,sans-serif;padding:0 18px;height:34px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:rgba(53,208,255,.16);color:#fff;box-shadow:inset 0 0 0 1px rgba(53,208,255,.45)}
+.gf{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.gf select,.gf input[type=date]{min-height:36px;border-radius:10px;font-size:13px}
+.gf label{display:flex;align-items:center;gap:6px;white-space:nowrap}.gf label input{min-height:0;width:16px;height:16px}
+[data-pane][hidden]{display:none!important}
+.olp{position:absolute;right:clamp(14px,2.2vw,40px);top:calc(100% + 6px);width:min(340px,92vw);max-height:60vh;overflow:auto;padding:8px;border-radius:18px;background:#0F1B3D;border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.5);z-index:60}
+.olp[hidden]{display:none}
+.olp>div{display:flex;gap:10px;align-items:center;padding:7px 8px;border-radius:12px}.olp>div:hover{background:rgba(255,255,255,.05)}
+.olp .av{width:34px;height:34px;font-size:14px;flex:none}.olp .on .av{opacity:1}.olp b{display:block;font-size:12.5px;font-weight:600;word-break:break-all}.olp small{display:block;color:var(--sub);font-size:11.5px}
+.ola .u{background:none;border:0;padding:0}
+.mpw{display:grid;grid-template-columns:330px 1fr;gap:14px;height:calc(100vh - 240px);min-height:520px}
+.mside{display:flex;flex-direction:column;min-height:0;gap:10px}
+.mh2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mh2 select{min-height:36px;border-radius:10px;font-size:13px}
+.mu{overflow:auto;flex:1;display:flex;flex-direction:column;gap:6px;padding-right:4px;min-height:0}
+.mu>div{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:14px;cursor:pointer;background:rgba(255,255,255,.03);transition:border-color .15s}
+.mu>div:hover{border-color:rgba(53,208,255,.4)}.mu>div.off{opacity:.45}
+.mu .av{width:34px;height:34px;font-size:14px;flex:none}.mu .on .av,.mu .av.on{opacity:1}
+.mu b{display:block;font-size:13px;font-weight:600}.mu small{display:block;color:var(--sub);font-size:11.5px;line-height:1.35}
+.mu .sw{margin-left:auto;width:12px;height:12px;border-radius:50%;flex:none}
+.mmap{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;min-height:360px;background:#0A1328}
+#mmsg{position:absolute;left:12px;bottom:12px;z-index:5;padding:5px 12px;border-radius:999px;background:rgba(15,27,61,.9);border:1px solid var(--line);font-size:12px;color:var(--sub)}#mmsg:empty{display:none}
+.mk-u{width:38px;height:38px;border-radius:50%;border:2.5px solid #7b8bb0;background:#16264F;color:#fff;display:grid;place-items:center;font:700 15px Montserrat,sans-serif;overflow:hidden;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45);opacity:.8}
+.mk-u.on{border-color:#2fd46b;box-shadow:0 0 0 3px rgba(47,212,107,.28),0 4px 14px rgba(0,0,0,.45);opacity:1}.mk-u img{width:100%;height:100%;object-fit:cover;display:block}
+.maplibregl-popup .maplibregl-popup-content{background:#0F1B3D;color:#E8EEFF;border:1px solid rgba(234,241,255,.16);border-radius:16px;padding:10px 14px;font:13px/1.45 Anuphan,sans-serif;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.maplibregl-popup-tip{display:none}.maplibregl-popup .maplibregl-popup-content b{display:block;font-weight:600}.maplibregl-popup .maplibregl-popup-content span{color:#A9B8D8;font-size:12px}
+.maplibregl-ctrl-group{background:#0F1B3D!important;border:1px solid rgba(234,241,255,.16)!important;border-radius:12px!important}.maplibregl-ctrl-group button{filter:invert(.9)}
+.an3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}.an3>.c,.an2>.c{margin-bottom:0;min-width:0}
+.an2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:1180px){.an3{grid-template-columns:1fr 1fr}.an2{grid-template-columns:1fr}}
+@media(max-width:860px){.mpw{grid-template-columns:1fr;height:auto}.mmap{height:56vh}.mu{max-height:34vh}.an3{grid-template-columns:1fr}}
+.hm{display:grid;grid-template-columns:34px repeat(24,1fr);gap:3px;align-items:center;font-size:10px;color:var(--sub)}
+.hm i{display:block;aspect-ratio:1;border-radius:4px;min-height:12px}.hm em{font-style:normal;text-align:right;padding-right:4px}.hm .hl{text-align:center;font-size:9.5px}
+.qm{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(234,241,255,.07);font-size:13px}.qm span{color:var(--sub)}.qm b{font:600 13.5px Montserrat,sans-serif}
+.tt2 td.num,.tt2 th.num{text-align:right;font-variant-numeric:tabular-nums}.tt2 td{padding:8px 10px}.tt2 th{font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;white-space:nowrap}
+.tt2 tbody tr.cl{cursor:pointer}.tt2 tbody tr:hover td{background:rgba(53,208,255,.06)}
+.cols.s24{gap:3px}.cols.s24 i{max-width:18px}.cols.s24 small{font-size:9px}
 </style></head><body>
 <div class="w">
 <header class="top">
  <div class="brand"><div class="mk"><svg width="40" height="40" viewBox="-14 -14 820 748" role="img" aria-label="VANTAGE" style="overflow: visible"><defs><linearGradient id="xasv" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="420" y2="720"><stop offset="0" stop-color="#F2FDFF"/><stop offset=".45" stop-color="#8FD6FF"/><stop offset="1" stop-color="#3E8CFF"/></linearGradient><linearGradient id="xbsv" gradientUnits="userSpaceOnUse" x1="200" y1="0" x2="460" y2="720"><stop offset="0" stop-color="#6CC4FF"/><stop offset=".55" stop-color="#2F73F5"/><stop offset="1" stop-color="#4F46E5"/></linearGradient><linearGradient id="xcsv" gradientUnits="userSpaceOnUse" x1="640" y1="0" x2="420" y2="700"><stop offset="0" stop-color="#C6F3FF"/><stop offset="1" stop-color="#3C86FF"/></linearGradient><radialGradient id="xosv" cx=".38" cy=".34" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#8FE3FF"/><stop offset="1" stop-color="#2F73F5"/></radialGradient></defs><g fill="none" stroke="#0A2A78" stroke-width="34" stroke-linejoin="miter" stroke-miterlimit="2.5"><path d="M65.2 6.0 154.6 6.0 396.4 720.1Z"/><path d="M154.6 6.0 244.3 6.0 440.7 485.8 396.4 720.1Z"/><path d="M396.4 720.1 440.7 485.8 646.7 3.0 708.3 3.0Z"/><path d="M616.9 72.6Q629.7 42.6 614.1 26.3Q598.5 10.0 578.9 10.0H569.9V0.0H776.3L792.3 10.0H775.3Q753.3 10.0 728.6 24.5Q703.9 39.0 678.0 73.0Z"/><path d="M271.9 72.6 96.0 73.0Q80.4 39.0 55.7 24.5Q31.0 10.0 8.0 10.0L-8.0 10.0 L8.0 0.0H318.5V10.0H309.5Q290.5 10.0 276.0 26.3Q261.5 42.6 271.9 72.6Z"/></g><g fill="none" stroke="#0A2A78" stroke-width="34" stroke-linejoin="round"><circle cx="443" cy="218" r="62"/></g><g fill="none" stroke="#7FD4FF" stroke-width="9" stroke-linejoin="miter" stroke-miterlimit="2"><path d="M65.2 6.0 154.6 6.0 396.4 720.1Z"/><path d="M154.6 6.0 244.3 6.0 440.7 485.8 396.4 720.1Z"/><path d="M396.4 720.1 440.7 485.8 646.7 3.0 708.3 3.0Z"/><path d="M616.9 72.6Q629.7 42.6 614.1 26.3Q598.5 10.0 578.9 10.0H569.9V0.0H776.3L792.3 10.0H775.3Q753.3 10.0 728.6 24.5Q703.9 39.0 678.0 73.0Z"/><path d="M271.9 72.6 96.0 73.0Q80.4 39.0 55.7 24.5Q31.0 10.0 8.0 10.0L-8.0 10.0 L8.0 0.0H318.5V10.0H309.5Q290.5 10.0 276.0 26.3Q261.5 42.6 271.9 72.6Z"/></g><path d="M65.2 6.0 154.6 6.0 396.4 720.1Z" fill="url(#xasv)"/><path d="M396.4 720.1 440.7 485.8 646.7 3.0 708.3 3.0Z" fill="url(#xcsv)"/><path d="M154.6 6.0 244.3 6.0 440.7 485.8 396.4 720.1Z" fill="url(#xbsv)"/><path d="M616.9 72.6Q629.7 42.6 614.1 26.3Q598.5 10.0 578.9 10.0H569.9V0.0H776.3L792.3 10.0H775.3Q753.3 10.0 728.6 24.5Q703.9 39.0 678.0 73.0Z" fill="url(#xcsv)"/><path d="M271.9 72.6 96.0 73.0Q80.4 39.0 55.7 24.5Q31.0 10.0 8.0 10.0L-8.0 10.0 L8.0 0.0H318.5V10.0H309.5Q290.5 10.0 276.0 26.3Q261.5 42.6 271.9 72.6Z" fill="url(#xasv)"/><circle cx="443" cy="218" r="62" fill="#0A1A44" fill-opacity=".6" stroke="#CFFAF1" stroke-opacity=".85" stroke-width="7"/><circle cx="443" cy="218" r="36" fill="url(#xosv)" stroke="#fff" stroke-opacity=".9" stroke-width="4"/><circle cx="443" cy="218" r="36" fill="none" stroke="#35D0FF" stroke-width="6"><animate attributeName="r" values="36;120" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.7;0" dur="2.4s" repeatCount="indefinite"/></circle></svg></div><div class="bt2"><b>SUPER ADMIN</b><span>Competitor In-Store Media Survey</span><small>By VANTAGE</small></div></div>
  <div class="tr">
   <div class="ola" id="ol" aria-label="ผู้ใช้ออนไลน์"></div><div class="onc" id="onc" title="ผู้ใช้ออนไลน์ตอนนี้"></div>
-  <div class="sep"></div>
+  <div class="lng" id="lng" role="group" aria-label="Language"><button type="button" data-l="en">EN</button><button type="button" data-l="th">TH</button></div><div class="sep"></div>
   <button class="ic" id="rf" type="button" data-tip="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
   <a class="ic" href="../" data-tip="Survey app" aria-label="Survey app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></a>
  </div>
-</header>
+<div class="olp" id="olp" hidden></div></header>
 <div class="c" id="msg"><span class="m">กำลังโหลด…</span></div>
 <div id="dash" hidden>
- <div class="kp" id="kp"></div>
- <div class="row3">
-  <div class="c"><h2>Pins per day <span class="m">last 14 days</span></h2><div id="chD"></div></div>
-  <div class="c"><h2>By brand</h2><div id="chB"></div></div>
-  <div class="c"><h2>By install point · media type</h2><div id="chP"></div></div>
- </div>
- <div class="row2">
-  <div class="c"><h2>Team summary <span class="m">follows the date range in the list below</span></h2><div class="t" style="max-height:none"><table><thead><tr><th>Team</th><th>Pins</th><th>With media</th><th>No media</th><th>Points</th><th>Screens</th><th>Avg photos</th><th>Pending</th><th>Online</th></tr></thead><tbody id="tt"></tbody></table></div></div>
-  <div class="c"><h2>Pending approval <span class="m">new branches only · existing branches are verified automatically</span></h2><div class="q" id="sq"></div></div>
- </div>
- <div class="row2">
-  <div class="c"><h2>By team</h2><div id="chT"></div></div>
-  <div class="c"><h2>Top contributors <span class="m">Top 10</span></h2><div id="chU"></div></div>
- </div>
+ <nav class="tabs" id="tabs"><button type="button" data-tab="ov" class="on">Overview</button><button type="button" data-tab="map">Team map</button><button type="button" data-tab="an">Analytics</button><button type="button" data-tab="pins">Pins</button></nav>
+ <div class="gf"><div class="sg" id="rg"><button type="button" data-r="0" class="on">All</button><button type="button" data-r="1">Today</button><button type="button" data-r="7">7 days</button><button type="button" data-r="30">30 days</button></div><select id="fb"></select><select id="ft"></select><input id="fd" type="date" title="From date"><input id="fe" type="date" title="To date"><label class="m"><input type="checkbox" id="fx"> Include test data</label></div>
+ <section data-pane="ov">
+  <div class="kp" id="kp"></div>
+  <div class="row3">
+   <div class="c"><h2>Pins per day <span class="m">last 14 days</span></h2><div id="chD"></div></div>
+   <div class="c"><h2>By brand</h2><div id="chB"></div></div>
+   <div class="c"><h2>By install point · media type</h2><div id="chP"></div></div>
+  </div>
+  <div class="row2">
+   <div class="c"><h2>Team summary <span class="m">follows the filters above</span></h2><div class="t" style="max-height:none"><table><thead><tr><th>Team</th><th>Pins</th><th>With media</th><th>No media</th><th>Points</th><th>Screens</th><th>Avg photos</th><th>Pending</th><th>Online</th></tr></thead><tbody id="tt"></tbody></table></div></div>
+   <div class="c"><h2>Pending approval <span class="m">new branches only · existing branches are verified automatically</span></h2><div class="q" id="sq"></div></div>
+  </div>
+  <div class="row2">
+   <div class="c"><h2>By team</h2><div id="chT"></div></div>
+   <div class="c"><h2>Top contributors <span class="m">Top 10</span></h2><div id="chU"></div></div>
+  </div>
+ </section>
+ <section data-pane="map" hidden>
+  <div class="mpw">
+   <div class="mside"><div class="mh2"><select id="mr"><option value="2">Last 2 hours</option><option value="24">Last 24 hours</option><option value="48" selected>Last 48 hours</option><option value="168">Last 7 days</option><option value="336">Last 14 days</option></select><label class="m"><input type="checkbox" id="mpn" checked> Show submitted pins</label></div><div class="mu" id="mu"></div></div>
+   <div class="mmap" id="mmap"><div id="mmsg"></div></div>
+  </div>
+ </section>
+ <section data-pane="an" hidden>
+  <div class="an3">
+   <div class="c"><h2>Pins by hour of day <span class="m">Bangkok time</span></h2><div id="anH"></div></div>
+   <div class="c"><h2>Pins by weekday</h2><div id="anW"></div></div>
+   <div class="c"><h2>Data quality</h2><div id="anQ"></div></div>
+  </div>
+  <div class="c"><h2>Activity heatmap <span class="m">weekday × hour</span></h2><div id="anHM"></div></div>
+  <div class="an2">
+   <div class="c"><h2>Brand performance</h2><div class="t" style="max-height:none"><table class="tt2"><thead><tr><th>Brand</th><th class="num">Pins</th><th class="num">With media</th><th class="num">Media %</th><th class="num">Multimedia</th><th class="num">Radio</th><th class="num">Points</th><th class="num">Screens</th><th class="num">Screens / store</th></tr></thead><tbody id="anB"></tbody></table></div></div>
+   <div class="c"><h2>Install points</h2><div class="t" style="max-height:none"><table class="tt2"><thead><tr><th>Type</th><th class="num">Stores</th><th class="num">Points</th><th class="num">Screens</th><th class="num">Screens / store</th></tr></thead><tbody id="anP"></tbody></table></div></div>
+  </div>
+  <div class="c"><h2>Brand × team <span class="m">pins</span></h2><div class="t" style="max-height:none"><table class="tt2" id="anX"></table></div></div>
+  <div class="c"><h2>Contributors <span class="m">click a row to see their pins</span></h2><div class="t" style="max-height:none"><table class="tt2"><thead><tr><th>User</th><th>Team</th><th class="num">Pins</th><th class="num">With media</th><th class="num">Photos</th><th class="num">Points</th><th class="num">Screens</th><th class="num">Active days</th><th class="num">Avg / day</th><th>First pin</th><th>Last pin</th><th>Status</th></tr></thead><tbody id="anU"></tbody></table></div></div>
+ </section>
+ <section data-pane="pins" hidden>
  <div class="c"><h2>All pins <span class="m" id="cn"></span></h2>
-  <div class="f"><select id="fb"></select><select id="ft"></select><select id="fm"><option value="">Media: All</option><option value="1">Has media</option><option value="0">No media</option></select><select id="fs"><option value="">Status: All</option><option value="pending">New · pending</option><option value="new">New branch</option><option value="edited">Edited</option></select><input id="fq" type="search" placeholder="Search branch, sender or remark"><input id="fd" type="date" title="From date"><input id="fe" type="date" title="To date"><label class="m"><input type="checkbox" id="fx"> Include test data</label></div>
+  <div class="f"><select id="fm"><option value="">Media: All</option><option value="1">Has media</option><option value="0">No media</option></select><select id="fs"><option value="">Status: All</option><option value="pending">New · pending</option><option value="new">New branch</option><option value="edited">Edited</option></select><input id="fq" type="search" placeholder="Search branch, sender or remark"></div>
   <div class="t"><table class="pins"><thead><tr><th>Time</th><th>Brand</th><th>Branch / Team</th><th>Media</th><th>Type</th><th class="num">Points</th><th class="num">Screens</th><th>Details</th><th class="num">Photos</th><th>Submitted by</th><th>Status</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
  </div>
+ </section>
 </div>
 </div>
 <div class="md" id="md"><div id="mdc"></div></div><div class="zm" id="zm"><img alt=""></div>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbxXE8eBH8ampX05W3IoQOY7618Bayoqy0sZqz_BLCCu46_Yr92hR_z4kxBueXqdaWl2cg/exec';
 var D = null;
+// ===== ภาษา TH/EN (ค่าเริ่มต้น EN) =====
+var LANG = 'en'; try { LANG = localStorage.getItem('vsa_lang') || 'en'; } catch (e) {}
+var TH = {
+  'Overview': 'ภาพรวม', 'Team map': 'แผนที่ทีม', 'Analytics': 'วิเคราะห์', 'Pins': 'หมุด', 'All': 'ทั้งหมด', 'Today': 'วันนี้', '7 days': '7 วัน', '30 days': '30 วัน',
+  'Brand: All': 'แบรนด์: ทั้งหมด', 'Team: All': 'ทีม: ทั้งหมด', 'Unassigned': 'ไม่ระบุทีม', 'Include test data': 'รวมข้อมูลจำลอง', 'From date': 'ตั้งแต่วันที่', 'To date': 'ถึงวันที่',
+  'Total pins': 'หมุดทั้งหมด', 'With media': 'มีสื่อ', 'No media': 'ไม่มีสื่อ', 'Install points': 'จุดติดตั้ง', 'Screens': 'จอ', 'Contributors': 'ผู้ส่งหมุด', 'Photos': 'รูปภาพ', 'Pending approval': 'รออนุมัติ', 'Approved': 'อนุมัติแล้ว', 'Rejected': 'ไม่อนุมัติ', 'Edited': 'แก้ไขแล้ว',
+  'Pins per day': 'หมุดต่อวัน', 'last 14 days': '14 วันล่าสุด', 'By brand': 'แยกตามแบรนด์', 'By install point · media type': 'แยกตามจุดติดตั้ง · ประเภทสื่อ', 'Team summary': 'สรุปรายทีม', 'follows the filters above': 'ตามตัวกรองด้านบน',
+  'new branches only · existing branches are verified automatically': 'เฉพาะสาขาใหม่ · สาขาเดิมยืนยันอัตโนมัติ', 'By team': 'แยกตามทีม', 'Top contributors': 'ผู้ส่งหมุดสูงสุด', 'Top 10': '10 อันดับ',
+  'Team': 'ทีม', 'Pending': 'รออนุมัติ', 'Online': 'ออนไลน์', 'Offline': 'ออฟไลน์', 'Avg photos': 'รูปเฉลี่ย', 'Points': 'จุด', 'Pins ': 'หมุด',
+  'Time': 'เวลา', 'Brand': 'แบรนด์', 'Branch / Team': 'สาขา / ทีม', 'Media': 'สื่อ', 'Type': 'ประเภท', 'Details': 'รายละเอียด', 'Submitted by': 'ผู้ส่ง', 'Status': 'สถานะ',
+  'All pins': 'รายการหมุดทั้งหมด', 'Media: All': 'สื่อ: ทั้งหมด', 'Has media': 'มีสื่อ', 'Status: All': 'สถานะ: ทั้งหมด', 'New · pending': 'ใหม่ · รออนุมัติ', 'New branch': 'สาขาใหม่', 'Search branch, sender or remark': 'ค้นหาสาขา ผู้ส่ง หรือหมายเหตุ',
+  'Verified': 'ยืนยันแล้ว', 'New · approved': 'ใหม่ · อนุมัติแล้ว', 'New · rejected': 'ใหม่ · ไม่อนุมัติ', 'Test': 'ทดสอบ', 'Yes': 'มี', 'No': 'ไม่มี', 'Review': 'ตรวจ',
+  'View': 'ดู', 'Edit': 'แก้ไข', 'Open in Maps': 'เปิดแผนที่', 'Refresh': 'รีเฟรช', 'Survey app': 'ไปหน้าสำรวจ',
+  'Close': 'ปิด', 'Edit data': 'แก้ไขข้อมูล', 'Approve': 'อนุมัติ', 'Reject': 'ไม่อนุมัติ', 'Clear': 'ล้างผล', 'Note (optional)': 'หมายเหตุ (ไม่บังคับ)', 'Edit data submitted by the team': 'แก้ไขข้อมูลที่ทีมส่งมา',
+  'Branch name': 'ชื่อสาขา', 'Media in store': 'สื่อในร้าน', 'Media type (choose one)': 'ประเภทสื่อ (เลือก 1 อย่าง)', 'Install points · points and screens': 'จุดติดตั้ง · จำนวนจุดและจอ', 'Behind Cashier': 'หลัง Cashier', 'Other': 'อื่นๆ', 'screens only': 'เฉพาะจอ',
+  'Other (specify)': 'อื่นๆ (ระบุ)', 'Remark': 'หมายเหตุ', 'Save changes': 'บันทึกการแก้ไข', 'Cancel': 'ยกเลิก', 'Loading…': 'กำลังโหลด…', 'No photos': 'ไม่มีรูป', 'Unnamed branch': 'ไม่ระบุสาขา',
+  'Existing branch — counted automatically from the field visit. No approval needed.': 'สาขาเดิม — นับอัตโนมัติจากการเข้าตรวจหน้างาน ไม่ต้องอนุมัติ',
+  'New branch — view only. Only the designated approver can approve or reject.': 'สาขาใหม่ — ดูได้อย่างเดียว เฉพาะผู้อนุมัติที่กำหนดเท่านั้นที่กดอนุมัติ/ไม่อนุมัติได้',
+  'Nothing waiting. New branches (not in VANTAGE yet) will appear here for approval.': 'ไม่มีรายการรอ สาขาใหม่ (ที่ยังไม่มีใน VANTAGE) จะขึ้นที่นี่เพื่อรออนุมัติ',
+  'Last 2 hours': '2 ชั่วโมงล่าสุด', 'Last 24 hours': '24 ชั่วโมงล่าสุด', 'Last 48 hours': '48 ชั่วโมงล่าสุด', 'Last 7 days': '7 วันล่าสุด', 'Last 14 days': '14 วันล่าสุด', 'Show submitted pins': 'แสดงหมุดที่ส่งแล้ว',
+  'Pins by hour of day': 'หมุดตามชั่วโมง', 'Bangkok time': 'เวลาไทย', 'Pins by weekday': 'หมุดตามวัน', 'Data quality': 'คุณภาพข้อมูล', 'Activity heatmap': 'ความถี่การส่งหมุด', 'weekday × hour': 'วัน × ชั่วโมง',
+  'Brand performance': 'ผลงานรายแบรนด์', 'Media %': 'สื่อ %', 'Multimedia': 'Multimedia', 'Radio': 'Radio', 'Screens / store': 'จอ / ร้าน', 'Stores': 'ร้าน', 'Brand × team': 'แบรนด์ × ทีม', 'pins': 'หมุด',
+  'Contributors ': 'ผู้ส่งหมุด', 'click a row to see their pins': 'กดแถวเพื่อดูหมุดของคนนั้น', 'User': 'ผู้ใช้', 'Active days': 'วันที่ใช้งาน', 'Avg / day': 'เฉลี่ย/วัน', 'First pin': 'หมุดแรก', 'Last pin': 'หมุดล่าสุด', 'Total': 'รวม',
+  'Avg GPS accuracy': 'ความแม่นยำ GPS เฉลี่ย', 'Photos per pin': 'รูปต่อหมุด', 'Pins with a remark': 'หมุดที่มีหมายเหตุ', 'Pins edited by admin': 'หมุดที่แอดมินแก้ไข', 'New branches': 'สาขาใหม่', 'Approved / rejected / pending': 'อนุมัติ / ไม่อนุมัติ / รอ', 'Active days ': 'วันที่มีการส่ง', 'Avg pins per active day': 'หมุดเฉลี่ยต่อวันที่ใช้งาน', 'No media found': 'ไม่พบสื่อ',
+  'Mon': 'จ.', 'Tue': 'อ.', 'Wed': 'พ.', 'Thu': 'พฤ.', 'Fri': 'ศ.', 'Sat': 'ส.', 'Sun': 'อา.',
+  'pt': 'จุด', 'scr': 'จอ', 'more — filter Status: New · pending in Pins': 'รายการ — กรองสถานะ ใหม่ · รออนุมัติ ในแท็บหมุด', 'Current:': 'ปัจจุบัน:', 'approved': 'อนุมัติ', 'rejected': 'ไม่อนุมัติ', 'by': 'โดย', 'Last edited by': 'แก้ไขล่าสุดโดย', 'GPS': 'GPS',
+  'Saving…': 'กำลังบันทึก…', 'Saved ✓': 'บันทึกแล้ว ✓', 'Could not save': 'บันทึกไม่สำเร็จ', 'Connection failed': 'เชื่อมต่อไม่ได้', 'Enter the branch name': 'กรอกชื่อสาขา', 'Choose a media type': 'เลือกประเภทสื่อ',
+  'total': 'ทั้งหมด', 'No users yet': 'ยังไม่มีผู้ใช้', 'just now': 'เมื่อสักครู่', 'min ago': 'นาทีที่แล้ว', 'h ago': 'ชม.ที่แล้ว', 'd ago': 'วันที่แล้ว', 'never': 'ยังไม่เคย', 'Showing': 'แสดง', 'of': 'จาก', 'updated': 'อัปเดต', 'new branch': 'สาขาใหม่', 'pending approval': 'รออนุมัติ',
+  'No data yet': 'ยังไม่มีข้อมูล', 'No location in this period': 'ไม่มีตำแหน่งในช่วงเวลานี้', 'Map failed to load': 'โหลดแผนที่ไม่ได้', 'Could not load': 'โหลดไม่สำเร็จ', 'Last seen': 'เห็นล่าสุด', 'pts': 'จุด', 'accuracy': 'ความแม่นยำ', 'Submitted pin': 'หมุดที่ส่ง',
+  'Not signed in — open the survey app, sign in, then come back': 'ยังไม่ได้เข้าสู่ระบบ — ไปหน้าสำรวจเพื่อเข้าสู่ระบบก่อน แล้วกลับมาหน้านี้', 'Connection failed — try Refresh': 'เชื่อมต่อไม่ได้ — ลองรีเฟรช', 'Load failed': 'โหลดไม่สำเร็จ',
+  'Online users': 'ผู้ใช้ออนไลน์', 'Everyone who has used the survey': 'ทุกคนที่เคยใช้งาน Survey'
+};
+function L(s) { return LANG === 'th' && TH[s] !== undefined ? TH[s] : s; }
+function LC() { return LANG === 'th' ? 'th-TH' : 'en-GB'; }
+function tr(root) {
+  root = root || document.body;
+  var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, a = [];
+  while ((n = w.nextNode())) { var pn = n.parentNode && n.parentNode.nodeName; if (pn === 'SCRIPT' || pn === 'STYLE') continue; a.push(n); }
+  a.forEach(function (n) {
+    var o = n.__o !== undefined ? n.__o : (n.__o = n.nodeValue), t = o.trim(); if (!t) return;
+    var v = LANG === 'th' ? TH[t] : undefined; n.nodeValue = v !== undefined ? o.replace(t, v) : o;
+  });
+  [].forEach.call(root.querySelectorAll('[placeholder],[data-tip],[title],[aria-label]'), function (el) {
+    ['placeholder', 'data-tip', 'title', 'aria-label'].forEach(function (at) {
+      if (!el.hasAttribute(at)) return; var k = '__o_' + at; if (el[k] === undefined) el[k] = el.getAttribute(at);
+      var tv = LANG === 'th' ? TH[el[k]] : undefined; el.setAttribute(at, tv !== undefined ? tv : el[k]);
+    });
+  });
+}
+function ago(t) {
+  if (!t) return L('never'); var s = Math.max(0, (Date.now() - t) / 1000);
+  if (s < 90) return L('just now'); if (s < 3600) return Math.round(s / 60) + ' ' + L('min ago'); if (s < 86400) return Math.round(s / 3600) + ' ' + L('h ago'); return Math.round(s / 86400) + ' ' + L('d ago');
+}
+function avHtml(x) { var ini = esc((x.e || '?').charAt(0).toUpperCase()); return '<span class="av">' + (x.pic ? '<img referrerpolicy="no-referrer" alt="" src="' + esc(x.pic) + '" onerror="this.parentNode.textContent=\'' + ini + '\'">' : ini) + '</span>'; }
 function $(i) { return document.getElementById(i); }
 function lsGet(k) { try { var v = localStorage.getItem(k); if (v) return v; } catch (e) {} var m = document.cookie.match(new RegExp('(?:^|; )' + k + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -191,42 +314,70 @@ var HIDE = [];   // [r184] แสดงทุกทีม (รวม Store Manag
 function noHide(a) { return (a || []).filter(function (x) { return HIDE.indexOf(x.team) < 0; }); }
 function load() {
   var s = lsGet('vsv_sess');
-  if (!s) { msg('ยังไม่ได้เข้าสู่ระบบ — <a href="../">ไปหน้าสำรวจเพื่อเข้าสู่ระบบก่อน</a> แล้วกลับมาหน้านี้', true); return; }
-  msg('กำลังโหลด…');
+  if (!s) { msg(esc(L('Not signed in — open the survey app, sign in, then come back')) + ' · <a href="../">' + esc(L('Survey app')) + '</a>', true); return; }
+  msg(esc(L('Loading…')));
   fetch(API, { method: 'POST', body: JSON.stringify({ act: 'admin', sess: s }) }).then(function (r) { return r.json(); }).then(function (x) {
-    if (!x || !x.ok) { msg(esc(String(x && x.error || 'โหลดไม่สำเร็จ').replace(/^AUTH:\s*/, '')), true); return; }
-    x.pins = noHide(x.pins); x.on = noHide(x.on); x.teams = (x.teams || []).filter(function (t) { return HIDE.indexOf(t) < 0; }); D = x; msg(''); $('dash').hidden = false; init(); draw(); drawOn(x.on); if (!window._t) { window._t = setInterval(poll, 20000); }
-  }).catch(function () { msg('เชื่อมต่อไม่ได้ — ลองรีเฟรช', true); });
+    if (!x || !x.ok) { msg(esc(String(x && x.error || L('Load failed')).replace(/^AUTH:\s*/, '')), true); return; }
+    x.pins = noHide(x.pins); x.on = noHide(x.on); x.teams = (x.teams || []).filter(function (t) { return HIDE.indexOf(t) < 0; }); D = x; msg(''); $('dash').hidden = false; init(); draw(); drawOn(x.on); if (!window._t) { window._t = setInterval(poll, 20000); setInterval(function () { if (TAB === 'map' && !document.hidden) mapFetch(); }, 30000); }
+  }).catch(function () { msg(esc(L('Connection failed — try Refresh')), true); });
 }
 function opts(el, first, arr) { el.innerHTML = '<option value="">' + first + '</option>' + arr.map(function (a) { return '<option>' + esc(a) + '</option>'; }).join(''); }
 var BN = { lg: 'Lemon Green Mart', mx: 'Max Mart', td: 'Tops Daily', bc: 'Big C Mini', lt: "Lotus's Go Fresh", cj: 'CJ MORE', lw: 'LAWSON 108' };
+var TAB = 'ov', INITED = false;
 function init() {
-  var bk = Object.keys(BN); $('fb').innerHTML = '<option value="">Brand: All</option>' + bk.map(function (k) { return '<option value="' + k + '">' + BN[k] + '</option>'; }).join('');
+  var bk = Object.keys(BN), fb = $('fb').value, ft = $('ft').value;
+  $('fb').innerHTML = '<option value="">Brand: All</option>' + bk.map(function (k) { return '<option value="' + k + '">' + BN[k] + '</option>'; }).join('');
   $('ft').innerHTML = '<option value="">Team: All</option>' + (D.teams || []).map(function (t) { return '<option value="' + esc(t) + '">' + esc(t) + '</option>'; }).join('') + '<option value="(ไม่ระบุ)">Unassigned</option>';
-  ['fb', 'ft', 'fm', 'fs', 'fx', 'fd', 'fe'].forEach(function (i) { $(i).onchange = draw; }); $('fq').oninput = draw;
+  $('fb').value = fb; $('ft').value = ft;
+  if (INITED) return; INITED = true;
+  ['fb', 'ft', 'fm', 'fs', 'fx'].forEach(function (i) { $(i).onchange = draw; }); $('fq').oninput = draw;
+  ['fd', 'fe'].forEach(function (i) { $(i).onchange = function () { [].forEach.call($('rg').children, function (b) { b.className = ''; }); draw(); }; });
+  [].forEach.call($('rg').children, function (b) { b.onclick = function () {
+    var r = Number(b.getAttribute('data-r')); [].forEach.call($('rg').children, function (y) { y.className = y === b ? 'on' : ''; });
+    $('fd').value = r ? day(Date.now() - (r - 1) * 864e5) : ''; $('fe').value = ''; draw(); }; });
+  [].forEach.call($('tabs').children, function (b) { b.onclick = function () { setTab(b.getAttribute('data-tab')); }; });
+  [].forEach.call($('lng').children, function (b) { b.onclick = function () { setLang(b.getAttribute('data-l')); }; });
+  $('mr').onchange = function () { AM.fit = true; mapFetch(); }; $('mpn').onchange = function () { mapDraw(); };
+  $('anU').onclick = function (e) { var r = e.target.closest('tr[data-u]'); if (!r) return; $('fq').value = r.getAttribute('data-u'); setTab('pins'); draw(); };
+  [].forEach.call($('lng').children, function (b) { b.className = b.getAttribute('data-l') === LANG ? 'on' : ''; }); document.documentElement.lang = LANG;
+  var t0 = ''; try { t0 = sessionStorage.getItem('vsa_tab') || ''; } catch (e) {} if (t0 && t0 !== 'ov') setTab(t0);
+}
+function setTab(t) {
+  TAB = t; [].forEach.call(document.querySelectorAll('[data-pane]'), function (p) { p.hidden = p.getAttribute('data-pane') !== t; });
+  [].forEach.call($('tabs').children, function (b) { b.className = b.getAttribute('data-tab') === t ? 'on' : ''; });
+  try { sessionStorage.setItem('vsa_tab', t); } catch (e) {}
+  if (t === 'map') mapOpen(); if (t === 'pins') fitPins(); window.scrollTo(0, 0);
+}
+function setLang(l) {
+  LANG = l; try { localStorage.setItem('vsa_lang', l); } catch (e) {} document.documentElement.lang = l;
+  [].forEach.call($('lng').children, function (b) { b.className = b.getAttribute('data-l') === l ? 'on' : ''; });
+  tr(document.body); if (D) { draw(); drawOn(D.on); } if (AM.d) mapDraw();
 }
 function bars(el, rows, max) {
   var m = max || Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1]));
-  el.innerHTML = rows.length ? rows.map(function (r) { return '<div class="bar"><i title="' + esc(r[0]) + '">' + esc(r[0]) + '</i><u><s style="width:' + Math.round(r[1] / m * 100) + '%"></s></u><em>' + r[1] + '</em></div>'; }).join('') : '<span class="m">ยังไม่มีข้อมูล</span>';
+  el.innerHTML = rows.length ? rows.map(function (r) { return '<div class="bar"><i title="' + esc(r[0]) + '">' + esc(r[0]) + '</i><u><s style="width:' + Math.round(r[1] / m * 100) + '%"></s></u><em>' + r[1] + '</em></div>'; }).join('') : '<span class="m">' + L('No data yet') + '</span>';
 }
 function cnt(arr, f) { var o = {}; arr.forEach(function (x) { [].concat(f(x)).forEach(function (kk) { if (kk) o[kk] = (o[kk] || 0) + 1; }); }); return Object.keys(o).map(function (k) { return [k, o[k]]; }).sort(function (a, b) { return b[1] - a[1]; }); }
 function isPend(p) { return !!(p.nw && !p.test && !(D.rv && D.rv[p.id])); }
-function pass(p) {
+function gpass(p) {
   if (!$('fx').checked && p.test) return false;
   if ($('fb').value && p.k !== $('fb').value) return false;
   var t = $('ft').value; if (t && (p.team || '(ไม่ระบุ)') !== t) return false;
+  var d = day(p.at); if ($('fd').value && d < $('fd').value) return false; if ($('fe').value && d > $('fe').value) return false;
+  return true;
+}
+function lpass(p) {
   var m = $('fm').value; if (m === '1' && p.media !== true) return false; if (m === '0' && p.media !== false) return false;
   var st = $('fs').value; if (st === 'pending' && !isPend(p)) return false; if (st === 'new' && !p.nw) return false; if (st === 'edited' && !p.ed) return false;
-  var d = day(p.at); if ($('fd').value && d < $('fd').value) return false; if ($('fe').value && d > $('fe').value) return false;
   var q = $('fq').value.trim().toLowerCase(); if (q && (p.name + ' ' + p.by + ' ' + p.note).toLowerCase().indexOf(q) < 0) return false;
   return true;
 }
-function fmt(d) { var x = new Date(d); return isNaN(x) ? '' : x.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Bangkok' }); }
+function fmt(d) { var x = new Date(d); return isNaN(x) ? '' : x.toLocaleString(LC(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Bangkok' }); }
 function day(d) { return new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' }); }
 function draw() {
-  var all = D.pins.filter(function (p) { return $('fx').checked || !p.test; });
+  var all = D.pins.filter(gpass);
   var rvN = function (r) { return all.filter(function (p) { return D.rv && D.rv[p.id] && D.rv[p.id].r === r; }).length; };
-  var L = D.pins.filter(pass).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+  var LS = all.filter(lpass).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
   var today = day(Date.now());
   var pnd = all.filter(function (p) { return p.nw && !p.test && !(D.rv && D.rv[p.id]); }).length, tp = 0, ts = 0; all.forEach(function (p) { var c = cnt2(p); if (c) { tp += c[0]; ts += c[1]; } });
   var KT = [[all.length, 'Total pins', ''], [all.filter(function (p) { return day(p.at) === today; }).length, 'Today', ''], [all.filter(function (p) { return p.media === true; }).length, 'With media', ''], [all.filter(function (p) { return p.media === false; }).length, 'No media', ''], [tp, 'Install points', ''], [ts, 'Screens', ''], [new Set(all.map(function (p) { return p.by; })).size, 'Contributors', ''], [all.reduce(function (a, p) { return a + (p.nph || 0); }, 0), 'Photos', ''], [pnd, 'Pending approval', 'am'], [rvN('ok'), 'Approved', 'ok'], [rvN('bad'), 'Rejected', 'er2'], [all.filter(function (p) { return p.ed; }).length, 'Edited', '']];
@@ -234,8 +385,8 @@ function draw() {
   var days = []; for (var i = 13; i >= 0; i--) days.push(day(Date.now() - i * 86400000));
   var dc = {}; all.forEach(function (p) { var d = day(p.at); dc[d] = (dc[d] || 0) + 1; });
   var mxd = Math.max.apply(null, days.map(function (d) { return dc[d] || 0; }).concat([1]));
-  $('chD').innerHTML = '<div class="cols">' + days.map(function (d) { var v = dc[d] || 0; return '<div class="' + (d === today ? 'td' : '') + '" title="' + d + ' · ' + v + ' หมุด"><em>' + (v || '') + '</em><i class="' + (v ? '' : 'z') + '" style="height:' + (v ? Math.max(4, Math.round(v / mxd * 100)) : 3) + '%"></i><small>' + d.slice(8) + '</small></div>'; }).join('') + '</div>';
-  var base = all.filter(function (p) { var d = day(p.at); return !(($('fd').value && d < $('fd').value) || ($('fe').value && d > $('fe').value)); });
+  $('chD').innerHTML = '<div class="cols">' + days.map(function (d) { var v = dc[d] || 0; return '<div class="' + (d === today ? 'td' : '') + '" title="' + d + ' · ' + v + '"><em>' + (v || '') + '</em><i class="' + (v ? '' : 'z') + '" style="height:' + (v ? Math.max(4, Math.round(v / mxd * 100)) : 3) + '%"></i><small>' + d.slice(8) + '</small></div>'; }).join('') + '</div>';
+  var base = all;
   $('tt').innerHTML = (D.teams || []).concat(['(ไม่ระบุ)']).map(function (t) {
     var a = base.filter(function (p) { return (p.team || '(ไม่ระบุ)') === t; });
     var on = (D.on || []).filter(function (x) { return x.on && (x.team || '(ไม่ระบุ)') === t; }).length, pd = a.filter(isPend).length, pp = 0, ss = 0;
@@ -246,11 +397,14 @@ function draw() {
   bars($('chT'), cnt(all, function (p) { return p.team || '(ไม่ระบุ)'; }));
   bars($('chP'), cnt(all.filter(function (p) { return p.media === true; }), function (p) { return (p.pts || []).concat(p.mt || []); }));
   bars($('chU'), cnt(all, function (p) { return p.by; }).slice(0, 10));
-  $('cn').textContent = 'Showing ' + Math.min(L.length, 300) + ' of ' + L.length + ' · updated ' + fmt(D.upd) + (pnd ? ' · ' + pnd + ' new branch' + (pnd > 1 ? 'es' : '') + ' pending approval' : '');
-  $('tb').innerHTML = L.slice(0, 300).map(rowHtml).join('');
+  $('cn').textContent = L('Showing') + ' ' + Math.min(LS.length, 300) + ' ' + L('of') + ' ' + LS.length + ' · ' + L('updated') + ' ' + fmt(D.upd) + (pnd ? ' · ' + pnd + ' ' + L('new branch') + ' ' + L('pending approval') : '');
+  $('tb').innerHTML = LS.slice(0, 300).map(rowHtml).join('');
   drawQ();
-  // แสดง 10 แถวแรกเต็มความสูง · เกินกว่านั้นค่อยมีแถบเลื่อน (คำนวณความสูงจริงของ 10 แถว)
-  var tw = $('tb').closest('.t'), rows = $('tb').rows; tw.style.maxHeight = '';
+  fitPins(); drawAn(all); tr(document.body);
+}
+// ปรับความสูงตารางรายการให้พอดี 10 แถว (เกินค่อยเลื่อน) · คำนวณเมื่อแท็บ Pins แสดงอยู่
+function fitPins() {
+  var tw = $('tb').closest('.t'), rows = $('tb').rows; tw.style.maxHeight = ''; if (!$('tb').offsetParent) return;
   if (rows.length > 10) { var hh = tw.querySelector('thead').offsetHeight, h10 = 0; for (var ri = 0; ri < 10; ri++) h10 += rows[ri].offsetHeight; tw.style.maxHeight = (hh + h10 + 2) + 'px'; }
 }
 // จำนวนจุด/จอรวมของหมุด (ไม่มีสื่อ = null) · จาก ptc: {จุดติดตั้ง:{p:จุด,s:จอ}}
@@ -258,8 +412,8 @@ var PTS = ['Top Shelf', 'Over Vault', 'Open Type', 'หลัง Cashier', 'POS'
 function remarkOf(p) { var n = p.note || '', i = n.indexOf(' · Remark: '); if (i >= 0) return n.slice(i + 11); if (/^(ไม่พบสื่อ|ประเภท:|จุดติดตั้ง:)/.test(n)) return ''; return n; }
 function detailOf(p) {
   var o = [];
-  if (p.media === false) o.push('No media found');
-  else { if ((p.mt || []).length) o.push(p.mt.join(', ')); Object.keys(p.ptc || {}).forEach(function (k) { var c = p.ptc[k] || {}; o.push((PTE[k] || k) + (k === 'POS' ? ' (' + (c.s || 0) + ' scr)' : ' (' + (c.p || 0) + ' pt · ' + (c.s || 0) + ' scr)')); }); }
+  if (p.media === false) o.push(L('No media found'));
+  else { if ((p.mt || []).length) o.push(p.mt.join(', ')); Object.keys(p.ptc || {}).forEach(function (k) { var c = p.ptc[k] || {}; o.push(L(PTE[k] || k) + (k === 'POS' ? ' (' + (c.s || 0) + ' ' + L('scr') + ')' : ' (' + (c.p || 0) + ' ' + L('pt') + ' · ' + (c.s || 0) + ' ' + L('scr') + ')')); }); }
   var r = remarkOf(p); if (r) o.push('“' + r + '”');
   return o.join(' · ') || '-';
 }
@@ -272,7 +426,7 @@ function stTag(p) {
 }
 var IC = { eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>', pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>', pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>' };
 function rowHtml(p) {
-  var c = cnt2(p), x = new Date(p.at), dd = x.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', timeZone: 'Asia/Bangkok' }), tt = x.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Bangkok' });
+  var c = cnt2(p), x = new Date(p.at), dd = x.toLocaleDateString(LC(), { day: '2-digit', month: 'short', timeZone: 'Asia/Bangkok' }), tt = x.toLocaleTimeString(LC(), { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Bangkok' });
   var id = esc(p.id);
   return '<tr><td class="dt"><b>' + dd + '</b><span>' + tt + '</span></td><td class="bn">' + esc(BN[p.k] || p.k) + '</td><td class="br"><b>' + esc(p.name || '-') + '</b><span>' + esc(p.team || 'Unassigned') + '</span></td><td>' + (p.media === true ? '<span class="tg ok">Yes</span>' : p.media === false ? '<span class="tg">No</span>' : '-') + '</td><td>' + esc((p.mt || []).join(', ') || '-') + '</td><td class="num">' + (c ? c[0] : '-') + '</td><td class="num">' + (c ? c[1] : '-') + '</td><td><div class="dtl" title="' + esc(detailOf(p)) + '">' + esc(detailOf(p)) + '</div></td><td class="num">' + (p.nph || 0) + '</td><td class="by" title="' + esc(p.by) + '">' + esc(String(p.by || '').split('@')[0]) + '</td><td>' + stTag(p) + '</td><td><div class="ac">' + (isPend(p) ? '<button class="ib ap" type="button" data-id="' + id + '">Review</button>' : '') + '<button class="ib" type="button" data-id="' + id + '" data-data="v" data-tip="View">' + IC.eye + '</button><button class="ib" type="button" data-id="' + id + '" data-e="1" data-tip="Edit">' + IC.pen + '</button><a class="ib" target="_blank" rel="noopener" data-tip="Open in Maps" href="https://www.google.com/maps?q=' + p.lat + ',' + p.lng + '">' + IC.pin + '</a></div></td></tr>';
 }
@@ -284,23 +438,23 @@ function pinById(id) { return D.pins.filter(function (p) { return p.id === id; }
 function openCard(id, edit) {
   var p = pinById(id); if (!p) return; var rv = (D.rv && D.rv[id]) || {};
   var h = '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b style="font-size:16px">' + esc(p.name || 'Unnamed branch') + '</b><div class="m" style="margin-top:3px">' + esc(BN[p.k] || p.k) + ' · ' + esc(p.team || 'Unassigned') + ' · ' + esc(p.by) + ' · ' + fmt(p.at) + '</div><div style="margin-top:8px">' + stTag(p) + '</div></div><button class="btn" id="mx" type="button">Close</button></div>';
-  h += '<div class="m" style="margin-top:8px">' + (p.media === true ? 'Has media' : p.media === false ? 'No media' : '-') + ' · ' + esc(detailOf(p)) + ' · GPS ±' + (p.acc || '?') + ' m · <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + p.lat + ',' + p.lng + '">Open in Maps</a></div>';
-  var c2 = cnt2(p); if (c2) h += '<div class="pt"><span>Install points <b>' + c2[0] + '</b></span><span>Screens <b>' + c2[1] + '</b></span>' + Object.keys(p.ptc || {}).map(function (k) { var c = p.ptc[k] || {}; return '<span>' + esc(PTE[k] || k) + ' · ' + (Number(c.p) || 0) + ' pt / ' + (Number(c.s) || 0) + ' scr</span>'; }).join('') + '</div>';
+  h += '<div class="m" style="margin-top:8px">' + (p.media === true ? L('Has media') : p.media === false ? L('No media') : '-') + ' · ' + esc(detailOf(p)) + ' · GPS ±' + (p.acc || '?') + ' m · <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + p.lat + ',' + p.lng + '">Open in Maps</a></div>';
+  var c2 = cnt2(p); if (c2) h += '<div class="pt"><span>Install points <b>' + c2[0] + '</b></span><span>Screens <b>' + c2[1] + '</b></span>' + Object.keys(p.ptc || {}).map(function (k) { var c = p.ptc[k] || {}; return '<span>' + esc(L(PTE[k] || k)) + ' · ' + (Number(c.p) || 0) + ' ' + L('pt') + ' / ' + (Number(c.s) || 0) + ' ' + L('scr') + '</span>'; }).join('') + '</div>';
   h += '<div class="th" id="th">' + (p.ph || []).map(function () { return '<i>Loading…</i>'; }).join('') + '</div>' + ((p.ph || []).length ? '' : '<div class="m">No photos</div>');
   if (p.nw) {
     if (!D.can) h += '<div class="m" style="margin-top:10px">New branch — view only. Only the designated approver can approve or reject.</div>';
-    else h += '<div class="vb"><button class="btn ok" data-r="ok" type="button">Approve</button><button class="btn bad" data-r="bad" type="button">Reject</button><button class="btn" data-r="" type="button">Clear</button><input id="rn" maxlength="200" placeholder="Note (optional)" value="' + esc(rv.note || '') + '" style="flex:1;min-width:160px"><span class="m" id="rs">' + (rv.r ? 'Current: ' + (rv.r === 'ok' ? 'approved' : 'rejected') + ' by ' + esc(rv.by || '') : '') + '</span></div>';
+    else h += '<div class="vb"><button class="btn ok" data-r="ok" type="button">Approve</button><button class="btn bad" data-r="bad" type="button">Reject</button><button class="btn" data-r="" type="button">Clear</button><input id="rn" maxlength="200" placeholder="Note (optional)" value="' + esc(rv.note || '') + '" style="flex:1;min-width:160px"><span class="m" id="rs">' + (rv.r ? L('Current:') + ' ' + L(rv.r === 'ok' ? 'approved' : 'rejected') + ' ' + L('by') + ' ' + esc(rv.by || '') : '') + '</span></div>';
   } else h += '<div class="m" style="margin-top:10px">Existing branch — counted automatically from the field visit. No approval needed.</div>';
-  h += '<div class="vb" style="margin-top:12px"><button class="bt" id="eb" type="button">Edit data</button>' + (p.ed ? '<span class="m">Last edited by ' + esc(p.ed.by) + ' · ' + fmt(p.ed.at) + '</span>' : '') + '</div>' + editHtml(p);
+  h += '<div class="vb" style="margin-top:12px"><button class="bt" id="eb" type="button">Edit data</button>' + (p.ed ? '<span class="m">' + L('Last edited by') + ' ' + esc(p.ed.by) + ' · ' + fmt(p.ed.at) + '</span>' : '') + '</div>' + editHtml(p);
   $('mdc').innerHTML = h; $('md').className = 'md on';
   $('mx').onclick = function () { $('md').className = 'md'; };
   [].forEach.call($('mdc').querySelectorAll('[data-r]'), function (b) {
-    b.onclick = function () { $('rs').textContent = 'Saving…'; post({ act: 'review', id: id, r: b.getAttribute('data-r'), note: $('rn').value }).then(function (x) {
-      if (!x || !x.ok) { $('rs').textContent = (x && x.error) || 'Could not save'; return; }
-      D.rv = D.rv || {}; if (x.rv) D.rv[id] = x.rv; else delete D.rv[id]; $('rs').textContent = 'Saved ✓'; draw();
-    }).catch(function () { $('rs').textContent = 'Connection failed'; }); };
+    b.onclick = function () { $('rs').textContent = L('Saving…'); post({ act: 'review', id: id, r: b.getAttribute('data-r'), note: $('rn').value }).then(function (x) {
+      if (!x || !x.ok) { $('rs').textContent = (x && x.error) || L('Could not save'); return; }
+      D.rv = D.rv || {}; if (x.rv) D.rv[id] = x.rv; else delete D.rv[id]; $('rs').textContent = L('Saved ✓'); draw();
+    }).catch(function () { $('rs').textContent = L('Connection failed'); }); };
   });
-  wireEdit(p); $('eb').onclick = function () { $('ef').hidden = !$('ef').hidden; }; if (edit) { $('ef').hidden = false; setTimeout(function () { $('ef').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 120); }
+  tr($('mdc')); wireEdit(p); $('eb').onclick = function () { $('ef').hidden = !$('ef').hidden; }; if (edit) { $('ef').hidden = false; setTimeout(function () { $('ef').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 120); }
   showPhotos(p);
 }
 function editHtml(p) {
@@ -327,16 +481,16 @@ function wireEdit(p) {
   syncM(); $('ec').onclick = function () { $('ef').hidden = true; };
   $('es').onclick = function () {
     var md = $('em').querySelector('.on'), media = md ? md.getAttribute('data-m') === '1' : null, mb = $('emt').querySelector('.on'), mt = mb ? [mb.getAttribute('data-t')] : [];
-    if (!$('en').value.trim()) { $('est').textContent = 'Enter the branch name'; return; }
-    if (media === true && !mt.length) { $('est').textContent = 'Choose a media type'; return; }
+    if (!$('en').value.trim()) { $('est').textContent = L('Enter the branch name'); return; }
+    if (media === true && !mt.length) { $('est').textContent = L('Choose a media type'); return; }
     var pts = [], cnt = {};
     [].forEach.call($('epw').querySelectorAll('[data-pn]'), function (c) { if (!c.checked) return; var n = c.getAttribute('data-pn'), r = c.closest('.pr'), pp = r.querySelector('[data-pp]'), ss = Number(r.querySelector('[data-ps]').value) || 0; pts.push(n); cnt[n] = { p: n === 'POS' ? ss : (Number(pp.value) || 0), s: ss }; });
-    $('est').textContent = 'Saving…'; $('es').disabled = true;
+    $('est').textContent = L('Saving…'); $('es').disabled = true;
     post({ act: 'edit', id: p.id, name: $('en').value, k: $('ek').value, team: $('et').value, media: media, mt: mt, pts: pts, cnt: cnt, ptother: $('eo').value, note: $('er').value }).then(function (x) {
       $('es').disabled = false;
-      if (!x || !x.ok) { $('est').textContent = (x && x.error) || 'Could not save'; return; }
-      for (var kk in x.pin) p[kk] = x.pin[kk]; draw(); openCard(p.id); $('est') && ($('est').textContent = 'Saved ✓');
-    }).catch(function () { $('es').disabled = false; $('est').textContent = 'Connection failed'; });
+      if (!x || !x.ok) { $('est').textContent = (x && x.error) || L('Could not save'); return; }
+      for (var kk in x.pin) p[kk] = x.pin[kk]; draw(); openCard(p.id); $('est') && ($('est').textContent = L('Saved ✓'));
+    }).catch(function () { $('es').disabled = false; $('est').textContent = L('Connection failed'); });
   };
 }
 var PC = {}, PQ = [], PN = 0;   // PC: แคชรูป (รหัสไฟล์ → dataURL) · PQ: คิวโหลดค้าง · โหลดพร้อมกันได้ครั้งละ 4
@@ -358,27 +512,146 @@ function showPhotos(p) {
 }
 function prefetch(p) { if (p) (p.ph || []).forEach(function (fid) { if (!PC[fid]) getPh(fid, function () {}); }); }
 function drawQ() {
-  var L = D.pins.filter(isPend).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
-  $('sq').innerHTML = L.length ? L.slice(0, 8).map(function (p) { return '<div><span><b>' + esc(BN[p.k] || p.k) + '</b> · ' + esc(p.name || '-') + '<small>' + esc(p.team || 'Unassigned') + ' · ' + esc(String(p.by || '').split('@')[0]) + ' · ' + fmt(p.at) + '</small></span><button class="ib ap" type="button" data-id="' + esc(p.id) + '">Review</button></div>'; }).join('') + (L.length > 8 ? '<span class="m">+ ' + (L.length - 8) + ' more — use Status: New · pending in the list</span>' : '') : '<span class="m">Nothing waiting. New branches (not in VANTAGE yet) will appear here for approval.</span>';
+  var Ls = D.pins.filter(isPend).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+  $('sq').innerHTML = Ls.length ? Ls.slice(0, 8).map(function (p) { return '<div><span><b>' + esc(BN[p.k] || p.k) + '</b> · ' + esc(p.name || '-') + '<small>' + esc(p.team || L('Unassigned')) + ' · ' + esc(String(p.by || '').split('@')[0]) + ' · ' + fmt(p.at) + '</small></span><button class="ib ap" type="button" data-id="' + esc(p.id) + '">Review</button></div>'; }).join('') + (Ls.length > 8 ? '<span class="m">+ ' + (Ls.length - 8) + ' ' + L('more — filter Status: New · pending in Pins') + '</span>' : '') : '<span class="m">Nothing waiting. New branches (not in VANTAGE yet) will appear here for approval.</span>';
 }
 $('sq').onclick = function (e) { var b = e.target.closest('[data-id]'); if (b) openCard(b.getAttribute('data-id')); };
 $('tb').onclick = function (e) { var b = e.target.closest('button[data-id]'); if (b) openCard(b.getAttribute('data-id'), !!b.getAttribute('data-e')); };
 $('zm').onclick = function () { $('zm').className = 'zm'; };
 $('md').onclick = function (e) { if (e.target === $('md')) $('md').className = 'md'; };
 function drawOn(a) {
-  a = (a || []).slice().sort(function (x, y) { return (y.on ? 1 : 0) - (x.on ? 1 : 0); });
-  var nOn = a.filter(function (x) { return x.on; }).length; $('onc').innerHTML = a.length ? '<span class="dt"></span><b>' + nOn + '</b>Online' + (a.length > nOn ? ' <i>/ ' + a.length + ' total</i>' : '') : '';
-  var MAXA = 7, show = a.slice(0, MAXA), rest = a.length - show.length;
-  $('ol').innerHTML = a.length ? (rest > 0 ? '<span class="more" title="อีก ' + rest + ' คน">+' + rest + '</span>' : '') + show.map(function (x) {
-    var ini = esc((x.e || '?').charAt(0).toUpperCase());
-    return '<div class="u ' + (x.on ? 'on' : '') + '" tabindex="0" role="button" aria-label="' + esc(x.e) + '"><span class="av">' + (x.pic ? '<img referrerpolicy="no-referrer" alt="" src="' + esc(x.pic) + '" onerror="this.remove()">' : ini) + '</span><div class="tp"><b>' + esc(x.e) + '</b><span>' + esc((x.team || 'ไม่ระบุทีม') + ' · ' + (x.on ? 'Online' : 'Offline')) + '</span></div></div>';
-  }).join('') : '<span class="m" style="font-size:12px">ไม่มีผู้ใช้ออนไลน์</span>';
+  a = (a || []).slice(); var nOn = a.filter(function (x) { return x.on; }).length, MAXA = window.innerWidth < 760 ? 5 : 12, show = a.slice(0, MAXA), rest = a.length - show.length;
+  $('onc').innerHTML = a.length ? '<span class="dt"></span><b>' + nOn + '</b>' + L('Online') + (a.length > nOn ? ' <i>/ ' + a.length + ' ' + L('total') + '</i>' : '') : '';
+  $('ol').innerHTML = a.length ? (rest > 0 ? '<span class="more" data-more="1" role="button" tabindex="0" title="' + esc(L('Everyone who has used the survey')) + '">+' + rest + '</span>' : '') + show.map(function (x) {
+    return '<div class="u ' + (x.on ? 'on' : '') + '" tabindex="0" role="button" aria-label="' + esc(x.e) + '">' + avHtml(x) + '<div class="tp"><b>' + esc(x.e) + '</b><span>' + esc((x.team || L('Unassigned')) + ' · ' + (x.on ? L('Online') : L('Offline') + ' · ' + ago(x.t))) + '</span></div></div>';
+  }).join('') : '<span class="m" style="font-size:12px">' + L('No users yet') + '</span>';
+  $('olp').innerHTML = a.map(function (x) { return '<div class="' + (x.on ? 'on' : '') + '">' + avHtml(x) + '<div><b>' + esc(x.e) + '</b><small>' + esc((x.team || L('Unassigned')) + ' · ' + (x.on ? L('Online') : L('Offline') + ' · ' + ago(x.t))) + '</small></div></div>'; }).join('');
 }
-// แตะ (มือถือ/คีย์บอร์ด) = แสดงอีเมลของคนนั้น แตะที่อื่น = ปิด
-$('ol').onclick = function (e) { var u = e.target.closest('.u'); var was = u && u.classList.contains('sh'); [].forEach.call($('ol').querySelectorAll('.u.sh'), function (x) { x.classList.remove('sh'); }); if (u && !was) u.classList.add('sh'); e.stopPropagation(); };
-document.addEventListener('click', function () { [].forEach.call($('ol').querySelectorAll('.u.sh'), function (x) { x.classList.remove('sh'); }); });
+// แตะวงกลม = แสดงอีเมล · แตะ +N = รายชื่อทุกคนที่เคยใช้งาน · แตะที่อื่น = ปิด
+$('ol').onclick = function (e) {
+  if (e.target.closest('.more')) { $('olp').hidden = !$('olp').hidden; e.stopPropagation(); return; }
+  var u = e.target.closest('.u'), was = u && u.classList.contains('sh'); [].forEach.call($('ol').querySelectorAll('.u.sh'), function (x) { x.classList.remove('sh'); }); if (u && !was) u.classList.add('sh'); e.stopPropagation();
+};
+document.addEventListener('click', function (e) { [].forEach.call($('ol').querySelectorAll('.u.sh'), function (x) { x.classList.remove('sh'); }); if (!e.target.closest('#olp')) $('olp').hidden = true; });
+// ================= Analytics =================
+function colsHtml(vals, labels, every) {
+  var mx = Math.max.apply(null, vals.concat([1]));
+  return '<div class="cols s24">' + vals.map(function (v, i) { return '<div title="' + esc(labels[i]) + ' · ' + v + '"><em>' + (v || '') + '</em><i class="' + (v ? '' : 'z') + '" style="height:' + (v ? Math.max(4, Math.round(v / mx * 100)) : 3) + '%"></i><small>' + (i % (every || 1) === 0 ? labels[i] : '&nbsp;') + '</small></div>'; }).join('') + '</div>';
+}
+function drawAn(all) {
+  var H = [], W = [0, 0, 0, 0, 0, 0, 0], hm = [], i, d;
+  for (i = 0; i < 24; i++) H.push(0); for (d = 0; d < 7; d++) { var z = []; for (i = 0; i < 24; i++) z.push(0); hm.push(z); }
+  all.forEach(function (p) { var x = new Date(new Date(p.at).toLocaleString('en-US', { timeZone: 'Asia/Bangkok' })); if (isNaN(x)) return; var hr = x.getHours(), wd = (x.getDay() + 6) % 7; H[hr]++; W[wd]++; hm[wd][hr]++; });
+  var WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  $('anH').innerHTML = colsHtml(H, H.map(function (v, k) { return k + ':00'; }), 3);
+  $('anW').innerHTML = colsHtml(W, WD.map(function (x) { return L(x); }), 1).replace('cols s24', 'cols');
+  var mxh = 1; hm.forEach(function (r) { r.forEach(function (v) { if (v > mxh) mxh = v; }); });
+  var hh = '<div class="hm"><span></span>' + H.map(function (v, k) { return '<span class="hl">' + (k % 3 === 0 ? k : '') + '</span>'; }).join('');
+  hm.forEach(function (r, wd) { hh += '<em>' + L(WD[wd]) + '</em>' + r.map(function (v, k) { return '<i title="' + L(WD[wd]) + ' ' + k + ':00 · ' + v + '" style="background:rgba(53,208,255,' + (v ? (0.12 + v / mxh * 0.85).toFixed(2) : '0.05') + ')"></i>'; }).join(''); });
+  $('anHM').innerHTML = hh + '</div>';
+  // คุณภาพข้อมูล
+  var n = all.length, accs = all.filter(function (p) { return p.acc; }), ph = all.reduce(function (s, p) { return s + (p.nph || 0); }, 0), rm = all.filter(function (p) { return remarkOf(p); }).length, ed = all.filter(function (p) { return p.ed; }).length;
+  var nw = all.filter(function (p) { return p.nw; }), rvk = function (r) { return nw.filter(function (p) { return D.rv && D.rv[p.id] && D.rv[p.id].r === r; }).length; };
+  var ad = {}; all.forEach(function (p) { ad[day(p.at)] = 1; }); var na = Object.keys(ad).length;
+  var pc = function (x) { return n ? Math.round(x / n * 100) + '%' : '-'; };
+  $('anQ').innerHTML = [['Avg GPS accuracy', accs.length ? '±' + Math.round(accs.reduce(function (s, p) { return s + p.acc; }, 0) / accs.length) + ' m' : '-'], ['Photos per pin', n ? (ph / n).toFixed(1) : '-'], ['Pins with a remark', pc(rm)], ['Pins edited by admin', ed + ' (' + pc(ed) + ')'], ['New branches', nw.length], ['Approved / rejected / pending', rvk('ok') + ' / ' + rvk('bad') + ' / ' + nw.filter(isPend).length], ['Active days', na], ['Avg pins per active day', na ? (n / na).toFixed(1) : '-']].map(function (r) { return '<div class="qm"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>'; }).join('');
+  // ผลงานรายแบรนด์
+  $('anB').innerHTML = Object.keys(BN).map(function (k) {
+    var a = all.filter(function (p) { return p.k === k; }); if (!a.length) return '';
+    var mm = a.filter(function (p) { return p.media === true; }), pp = 0, ss = 0; a.forEach(function (p) { var c = cnt2(p); if (c) { pp += c[0]; ss += c[1]; } });
+    var mu = mm.filter(function (p) { return (p.mt || []).indexOf('Multimedia') >= 0; }).length, ra = mm.filter(function (p) { return (p.mt || []).indexOf('Radio') >= 0; }).length;
+    return '<tr><td>' + esc(BN[k]) + '</td><td class="num">' + a.length + '</td><td class="num">' + mm.length + '</td><td class="num">' + Math.round(mm.length / a.length * 100) + '%</td><td class="num">' + mu + '</td><td class="num">' + ra + '</td><td class="num">' + pp + '</td><td class="num">' + ss + '</td><td class="num">' + (mm.length ? (ss / mm.length).toFixed(1) : '-') + '</td></tr>';
+  }).join('');
+  // จุดติดตั้ง
+  $('anP').innerHTML = PTS.map(function (t) {
+    var a = all.filter(function (p) { return p.media === true && p.ptc && p.ptc[t]; }); if (!a.length) return '';
+    var pp = a.reduce(function (s, p) { return s + (Number(p.ptc[t].p) || 0); }, 0), ss = a.reduce(function (s, p) { return s + (Number(p.ptc[t].s) || 0); }, 0);
+    return '<tr><td>' + esc(PTE[t] || t) + '</td><td class="num">' + a.length + '</td><td class="num">' + pp + '</td><td class="num">' + ss + '</td><td class="num">' + (ss / a.length).toFixed(1) + '</td></tr>';
+  }).join('');
+  // แบรนด์ × ทีม
+  var tms = (D.teams || []).concat(['(ไม่ระบุ)']), bks = Object.keys(BN), mxc = 1, cm = {};
+  all.forEach(function (p) { var kk = p.k + '|' + (p.team || '(ไม่ระบุ)'); cm[kk] = (cm[kk] || 0) + 1; if (cm[kk] > mxc) mxc = cm[kk]; });
+  $('anX').innerHTML = '<thead><tr><th>Brand</th>' + tms.map(function (t) { return '<th class="num">' + esc(t === '(ไม่ระบุ)' ? L('Unassigned') : t) + '</th>'; }).join('') + '<th class="num">Total</th></tr></thead><tbody>' + bks.map(function (k) {
+    var tot = 0, cells = tms.map(function (t) { var v = cm[k + '|' + t] || 0; tot += v; return '<td class="num" style="' + (v ? 'background:rgba(53,208,255,' + (0.08 + v / mxc * 0.3).toFixed(2) + ')' : '') + '">' + (v || '-') + '</td>'; }).join('');
+    return tot ? '<tr><td>' + esc(BN[k]) + '</td>' + cells + '<td class="num"><b>' + tot + '</b></td></tr>' : '';
+  }).join('') + '</tbody>';
+  // ผู้ส่งหมุด
+  var U = {}; all.forEach(function (p) { var u = U[p.by] || (U[p.by] = { e: p.by, team: p.team, n: 0, m: 0, ph: 0, pp: 0, ss: 0, d: {}, f: p.at, l: p.at }); u.n++; if (p.media === true) u.m++; u.ph += p.nph || 0; var c = cnt2(p); if (c) { u.pp += c[0]; u.ss += c[1]; } u.d[day(p.at)] = 1; if (p.at < u.f) u.f = p.at; if (p.at > u.l) { u.l = p.at; if (p.team) u.team = p.team; } });
+  var onm = {}; (D.on || []).forEach(function (x) { onm[x.e] = x; });
+  $('anU').innerHTML = Object.keys(U).map(function (k) { return U[k]; }).sort(function (a, b) { return b.n - a.n; }).map(function (u) {
+    var nd = Object.keys(u.d).length, o = onm[u.e], dd = function (t) { return new Date(t).toLocaleDateString(LC(), { day: '2-digit', month: 'short', timeZone: 'Asia/Bangkok' }); };
+    return '<tr class="cl" data-u="' + esc(u.e) + '"><td>' + esc(String(u.e).split('@')[0]) + '</td><td>' + esc(u.team || L('Unassigned')) + '</td><td class="num">' + u.n + '</td><td class="num">' + u.m + '</td><td class="num">' + u.ph + '</td><td class="num">' + u.pp + '</td><td class="num">' + u.ss + '</td><td class="num">' + nd + '</td><td class="num">' + (u.n / nd).toFixed(1) + '</td><td>' + dd(u.f) + '</td><td>' + dd(u.l) + '</td><td>' + (o ? (o.on ? '<span class="tg ok">Online</span>' : '<span class="tg">Offline</span>') : '-') + '</td></tr>';
+  }).join('');
+}
+
+// ================= Team map =================
+var AM = { m: null, d: null, sel: {}, mk: [], ready: false, fit: true };
+var PAL = ['#35D0FF', '#FFB84D', '#B28DFF', '#FF6B8B', '#5CF2A8', '#FFE066', '#4DA3FF', '#FF8F5C', '#7EE8E8', '#D9A0FF'], BCOLS = { cj: '#fddb01', lw: '#1c4f9c', td: '#ff1000', bc: '#e0007f', lg: '#35c61a', lt: '#00beb1', mx: '#00a34b' };
+function mapLib(cb) {
+  if (window.maplibregl) return cb();
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'; document.head.appendChild(l);
+  var s = document.createElement('script'); s.src = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js'; s.onload = cb; s.onerror = function () { $('mmsg').textContent = L('Map failed to load'); }; document.head.appendChild(s);
+}
+function mapOpen() {
+  if (AM.m) { AM.m.resize(); mapFetch(); return; }
+  $('mmsg').textContent = L('Loading…');
+  mapLib(function () {
+    fetch('../mapstyle.json?v=r174r').then(function (r) { return r.json(); }).then(function (st) {
+      var style = { version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf', sources: { osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' }, th: { type: 'geojson', data: st.mask }, th2: { type: 'geojson', data: st.line } }, layers: st.layers.filter(function (l) { return !/^o-(building|path|hn|rail-dash|waterway-name|road-name2|bridge-case|transit|ferry)$/.test(l.id); }) };
+      var m = new maplibregl.Map({ container: 'mmap', style: style, center: [100.9, 13.2], zoom: 5.2, attributionControl: false, maxPitch: 0, pitchWithRotate: false, dragRotate: false, minZoom: 5, maxZoom: 18, maxBounds: [[94, 4], [107, 22]], renderWorldCopies: false });
+      m.touchZoomRotate.disableRotation(); m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right'); m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
+      AM.m = m; var E = { type: 'FeatureCollection', features: [] };
+      m.on('load', function () {
+        m.addSource('trl', { type: 'geojson', data: E }); m.addSource('dts', { type: 'geojson', data: E }); m.addSource('pps', { type: 'geojson', data: E });
+        m.addLayer({ id: 'trl', type: 'line', source: 'trl', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'c'], 'line-width': 3, 'line-opacity': 0.8 } });
+        m.addLayer({ id: 'pps', type: 'circle', source: 'pps', paint: { 'circle-radius': 5.5, 'circle-color': ['get', 'c'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.6 } });
+        m.addLayer({ id: 'dts', type: 'circle', source: 'dts', paint: { 'circle-radius': 3.4, 'circle-color': ['get', 'c'], 'circle-stroke-color': '#0B1530', 'circle-stroke-width': 1 } });
+        var pop = null, show = function (e) { var f = e.features && e.features[0]; if (!f) return; if (pop) pop.remove(); pop = new maplibregl.Popup({ closeButton: false, offset: 10 }).setLngLat(f.geometry.coordinates).setHTML(f.properties.h).addTo(m); };
+        m.on('click', 'dts', show); m.on('click', 'pps', show); ['dts', 'pps'].forEach(function (id) { m.on('mouseenter', id, function () { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', id, function () { m.getCanvas().style.cursor = ''; }); });
+        AM.ready = true; mapFetch();
+      });
+    }).catch(function () { $('mmsg').textContent = L('Map failed to load'); });
+  });
+}
+function mapFetch() {
+  $('mmsg').textContent = L('Loading…');
+  post({ act: 'track', days: Math.max(1, Math.ceil(Number($('mr').value) / 24)) }).then(function (x) {
+    if (!x || !x.ok) { $('mmsg').textContent = (x && x.error) || L('Could not load'); return; }
+    AM.d = x; $('mmsg').textContent = ''; mapDraw();
+  }).catch(function () { $('mmsg').textContent = L('Connection failed'); });
+}
+function dkm(pts) { var s = 0, r = Math.PI / 180; for (var i = 1; i < pts.length; i++) { var a = pts[i - 1], b = pts[i], x = (b[1] - a[1]) * r, y = (b[2] - a[2]) * r * Math.cos(a[1] * r), q = Math.sqrt(x * x + y * y) * 6371; s += q; } return s; }
+function mapDraw() {
+  var x = AM.d, m = AM.m; if (!x) return; var cut = Date.now() - Number($('mr').value) * 36e5, users = {};
+  (x.reg || []).forEach(function (r) { users[r.e] = { e: r.e, team: r.team, pic: r.pic, on: r.on, t: r.t, pts: [] }; });
+  Object.keys(x.tr || {}).forEach(function (k) { var u = users[k] || (users[k] = { e: k, team: '', pic: '', on: false, t: 0, pts: [] }); u.pts = x.tr[k].filter(function (a) { return a[0] >= cut; }).sort(function (a, b) { return a[0] - b[0]; }); });
+  var list = Object.keys(users).map(function (k) { return users[k]; }).sort(function (a, b) { var la = a.pts.length ? a.pts[a.pts.length - 1][0] : 0, lb = b.pts.length ? b.pts[b.pts.length - 1][0] : 0; return (lb - la) || (b.on - a.on); });
+  list.forEach(function (u, i) { u.c = PAL[i % PAL.length]; if (AM.sel[u.e] === undefined) AM.sel[u.e] = u.pts.length > 0; });
+  $('mu').innerHTML = list.map(function (u) {
+    var lp = u.pts.length ? u.pts[u.pts.length - 1] : null;
+    return '<div class="' + (AM.sel[u.e] ? '' : 'off') + '" data-e="' + esc(u.e) + '">' + avHtml(u).replace('class="av"', 'class="av' + (u.on ? ' on' : '') + '"') + '<div><b>' + esc(String(u.e).split('@')[0]) + '</b><small>' + esc((u.team || L('Unassigned')) + ' · ' + (u.on ? L('Online') : L('Offline'))) + '</small><small>' + (lp ? L('Last seen') + ' ' + ago(lp[0]) + ' · ' + u.pts.length + ' ' + L('pts') + ' · ' + dkm(u.pts).toFixed(1) + ' km' : L('No location in this period')) + '</small></div><i class="sw" style="background:' + u.c + '"></i></div>';
+  }).join('') || '<span class="m">' + L('No users yet') + '</span>';
+  [].forEach.call($('mu').children, function (el) { el.onclick = function () { var e = el.getAttribute('data-e'); AM.sel[e] = !AM.sel[e]; AM.fit = true; mapDraw(); }; });
+  tr($('mu'));
+  if (!AM.ready || !m.getSource('trl')) return;
+  var lines = [], dots = [], pps = [], b = null, ext = function (c) { if (!b) b = [[c[0], c[1]], [c[0], c[1]]]; else { b[0][0] = Math.min(b[0][0], c[0]); b[0][1] = Math.min(b[0][1], c[1]); b[1][0] = Math.max(b[1][0], c[0]); b[1][1] = Math.max(b[1][1], c[1]); } };
+  AM.mk.forEach(function (k) { k.remove(); }); AM.mk = [];
+  var tm = function (t) { return new Date(t).toLocaleString(LC(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Bangkok' }); };
+  list.forEach(function (u) {
+    if (!AM.sel[u.e] || !u.pts.length) return;
+    var co = u.pts.map(function (a) { return [a[2], a[1]]; }); co.forEach(ext);
+    if (co.length > 1) lines.push({ type: 'Feature', properties: { c: u.c }, geometry: { type: 'LineString', coordinates: co } });
+    u.pts.forEach(function (a) { dots.push({ type: 'Feature', properties: { c: u.c, h: '<b>' + esc(String(u.e).split('@')[0]) + '</b><span>' + esc(tm(a[0])) + ' · ±' + a[3] + ' m</span>' }, geometry: { type: 'Point', coordinates: [a[2], a[1]] } }); });
+    var lp = u.pts[u.pts.length - 1], el = document.createElement('div'); el.className = 'mk-u' + (u.on && Date.now() - lp[0] < 6e5 ? ' on' : ''); el.title = u.e;
+    if (u.pic) { var im = new Image(); im.referrerPolicy = 'no-referrer'; im.alt = ''; im.src = u.pic; im.onerror = function () { im.remove(); el.textContent = u.e.charAt(0).toUpperCase(); }; el.appendChild(im); } else el.textContent = u.e.charAt(0).toUpperCase();
+    var mk = new maplibregl.Marker({ element: el }).setLngLat([lp[2], lp[1]]).setPopup(new maplibregl.Popup({ offset: 22, closeButton: false }).setHTML('<b>' + esc(u.e) + '</b><span>' + esc((u.team || L('Unassigned')) + ' · ' + (u.on ? L('Online') : L('Offline'))) + '</span><br><span>' + L('Last seen') + ' ' + esc(tm(lp[0])) + ' · ' + L('accuracy') + ' ±' + lp[3] + ' m</span>')).addTo(m); AM.mk.push(mk);
+  });
+  if ($('mpn').checked && D) { D.pins.forEach(function (p) { var u = users[p.by]; if (!u || !AM.sel[p.by] || p.test) return; if (new Date(p.at).getTime() < cut) return; ext([p.lng, p.lat]); pps.push({ type: 'Feature', properties: { c: BCOLS[p.k] || '#fff', h: '<b>' + esc(p.name || '-') + '</b><span>' + esc(BN[p.k] || p.k) + ' · ' + esc(String(p.by).split('@')[0]) + '</span><br><span>' + esc(tm(p.at)) + '</span>' }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } }); }); }
+  m.getSource('trl').setData({ type: 'FeatureCollection', features: lines }); m.getSource('dts').setData({ type: 'FeatureCollection', features: dots }); m.getSource('pps').setData({ type: 'FeatureCollection', features: pps });
+  if (AM.fit && b) { AM.fit = false; try { m.fitBounds(b, { padding: 60, maxZoom: 15, duration: 600 }); } catch (e) {} }
+}
 function ping() { var s = lsGet('vsv_sess'); if (s && !document.hidden) fetch(API, { method: 'POST', body: JSON.stringify({ act: 'ping', sess: s, pic: lsGet('vsv_pic') }) }).catch(function () {}); }
-function poll() { var s = lsGet('vsv_sess'); if (!s || document.hidden) return; ping(); fetch(API, { method: 'POST', body: JSON.stringify({ act: 'online', sess: s }) }).then(function (r) { return r.json(); }).then(function (x) { if (x && x.ok) drawOn(noHide(x.on)); }).catch(function () {}); }
-$('rf').onclick = function () { $('rf').classList.add('sp1'); load(); setTimeout(function () { $('rf').classList.remove('sp1'); }, 1200); }; ping(); load();
+function poll() { var s = lsGet('vsv_sess'); if (!s || document.hidden) return; ping(); fetch(API, { method: 'POST', body: JSON.stringify({ act: 'online', sess: s }) }).then(function (r) { return r.json(); }).then(function (x) { if (x && x.ok) { D.on = noHide(x.on); drawOn(D.on); } }).catch(function () {}); }
+$('rf').onclick = function () { $('rf').classList.add('sp1'); load(); if (TAB === 'map') mapFetch(); setTimeout(function () { $('rf').classList.remove('sp1'); }, 1200); }; ping(); load();
 </script>
 </body></html>
