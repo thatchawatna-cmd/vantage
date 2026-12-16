@@ -183,6 +183,7 @@ th{font-size:12px;letter-spacing:.2px}
 .mk2{position:relative;cursor:pointer;z-index:1}.mk2:hover,.mk2.sh{z-index:9}.mk2 .av{width:40px;height:40px;font-size:16px;border:2px solid #0B1530;box-shadow:0 0 0 1.5px rgba(169,184,216,.5),0 4px 12px rgba(0,0,0,.5);opacity:.6}
 .mk2.on .av{box-shadow:0 0 0 2.5px #2fd46b,0 0 0 6px rgba(47,212,107,.22),0 4px 12px rgba(0,0,0,.5);opacity:1}
 .mk2.on:after{content:'';position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#2fd46b;border:2px solid #0B1530}
+.mk2 .mb{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);padding:2px 9px;border-radius:999px;background:rgba(15,27,61,.92);border:1px solid var(--line);font:600 10.5px Montserrat,sans-serif;color:#A9B8D8;white-space:nowrap;pointer-events:none}.mk2 .mb[hidden]{display:none}
 .mk2 .tp{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translate(-50%,4px);min-width:max-content;max-width:300px;padding:8px 13px;border-radius:14px;background:#0F1B3D;border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.45);font-size:12px;line-height:1.45;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;text-align:left}
 .mk2 .tp b{display:block;font:600 13px Anuphan,sans-serif}.mk2 .tp span{color:var(--sub)}.mk2:hover .tp,.mk2.sh .tp{opacity:1;transform:translate(-50%,0)}
 .mk-u{width:38px;height:38px;border-radius:50%;border:2.5px solid #7b8bb0;background:#16264F;color:#fff;display:grid;place-items:center;font:700 15px Montserrat,sans-serif;overflow:hidden;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45);opacity:.8}
@@ -310,7 +311,7 @@ var TH = {
   'total': 'ทั้งหมด', 'No users yet': 'ยังไม่มีผู้ใช้', 'just now': 'เมื่อสักครู่', 'min ago': 'นาทีที่แล้ว', 'h ago': 'ชม.ที่แล้ว', 'd ago': 'วันที่แล้ว', 'never': 'ยังไม่เคย', 'Showing': 'แสดง', 'of': 'จาก', 'updated': 'อัปเดต', 'new branch': 'สาขาใหม่', 'pending approval': 'รออนุมัติ',
   'No data yet': 'ยังไม่มีข้อมูล', 'No location in this period': 'ไม่มีตำแหน่งในช่วงเวลานี้', 'Map failed to load': 'โหลดแผนที่ไม่ได้', 'Could not load': 'โหลดไม่สำเร็จ', 'Last seen': 'เห็นล่าสุด', 'pts': 'จุด', 'accuracy': 'ความแม่นยำ', 'Submitted pin': 'หมุดที่ส่ง',
   'Not signed in — open the survey app, sign in, then come back': 'ยังไม่ได้เข้าสู่ระบบ — ไปหน้าสำรวจเพื่อเข้าสู่ระบบก่อน แล้วกลับมาหน้านี้', 'Connection failed — try Refresh': 'เชื่อมต่อไม่ได้ — ลองรีเฟรช', 'Load failed': 'โหลดไม่สำเร็จ',
-  'Live': 'สด', 'location': 'ตำแหน่ง', 'Peak hour': 'ชั่วโมงที่ส่งมากสุด', 'Active hours': 'ชั่วโมงที่มีการส่ง', 'Before noon': 'ก่อนเที่ยง', 'After noon': 'หลังเที่ยง', 'Busiest day': 'วันที่ส่งมากสุด', 'Weekdays': 'จันทร์-ศุกร์', 'Weekend': 'เสาร์-อาทิตย์', 'Delete': 'ลบ', 'Delete this pin?': 'ลบหมุดนี้?', 'on map': 'คนบนแผนที่', 'Online users': 'ผู้ใช้ออนไลน์', 'Everyone who has used the survey': 'ทุกคนที่เคยใช้งาน Survey'
+  'Live': 'สด', 'Offline for': 'ออฟไลน์มาแล้ว', 'No location yet': 'ยังไม่มีตำแหน่ง', 'min': 'นาที', 'h': 'ชม.', 'd': 'วัน', 'location': 'ตำแหน่ง', 'Peak hour': 'ชั่วโมงที่ส่งมากสุด', 'Active hours': 'ชั่วโมงที่มีการส่ง', 'Before noon': 'ก่อนเที่ยง', 'After noon': 'หลังเที่ยง', 'Busiest day': 'วันที่ส่งมากสุด', 'Weekdays': 'จันทร์-ศุกร์', 'Weekend': 'เสาร์-อาทิตย์', 'Delete': 'ลบ', 'Delete this pin?': 'ลบหมุดนี้?', 'on map': 'คนบนแผนที่', 'Online users': 'ผู้ใช้ออนไลน์', 'Everyone who has used the survey': 'ทุกคนที่เคยใช้งาน Survey'
 };
 function L(s) { return LANG === 'th' && TH[s] !== undefined ? TH[s] : s; }
 function LC() { return LANG === 'th' ? 'th-TH' : 'en-GB'; }
@@ -689,21 +690,23 @@ function mapOpen() {
 }
 function mapFetch(quiet) {
   if (AM.busy) return; AM.busy = 1; if (!quiet) $('mmsg').textContent = L('Loading…');
-  post({ act: 'track', days: 1, last: 1 }).then(function (x) {
+  post({ act: 'track', days: 14, last: 1 }).then(function (x) {
     if (!x || !x.ok) { AM.busy = 0; $('mmsg').textContent = (x && x.error) || L('Could not load'); return; }
     AM.busy = 0; AM.d = x; $('mmsg').innerHTML = '<span class="dot"></span>' + L('Live') + ' · ' + new Date().toLocaleTimeString(LC(), { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'Asia/Bangkok' }); mapDraw();
   }).catch(function () { AM.busy = 0; $('mmsg').textContent = L('Connection failed'); });
 }
+// ระยะเวลาที่ออฟไลน์ (สั้นๆ): 5 นาที / 2 ชม. / 3 วัน
+function offAgo(t) { var m = Math.max(0, Math.round((Date.now() - t) / 6e4)); if (m < 1) return '<1 ' + L('min'); if (m < 60) return m + ' ' + L('min'); if (m < 1440) return Math.round(m / 60) + ' ' + L('h'); return Math.round(m / 1440) + ' ' + L('d'); }
 function dkm(pts) { var s = 0, r = Math.PI / 180; for (var i = 1; i < pts.length; i++) { var a = pts[i - 1], b = pts[i], x = (b[1] - a[1]) * r, y = (b[2] - a[2]) * r * Math.cos(a[1] * r), q = Math.sqrt(x * x + y * y) * 6371; s += q; } return s; }
 function mapDraw() {
-  var x = AM.d, m = AM.m; if (!x) return; var cut = Date.now() - 864e5, users = {};
+  var x = AM.d, m = AM.m; if (!x) return; var cut = Date.now() - 14 * 864e5, users = {};
   (x.reg || []).forEach(function (r) { users[r.e] = { e: r.e, team: r.team, pic: r.pic, on: r.on, t: r.t, pts: [] }; });
   Object.keys(x.tr || {}).forEach(function (k) { var u = users[k] || (users[k] = { e: k, team: '', pic: '', on: false, t: 0, pts: [] }); u.pts = x.tr[k].filter(function (a) { return a[0] >= cut; }).sort(function (a, b) { return a[0] - b[0]; }); });
   var list = Object.keys(users).map(function (k) { return users[k]; }).sort(function (a, b) { var la = a.pts.length ? a.pts[a.pts.length - 1][0] : 0, lb = b.pts.length ? b.pts[b.pts.length - 1][0] : 0; return (lb - la) || (b.on - a.on); });
   list.forEach(function (u, i) { u.c = PAL[i % PAL.length]; if (AM.sel[u.e] === undefined || (AM.sel[u.e] === false && u.pts.length && !AM.man[u.e])) AM.sel[u.e] = u.pts.length > 0; });
   $('mu').innerHTML = list.map(function (u) {
     var lp = u.pts.length ? u.pts[u.pts.length - 1] : null;
-    return '<div class="' + (AM.sel[u.e] ? '' : 'off') + '" data-e="' + esc(u.e) + '">' + avHtml(u).replace('class="av"', 'class="av' + (u.on ? ' on' : '') + '"') + '<div><b>' + esc(String(u.e).split('@')[0]) + '</b><small>' + esc((u.team || L('Unassigned')) + ' · ' + (u.on ? L('Online') : L('Offline'))) + '</small><small>' + (lp ? L('Last seen') + ' ' + ago(lp[0]) + ' · ' + u.pts.length + ' ' + L('pts') + ' · ' + dkm(u.pts).toFixed(1) + ' km' : L('No location in this period')) + '</small></div><i class="sw" style="background:' + u.c + '"></i></div>';
+    return '<div class="' + (AM.sel[u.e] ? '' : 'off') + '" data-e="' + esc(u.e) + '">' + avHtml(u).replace('class="av"', 'class="av' + (u.on ? ' on' : '') + '"') + '<div><b>' + esc(String(u.e).split('@')[0]) + '</b><small>' + esc((u.team || L('Unassigned')) + ' · ' + (u.on ? L('Online') : L('Offline'))) + '</small><small>' + (lp ? (u.on ? L('location') + ' ' + ago(lp[0]) : L('Offline for') + ' ' + offAgo(u.t || lp[0])) : L('No location yet')) + '</small></div><i class="sw" style="background:' + u.c + '"></i></div>';
   }).join('') || '<span class="m">' + L('No users yet') + '</span>';
   [].forEach.call($('mu').children, function (el) { el.onclick = function () { var e = el.getAttribute('data-e'); AM.sel[e] = !AM.sel[e]; AM.man[e] = 1; AM.fit = true; mapDraw(); }; });
   tr($('mu'));
@@ -715,14 +718,14 @@ function mapDraw() {
     if (!AM.sel[u.e] || !u.pts.length) return;
     ext([u.pts[u.pts.length - 1][2], u.pts[u.pts.length - 1][1]]);
     var lp = u.pts[u.pts.length - 1], live = !!u.on, k = u.e; keep[k] = 1;
-    var mk = AM.mkm[k], sub = esc((u.team || L('Unassigned')) + ' · ' + (live ? L('Online') : L('Offline')) + ' · ' + L('location') + ' ' + ago(lp[0]) + ' · ±' + lp[3] + ' m');
+    var mk = AM.mkm[k], sub = esc((u.team || L('Unassigned')) + ' · ' + (live ? L('Online') : L('Offline for') + ' ' + offAgo(u.t || lp[0])) + ' · ' + L('location') + ' ' + ago(lp[0]) + ' · ±' + lp[3] + ' m');
     if (!mk) {   // ไอคอนเหมือนวงกลมออนไลน์ด้านบน · แตะ/เอาเมาส์ชี้ = แสดงอีเมล
       var el = document.createElement('div'); el.classList.add('u', 'mk2');
-      el.innerHTML = avHtml(u) + '<div class="tp"><b></b><span></span></div>'; el.querySelector('b').textContent = u.e;
+      el.innerHTML = avHtml(u) + '<div class="mb"></div><div class="tp"><b></b><span></span></div>'; el.querySelector('b').textContent = u.e;
       el.onclick = function (ev) { ev.stopPropagation(); el.classList.toggle('sh'); };
       mk = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([lp[2], lp[1]]).addTo(m); AM.mkm[k] = mk;
     } else mk.setLngLat([lp[2], lp[1]]);
-    var me = mk.getElement(); me.classList.toggle('on', !!live); me.querySelector('span:last-child').innerHTML = sub;
+    var me = mk.getElement(); me.classList.toggle('on', !!live); me.querySelector('.tp span').innerHTML = sub; var mbd = me.querySelector('.mb'); mbd.hidden = !!live; mbd.textContent = live ? '' : L('Offline') + ' · ' + offAgo(u.t || lp[0]);
   });
   Object.keys(AM.mkm).forEach(function (k) { if (!keep[k]) { AM.mkm[k].remove(); delete AM.mkm[k]; } });
   m.getSource('trl').setData({ type: 'FeatureCollection', features: lines }); m.getSource('dts').setData({ type: 'FeatureCollection', features: dots }); m.getSource('pps').setData({ type: 'FeatureCollection', features: pps });
