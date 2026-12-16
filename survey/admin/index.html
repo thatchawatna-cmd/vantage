@@ -157,6 +157,7 @@ th{font-size:12px;letter-spacing:.2px}
 .lng{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:rgba(255,255,255,.05)}
 .lng button{border:0;background:transparent;color:var(--sub);font:600 11px Montserrat,sans-serif;letter-spacing:.8px;padding:0 11px;height:30px;cursor:pointer}
 .lng button.on{background:linear-gradient(135deg,var(--cy),var(--bl));color:#fff}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;flex-wrap:wrap}.trow .tabs{margin:0}
 .tabs{display:flex;gap:4px;margin:0 0 12px;padding:4px;border:1px solid var(--line);border-radius:999px;width:max-content;max-width:100%;overflow:auto;background:rgba(255,255,255,.04)}
 .tabs button{border:0;background:transparent;color:var(--sub);font:600 13px Anuphan,Montserrat,sans-serif;padding:0 18px;height:34px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .tabs button.on{background:rgba(53,208,255,.16);color:#fff;box-shadow:inset 0 0 0 1px rgba(53,208,255,.45)}
@@ -183,10 +184,10 @@ th{font-size:12px;letter-spacing:.2px}
 .mk2{position:relative;cursor:pointer;z-index:1}.mk2:hover,.mk2.sh{z-index:9}.mk2 .av{width:40px;height:40px;font-size:16px;border:2px solid #0B1530;box-shadow:0 0 0 1.5px rgba(169,184,216,.5),0 4px 12px rgba(0,0,0,.5);opacity:.6}
 .mk2.on .av{box-shadow:0 0 0 2.5px #2fd46b,0 0 0 6px rgba(47,212,107,.22),0 4px 12px rgba(0,0,0,.5);opacity:1}
 .mk2.on:after{content:'';position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#2fd46b;border:2px solid #0B1530}
-.bch{display:flex;flex-wrap:wrap;gap:6px}
-.bc{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px 0 5px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--sub);font:600 11.5px Anuphan,sans-serif;cursor:pointer;opacity:.7;transition:opacity .15s,border-color .15s}
-.bc img{width:24px;height:24px;border-radius:7px;background:#fff;object-fit:contain;padding:1px;filter:grayscale(1);transition:filter .15s}
-.bc:hover{opacity:1}.bc.on{opacity:1;color:var(--ink);border-color:var(--bc,#35D0FF);background:rgba(255,255,255,.09);box-shadow:0 0 0 1px var(--bc,#35D0FF) inset}.bc.on img{filter:none}
+.bch{display:flex;gap:7px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}.bch[hidden]{display:none}
+.bc{position:relative;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;opacity:.62;transition:opacity .15s,border-color .15s,transform .15s}
+.bc img{width:30px;height:30px;border-radius:8px;background:#fff;object-fit:contain;padding:2px;filter:grayscale(1);transition:filter .15s}
+.bc:hover{opacity:1;transform:translateY(-1px)}.bc.on{opacity:1;border-color:var(--bc,#35D0FF);background:rgba(255,255,255,.1);box-shadow:0 0 0 1px var(--bc,#35D0FF) inset,0 4px 14px rgba(0,0,0,.35)}.bc.on img{filter:none}
 .mk2 .mb{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);padding:2px 9px;border-radius:999px;background:rgba(15,27,61,.92);border:1px solid var(--line);font:600 10.5px Montserrat,sans-serif;color:#A9B8D8;white-space:nowrap;pointer-events:none}.mk2 .mb[hidden]{display:none}
 .mk2 .tp{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translate(-50%,4px);min-width:max-content;max-width:300px;padding:8px 13px;border-radius:14px;background:#0F1B3D;border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.45);font-size:12px;line-height:1.45;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;text-align:left}
 .mk2 .tp b{display:block;font:600 13px Anuphan,sans-serif}.mk2 .tp span{color:var(--sub)}.mk2:hover .tp,.mk2.sh .tp{opacity:1;transform:translate(-50%,0)}
@@ -235,7 +236,7 @@ th{font-size:12px;letter-spacing:.2px}
 <div class="olp" id="olp" hidden></div></header>
 <div class="c" id="msg"><span class="m">กำลังโหลด…</span></div>
 <div id="dash" hidden>
- <nav class="tabs" id="tabs"><button type="button" data-tab="ov" class="on">Overview</button><button type="button" data-tab="map">Team map</button><button type="button" data-tab="an">Analytics</button><button type="button" data-tab="pins">Pins</button></nav>
+ <div class="trow"><nav class="tabs" id="tabs"><button type="button" data-tab="ov" class="on">Overview</button><button type="button" data-tab="map">Team map</button><button type="button" data-tab="an">Analytics</button><button type="button" data-tab="pins">Pins</button></nav><div class="bch" id="bch" hidden></div></div>
  <div class="gf" id="gf"><div class="sg" id="rg"><button type="button" data-r="0" class="on">All</button><button type="button" data-r="1">Today</button><button type="button" data-r="7">7 days</button><button type="button" data-r="30">30 days</button></div><select id="fb"></select><select id="ft"></select><input id="fd" type="date" title="From date"><input id="fe" type="date" title="To date"><label class="m"><input type="checkbox" id="fx"> Include test data</label></div>
  <section data-pane="ov">
   <div class="kp" id="kp"></div>
@@ -255,7 +256,7 @@ th{font-size:12px;letter-spacing:.2px}
  </section>
  <section data-pane="map" hidden>
   <div class="mpw">
-   <div class="mside"><div class="mh2"><div class="bch" id="bch"></div><span class="m" id="mcnt"></span></div><div class="mu" id="mu"></div></div>
+   <div class="mside"><div class="mh2"><span class="m" id="mcnt"></span></div><div class="mu" id="mu"></div></div>
    <div class="mmap" id="mmap"><div id="mmsg"></div></div>
   </div>
  </section>
@@ -378,7 +379,7 @@ function init() {
   var t0 = ''; try { t0 = sessionStorage.getItem('vsa_tab') || ''; } catch (e) {} if (t0 && t0 !== 'ov') setTab(t0);
 }
 function setTab(t) {
-  TAB = t; $('gf').hidden = t === 'map'; [].forEach.call(document.querySelectorAll('[data-pane]'), function (p) { p.hidden = p.getAttribute('data-pane') !== t; });
+  TAB = t; $('gf').hidden = t === 'map'; $('bch').hidden = t !== 'map'; if (t === 'map') brandLoad(); [].forEach.call(document.querySelectorAll('[data-pane]'), function (p) { p.hidden = p.getAttribute('data-pane') !== t; });
   [].forEach.call($('tabs').children, function (b) { b.className = b.getAttribute('data-tab') === t ? 'on' : ''; });
   try { sessionStorage.setItem('vsa_tab', t); } catch (e) {}
   if (t === 'map') mapOpen(); if (t === 'pins') fitPins(); window.scrollTo(0, 0);
@@ -669,8 +670,24 @@ function drawAn(all) {
 var AM = { brands: {}, bd: null, man: {},  m: null, d: null, sel: {}, mkm: {}, mk: [], ready: false, fit: true };
 var PAL = ['#35D0FF', '#FFB84D', '#B28DFF', '#FF6B8B', '#5CF2A8', '#FFE066', '#4DA3FF', '#FF8F5C', '#7EE8E8', '#D9A0FF'], BCOLS = { cj: '#fddb01', lw: '#1c4f9c', td: '#ff1000', bc: '#e0007f', lg: '#35c61a', lt: '#00beb1', mx: '#00a34b' };
 // ===== หมุดแบรนด์คู่แข่งบน Team map (ติ๊กถึงแสดง · ค่าเริ่มต้นไม่ติ๊ก) =====
+function brandOrder() {
+  var rest = Object.keys(BN).filter(function (k) { return k !== 'cj' && k !== 'lw'; }), c = AM.cnt || {};
+  rest.sort(function (a, b) { return (c[b] || 0) - (c[a] || 0); });
+  return ['cj', 'lw'].concat(rest);
+}
+function brandLoad(cb) {   // ดึงข้อมูลแบรนด์ครั้งเดียว (ใช้เรียงตามจำนวนสาขา + วาดหมุด)
+  if (AM.bd) { if (cb) cb(); return; }
+  if (AM.bdBusy) return; AM.bdBusy = 1;
+  post({ act: 'map' }).then(function (x) {
+    AM.bdBusy = 0; if (!x || !x.ok) return;
+    var f = [], cnt = {}; (x.b || []).forEach(function (g) { cnt[g.k] = (g.r || []).length; (g.r || []).forEach(function (r) { f.push({ type: 'Feature', properties: { k: g.k, n: r[2] }, geometry: { type: 'Point', coordinates: [r[1], r[0]] } }); }); });
+    AM.cnt = cnt; AM.bd = { type: 'FeatureCollection', features: f }; brandChips();
+    if (AM.m && AM.ready && AM.m.getSource('brs')) AM.m.getSource('brs').setData(AM.bd);
+    if (cb) cb();
+  }).catch(function () { AM.bdBusy = 0; });
+}
 function brandChips() {
-  $('bch').innerHTML = Object.keys(BN).map(function (k) { return '<button type="button" class="bc' + (AM.brands[k] ? ' on' : '') + '" data-k="' + k + '" style="--bc:' + BCOLS[k] + '" aria-pressed="' + !!AM.brands[k] + '"><img alt="" src="' + (LGO[k] || '') + '"><span>' + esc(BN[k]) + '</span></button>'; }).join('');
+  $('bch').innerHTML = brandOrder().map(function (k) { return '<button type="button" class="bc' + (AM.brands[k] ? ' on' : '') + '" data-k="' + k + '" style="--bc:' + BCOLS[k] + '" aria-pressed="' + !!AM.brands[k] + '" title="' + esc(BN[k]) + (AM.cnt && AM.cnt[k] != null ? ' · ' + AM.cnt[k].toLocaleString() : '') + '" aria-label="' + esc(BN[k]) + '"><img alt="" src="' + (LGO[k] || '') + '"></button>'; }).join('');
   [].forEach.call($('bch').children, function (b) { b.onclick = function () { var k = b.getAttribute('data-k'); AM.brands[k] = !AM.brands[k]; brandChips(); brandApply(); }; });
 }
 function brandImg(k, done) {
@@ -686,13 +703,7 @@ function brandApply() {
   if (!m || !AM.ready || !m.getLayer('brd')) return;
   m.setFilter('brd', on.length ? ['in', ['get', 'k'], ['literal', on]] : ['==', ['get', 'k'], '__none']);
   if (!on.length) return;
-  if (AM.bd) { m.getSource('brs').setData(AM.bd); return; }
-  if (AM.bdBusy) return; AM.bdBusy = 1; $('mmsg').textContent = L('Loading…'); AM.live = false;
-  post({ act: 'map' }).then(function (x) {
-    AM.bdBusy = 0; if (!x || !x.ok) { $('mmsg').textContent = (x && x.error) || L('Could not load'); return; }
-    var f = []; (x.b || []).forEach(function (g) { (g.r || []).forEach(function (r) { f.push({ type: 'Feature', properties: { k: g.k, n: r[2] }, geometry: { type: 'Point', coordinates: [r[1], r[0]] } }); }); });
-    AM.bd = { type: 'FeatureCollection', features: f }; m.getSource('brs').setData(AM.bd); AM.live = true; liveTick();
-  }).catch(function () { AM.bdBusy = 0; $('mmsg').textContent = L('Connection failed'); });
+  if (AM.bd) m.getSource('brs').setData(AM.bd); else brandLoad();
 }
 function brandInit(m) {
   m.addSource('brs', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
