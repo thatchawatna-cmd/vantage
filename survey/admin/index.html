@@ -157,6 +157,19 @@ th{font-size:12px;letter-spacing:.2px}
 .lng{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:rgba(255,255,255,.05)}
 .lng button{border:0;background:transparent;color:var(--sub);font:600 11px Montserrat,sans-serif;letter-spacing:.8px;padding:0 11px;height:30px;cursor:pointer}
 .lng button.on{background:linear-gradient(135deg,var(--cy),var(--bl));color:#fff}
+.mh2{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative}
+.tmw{position:relative}
+.tmb{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:600 12.5px Anuphan,sans-serif;cursor:pointer;transition:border-color .15s,background .15s}
+.tmb:hover,.tmb[aria-expanded=true]{border-color:#35D0FF;background:rgba(53,208,255,.1)}
+.tmb i{width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.7;transition:transform .2s}.tmb[aria-expanded=true] i{transform:rotate(-135deg) translateY(-1px)}
+.tmp{position:absolute;z-index:30;top:44px;left:0;min-width:240px;max-height:340px;overflow:auto;padding:6px;border-radius:16px;border:1px solid var(--line);background:rgba(14,22,44,.96);backdrop-filter:blur(14px);box-shadow:0 18px 40px rgba(0,0,0,.5);animation:tmin .16s ease-out}
+.tmp[hidden]{display:none}@keyframes tmin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.tmo{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:11px;background:transparent;color:var(--ink);font:600 12.5px Anuphan,sans-serif;text-align:left;cursor:pointer}
+.tmo:hover{background:rgba(255,255,255,.07)}
+.tmo .cb{flex:none;width:18px;height:18px;border-radius:6px;border:1.5px solid rgba(255,255,255,.35);display:grid;place-items:center;transition:all .15s}
+.tmo.on .cb{background:#35D0FF;border-color:#35D0FF}.tmo.on .cb::after{content:'';width:5px;height:9px;border:solid #06121f;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.tmo small{margin-left:auto;color:var(--sub);font-weight:600}
+.tmo.all{border-bottom:1px solid var(--line);border-radius:11px 11px 0 0;margin-bottom:4px}
 .trow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;flex-wrap:wrap}.trow .tabs{margin:0}
 .tabs{display:flex;gap:4px;margin:0 0 12px;padding:4px;border:1px solid var(--line);border-radius:999px;width:max-content;max-width:100%;overflow:auto;background:rgba(255,255,255,.04)}
 .tabs button{border:0;background:transparent;color:var(--sub);font:600 13px Anuphan,Montserrat,sans-serif;padding:0 18px;height:34px;border-radius:999px;cursor:pointer;white-space:nowrap}
@@ -256,7 +269,7 @@ th{font-size:12px;letter-spacing:.2px}
  </section>
  <section data-pane="map" hidden>
   <div class="mpw">
-   <div class="mside"><div class="mh2"><span class="m" id="mcnt"></span></div><div class="mu" id="mu"></div></div>
+   <div class="mside"><div class="mh2"><div class="tmw"><button type="button" class="tmb" id="tmb" aria-haspopup="true" aria-expanded="false"><span id="tmt">All teams</span><i></i></button><div class="tmp" id="tmp" hidden></div></div><span class="m" id="mcnt"></span></div><div class="mu" id="mu"></div></div>
    <div class="mmap" id="mmap"><div id="mmsg"></div></div>
   </div>
  </section>
@@ -291,7 +304,7 @@ var LGO = {"lw": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABHCAYAAACk
 var LANG = 'en'; try { LANG = localStorage.getItem('vsa_lang') || 'en'; } catch (e) {}
 var TH = {
   'Overview': 'ภาพรวม', 'Team map': 'แผนที่ทีม', 'Analytics': 'วิเคราะห์', 'Pins': 'หมุด', 'All': 'ทั้งหมด', 'Today': 'วันนี้', '7 days': '7 วัน', '30 days': '30 วัน',
-  'Brand: All': 'แบรนด์: ทั้งหมด', 'Team: All': 'ทีม: ทั้งหมด', 'Unassigned': 'ไม่ระบุทีม', 'Include test data': 'รวมข้อมูลจำลอง', 'From date': 'ตั้งแต่วันที่', 'To date': 'ถึงวันที่',
+  'Brand: All': 'แบรนด์: ทั้งหมด', 'Team: All': 'ทีม: ทั้งหมด', 'All teams': 'ทุกทีม', 'teams': 'ทีม', 'Unassigned': 'ไม่ระบุทีม', 'Include test data': 'รวมข้อมูลจำลอง', 'From date': 'ตั้งแต่วันที่', 'To date': 'ถึงวันที่',
   'Total pins': 'หมุดทั้งหมด', 'With media': 'มีสื่อ', 'No media': 'ไม่มีสื่อ', 'Install points': 'จุดติดตั้ง', 'Screens': 'จอ', 'Contributors': 'ผู้ส่งหมุด', 'Photos': 'รูปภาพ', 'Pending approval': 'รออนุมัติ', 'Approved': 'อนุมัติแล้ว', 'Rejected': 'ไม่อนุมัติ', 'Edited': 'แก้ไขแล้ว',
   'Pins per day': 'หมุดต่อวัน', 'last 14 days': '14 วันล่าสุด', 'By brand': 'แยกตามแบรนด์', 'By install point · media type': 'แยกตามจุดติดตั้ง · ประเภทสื่อ', 'Team summary': 'สรุปรายทีม', 'follows the filters above': 'ตามตัวกรองด้านบน',
   'new branches only · existing branches are verified automatically': 'เฉพาะสาขาใหม่ · สาขาเดิมยืนยันอัตโนมัติ', 'By team': 'แยกตามทีม', 'Top contributors': 'ผู้ส่งหมุดสูงสุด', 'Top 10': '10 อันดับ',
@@ -667,7 +680,7 @@ function drawAn(all) {
 }
 
 // ================= Team map =================
-var AM = { brands: {}, bd: null, man: {},  m: null, d: null, sel: {}, mkm: {}, mk: [], ready: false, fit: true };
+var AM = { teams: {}, brands: {}, bd: null, man: {},  m: null, d: null, sel: {}, mkm: {}, mk: [], ready: false, fit: true };
 var PAL = ['#35D0FF', '#FFB84D', '#B28DFF', '#FF6B8B', '#5CF2A8', '#FFE066', '#4DA3FF', '#FF8F5C', '#7EE8E8', '#D9A0FF'], BCOLS = { cj: '#fddb01', lw: '#1c4f9c', td: '#ff1000', bc: '#e0007f', lg: '#35c61a', lt: '#00beb1', mx: '#00a34b' };
 // ===== หมุดแบรนด์คู่แข่งบน Team map (ติ๊กถึงแสดง · ค่าเริ่มต้นไม่ติ๊ก) =====
 function brandOrder() {
@@ -779,11 +792,25 @@ function mapFetch(quiet) {
 // ระยะเวลาที่ออฟไลน์ (สั้นๆ): 5 นาที / 2 ชม. / 3 วัน
 function offAgo(t) { var m = Math.max(0, Math.round((Date.now() - t) / 6e4)); if (m < 1) return '<1 ' + L('min'); if (m < 60) return m + ' ' + L('min'); if (m < 1440) return Math.round(m / 60) + ' ' + L('h'); return Math.round(m / 1440) + ' ' + L('d'); }
 function dkm(pts) { var s = 0, r = Math.PI / 180; for (var i = 1; i < pts.length; i++) { var a = pts[i - 1], b = pts[i], x = (b[1] - a[1]) * r, y = (b[2] - a[2]) * r * Math.cos(a[1] * r), q = Math.sqrt(x * x + y * y) * 6371; s += q; } return s; }
+// ===== เลือกทีมบน Team map (ค่าเริ่มต้น = ทุกทีม · เลือกได้หลายทีม) =====
+function teamUi() {
+  var tl = AM.tl || {}, ks = Object.keys(tl).sort(function (a, b) { return a === '' ? 1 : b === '' ? -1 : a.localeCompare(b); }), sel = ks.filter(function (k) { return AM.teams[k]; }), tot = ks.reduce(function (n, k) { return n + tl[k]; }, 0);
+  $('tmt').textContent = !sel.length ? L('All teams') : sel.length === 1 ? (sel[0] || L('Unassigned')) : sel.length + ' ' + L('teams');
+  var h = '<button type="button" class="tmo all' + (!sel.length ? ' on' : '') + '" data-t="*"><span class="cb"></span>' + esc(L('All teams')) + '<small>' + tot + '</small></button>';
+  ks.forEach(function (k) { h += '<button type="button" class="tmo' + (AM.teams[k] ? ' on' : '') + '" data-t="' + esc(k) + '"><span class="cb"></span>' + esc(k || L('Unassigned')) + '<small>' + tl[k] + '</small></button>'; });
+  $('tmp').innerHTML = h;
+  [].forEach.call($('tmp').children, function (b) { b.onclick = function (ev) { ev.stopPropagation(); var t = b.getAttribute('data-t'); if (t === '*') AM.teams = {}; else { AM.teams[t] = !AM.teams[t]; if (!AM.teams[t]) delete AM.teams[t]; } AM.fit = true; mapDraw(); }; });
+}
+$('tmb').onclick = function (ev) { ev.stopPropagation(); var o = $('tmp').hidden; $('tmp').hidden = !o; $('tmb').setAttribute('aria-expanded', o); };
+document.addEventListener('click', function (ev) { if (!$('tmp').hidden && !ev.target.closest('.tmw')) { $('tmp').hidden = true; $('tmb').setAttribute('aria-expanded', false); } });
 function mapDraw() {
   var x = AM.d, m = AM.m; if (!x) return; var cut = Date.now() - 14 * 864e5, users = {};
   (x.reg || []).forEach(function (r) { users[r.e] = { e: r.e, team: r.team, pic: r.pic, on: r.on, t: r.t, pts: [] }; });
   Object.keys(x.tr || {}).forEach(function (k) { var u = users[k] || (users[k] = { e: k, team: '', pic: '', on: false, t: 0, pts: [] }); u.pts = x.tr[k].filter(function (a) { return a[0] >= cut; }).sort(function (a, b) { return a[0] - b[0]; }); });
   var list = Object.keys(users).map(function (k) { return users[k]; }).sort(function (a, b) { var la = a.pts.length ? a.pts[a.pts.length - 1][0] : 0, lb = b.pts.length ? b.pts[b.pts.length - 1][0] : 0; return (lb - la) || (b.on - a.on); });
+  var tl = {}; list.forEach(function (u) { var t = u.team || ''; tl[t] = (tl[t] || 0) + 1; }); AM.tl = tl; teamUi();
+  var ts = Object.keys(AM.teams).filter(function (t) { return AM.teams[t]; });
+  if (ts.length) list = list.filter(function (u) { return AM.teams[u.team || '']; });
   list.forEach(function (u, i) { u.c = PAL[i % PAL.length]; if (AM.sel[u.e] === undefined || (AM.sel[u.e] === false && u.pts.length && !AM.man[u.e])) AM.sel[u.e] = u.pts.length > 0; });
   $('mu').innerHTML = list.map(function (u) {
     var lp = u.pts.length ? u.pts[u.pts.length - 1] : null;
