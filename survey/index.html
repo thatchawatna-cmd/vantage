@@ -214,7 +214,7 @@ body.hasmap header{padding-right:84px}
 
 <script>
 // [r229] บังคับเวอร์ชันปัจจุบันเสมอ: ตรวจรหัสเวอร์ชัน (v.json) ทุกครั้งที่เปิดหน้า · ทุก 60 วิ · และทุกครั้งที่กลับมาเปิดแอป → ไม่ตรง = รีเฟรชเป็นเวอร์ชันใหม่ทันที (กำลังส่งข้อมูลอยู่จะรอให้เสร็จก่อน ไม่ทำข้อมูลหาย)
-var BUILD = 'b20261216174233', BCK = 0;
+var BUILD = 'b20261216175353', BCK = 0;
 function vChk() {
   if (BUILD.indexOf('__') === 0 || BCK) return; BCK = 1;
   fetch('v.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
@@ -383,7 +383,16 @@ function bestFix(ok, bad) {
   wid = navigator.geolocation.watchPosition(function (p) { if (!best || p.coords.accuracy < best.coords.accuracy) best = p; if (p.coords.accuracy <= 25) fin(); }, function (e) { if (e && e.code === 1) { done = true; clearTimeout(tm); navigator.geolocation.clearWatch(wid); bad(e); } }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   tm = setTimeout(fin, 12000);
 }
+// [r231] อุ่นเครื่อง GPS ไว้ล่วงหน้า (ตอนหน้าเปิดอยู่เท่านั้น) → ถึงหน้าร้านกดการ์ด 2 ล็อกตำแหน่งได้ทันทีถ้าสัญญาณแม่นแล้ว · พับจอ/สลับแอปจะหยุดเพื่อประหยัดแบตฯ
+var WM = { id: null, p: null };
+function warmGps() {
+  if (!navigator.geolocation || WM.id !== null || document.hidden) return;
+  try { WM.id = navigator.geolocation.watchPosition(function (p) { WM.p = p; gpTick(p); }, function () {}, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 }); } catch (e) {}
+}
+function warmStop() { if (WM.id !== null) { try { navigator.geolocation.clearWatch(WM.id); } catch (e) {} WM.id = null; } }
+document.addEventListener('visibilitychange', function () { if (document.hidden) warmStop(); else if (LC && LC.ok) warmGps(); });
 function locStart(p) {
+  warmGps();
   LC.ok = true; var lp = locSend(p, true, true); try { localStorage.setItem('vsv_loc2', '1'); } catch (e) {}
   if (!window._loc) { window._loc = setInterval(locPoll, 15e3); document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - LC.t > 15e3) locPoll(); }); }
   if (!LC.started) { LC.started = 1; var st = function () { mpWarm(); setTimeout(quickStart, 200); }; Promise.resolve(lp).then(st, st); }   // รอเซิร์ฟเวอร์บันทึกการยืนยันตำแหน่งก่อน แล้วค่อยโหลดแผนที่/งานของฉัน
@@ -395,7 +404,7 @@ function locGate() {
   var show = function () { o.hidden = false; document.body.style.overflow = 'hidden'; st.textContent = ''; b.disabled = false; b.textContent = 'อนุญาตและเชื่อมต่อตำแหน่ง'; };
   var go = function (silent) {
     if (!silent) { b.disabled = true; st.style.color = 'var(--sub)'; st.textContent = 'กำลังหาตำแหน่ง…'; }
-    var fail = function (e) { show(); b.textContent = 'ลองใหม่'; st.style.color = 'var(--er)'; st.textContent = e && e.code === 1 ? 'ตำแหน่งถูกบล็อก — เปิดสิทธิ์ตำแหน่งของเว็บนี้ในการตั้งค่าเบราว์เซอร์ แล้วกดลองใหม่' : 'ยังหาตำแหน่งไม่ได้ — ออกไปที่โล่งแล้วกดลองใหม่'; };
+    var fail = function (e) { show(); b.textContent = 'ลองใหม่'; st.style.color = 'var(--er)'; st.textContent = e && e.code === 1 ? 'ตำแหน่งถูกบล็อก — Chrome: แตะไอคอนแม่กุญแจข้างชื่อเว็บ → สิทธิ์ → ตำแหน่ง → อนุญาต · iPhone: การตั้งค่า → ความเป็นส่วนตัว → บริการหาตำแหน่ง → Safari → ขณะใช้แอป · แล้วกดลองใหม่' : 'ยังหาตำแหน่งไม่ได้ — ออกไปที่โล่งแล้วกดลองใหม่'; };
     var okp = function (p) { o.hidden = true; document.body.style.overflow = ''; locStart(p); setTimeout(function () { bestFix(function (q) { locSend(q, true); }, function () {}); }, 800); };   // [r225] ได้ตำแหน่งแรก (เร็ว) → เข้าใช้งาน/ส่งให้ Team map ทันที แล้วค่อยปรับให้แม่นภายหลัง
     navigator.geolocation.getCurrentPosition(okp, function (e) { if (e && e.code === 1) { fail(e); return; } bestFix(okp, fail); }, { enableHighAccuracy: false, timeout: 5000, maximumAge: 120000 });
   };
@@ -629,6 +638,13 @@ window.addEventListener('load', function () {
 var GP = { id: null, t: 0, best: null };
 var POS_TTL = 300000; // ตำแหน่งใช้ได้ 5 นาที หลังจากนั้นต้องกดใช้ตำแหน่งใหม่ที่หน้าร้าน
 function gpStop() { if (GP.id !== null) { navigator.geolocation.clearWatch(GP.id); GP.id = null; } clearTimeout(GP.t); $('gps').disabled = false; $('gps').textContent = '📍 ยืนอยู่หน้าร้าน · กดใช้ตำแหน่งปัจจุบัน'; }
+// [r231] อัปเดตความแม่นยำระหว่างหาตำแหน่ง — ใช้ร่วมกันทั้งตัวหาตำแหน่งของการ์ด 2 และตัวอุ่น GPS (ได้ผลเร็วที่สุดจากทั้งสองทาง)
+function gpTick(p) {
+  if (GP.id === null) return;
+    if (!GP.best || p.coords.accuracy < GP.best.coords.accuracy) GP.best = p;
+    var ac = Math.round(GP.best.coords.accuracy); $('gm').className = 'm'; $('gm').style.color = ac <= 50 ? '#FFD36B' : ''; $('gm').textContent = 'กำลังหาตำแหน่ง… ความแม่นยำตอนนี้ ±' + ac + ' ม. (ต้อง ≤30 ม.)';
+    if (GP.best.coords.accuracy <= 30) gpDone();
+}
 function gpDone() {
   var b = GP.best; gpStop();
   if (b && b.coords.accuracy <= 30) { setPos(b.coords.latitude, b.coords.longitude, b.coords.accuracy, 'ล็อกตำแหน่งแล้ว (แม่นยำ ±' + Math.round(b.coords.accuracy) + ' ม.)'); $('gps').textContent = '📍 ถ่ายตำแหน่งใหม่'; if (S.sess) api({ act: 'loc', sess: S.sess, lat: b.coords.latitude, lng: b.coords.longitude, acc: b.coords.accuracy, first: 1 }).catch(function () {}); }   // [r230] กดการ์ด 2 ที่หน้าร้าน = ยืนยันตำแหน่งให้ระบบด้วย
@@ -637,13 +653,11 @@ function gpDone() {
 $('gps').onclick = function () {
   if (!navigator.geolocation) return posErr('เครื่องนี้ไม่รองรับ GPS');
   if (GP.id !== null) { gpStop(); posErr('ยกเลิกการหาตำแหน่งแล้ว — กดใหม่เมื่อพร้อม'); return; }
-  gpStop(); GP.best = null; S.lat = S.lng = null; chk(); $('gps').textContent = '✕ ยกเลิกการหาตำแหน่ง';
+  // [r231] มีตำแหน่งอุ่นไว้ (≤15 วิ และแม่น ≤30 ม.) → ล็อกทันที ไม่ต้องรอ
+  var wp = WM.p; if (wp && Date.now() - wp.timestamp <= 15000 && wp.coords.accuracy <= 30) { gpStop(); GP.best = wp; gpDone(); return; }
+  gpStop(); GP.best = (wp && Date.now() - wp.timestamp <= 30000) ? wp : null; S.lat = S.lng = null; chk(); $('gps').textContent = '✕ ยกเลิกการหาตำแหน่ง';
   $('gm').className = 'm'; $('gm').textContent = 'กำลังหาตำแหน่ง… (ยืนนิ่ง ๆ สักครู่)';
-  GP.id = navigator.geolocation.watchPosition(function (p) {
-    if (!GP.best || p.coords.accuracy < GP.best.coords.accuracy) GP.best = p;
-    var ac = Math.round(GP.best.coords.accuracy); $('gm').className = 'm'; $('gm').style.color = ac <= 50 ? '#FFD36B' : ''; $('gm').textContent = 'กำลังหาตำแหน่ง… ความแม่นยำตอนนี้ ±' + ac + ' ม. (ต้อง ≤30 ม.)';
-    if (GP.best.coords.accuracy <= 30) gpDone();
-  }, function (e) {
+  GP.id = navigator.geolocation.watchPosition(gpTick, function (e) {
     gpStop(); posErr(e && e.code === 1 ? 'ไม่ได้รับอนุญาตใช้ตำแหน่ง — เปิดสิทธิ์ตำแหน่งให้เบราว์เซอร์ แล้วกดใหม่' : 'หาตำแหน่งไม่ได้ — ตรวจว่าเปิด GPS แล้วกดใหม่');
   }, { enableHighAccuracy: true, maximumAge: 0, timeout: 25000 });
   GP.t = setTimeout(gpDone, 25000);
