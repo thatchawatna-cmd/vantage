@@ -213,6 +213,23 @@ body.hasmap header{padding-right:84px}
 <div class="bar" id="bar"><div><div class="st" id="st" role="status" aria-live="polite"></div><button class="btn go" id="go" type="button" disabled>ส่งหมุด</button></div></div>
 
 <script>
+// [r229] บังคับเวอร์ชันปัจจุบันเสมอ: ตรวจรหัสเวอร์ชัน (v.json) ทุกครั้งที่เปิดหน้า · ทุก 60 วิ · และทุกครั้งที่กลับมาเปิดแอป → ไม่ตรง = รีเฟรชเป็นเวอร์ชันใหม่ทันที (กำลังส่งข้อมูลอยู่จะรอให้เสร็จก่อน ไม่ทำข้อมูลหาย)
+var BUILD = 'b20261216173203', BCK = 0;
+function vChk() {
+  if (BUILD.indexOf('__') === 0 || BCK) return; BCK = 1;
+  fetch('v.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+    BCK = 0; if (!j || !j.b || j.b === BUILD) return;
+    var n = 0; try { n = Number(sessionStorage.getItem('vsv_rl') || 0); } catch (e) {}
+    if (n >= 3) return;   // กันรีเฟรชวนลูปถ้าแคชเครือข่ายยังเป็นของเก่า
+    var go = function () { try { sessionStorage.setItem('vsv_rl', String(n + 1)); } catch (e) {} location.replace(location.pathname + '?v=' + j.b + location.hash); };
+    var busy = function () { try { return S.busy || (S.photos && S.photos.length > 0); } catch (e) { return false; } };
+    if (!busy()) { go(); return; }
+    var bn = document.getElementById('vbn'); if (!bn) { bn = document.createElement('div'); bn.id = 'vbn'; bn.textContent = 'มีเวอร์ชันใหม่ — จะอัปเดตให้อัตโนมัติหลังส่งเสร็จ (แตะเพื่ออัปเดตตอนนี้)'; bn.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99999;padding:10px 12px;border-radius:12px;background:#0A63E8;color:#fff;font:600 13px Anuphan,sans-serif;text-align:center'; bn.onclick = go; document.body.appendChild(bn); }
+    var t = setInterval(function () { if (!busy()) { clearInterval(t); go(); } }, 3000);
+  }).catch(function () { BCK = 0; });
+}
+try { if (location.search.indexOf('v=') < 0) sessionStorage.removeItem('vsv_rl'); } catch (e) {}
+vChk(); setInterval(vChk, 60000); document.addEventListener('visibilitychange', function () { if (!document.hidden) vChk(); });
 // ค่าตั้ง (ไม่ใช่ความลับ: Client ID ของ Google Sign-In + ลิงก์ API) — ใส่หลังสร้างตามคู่มือ survey-app/README.md
 var CFG = { CLIENT_ID: '1081862038809-ohmjh8k4cmp378am0f1k4v3cu8i66469.apps.googleusercontent.com', API: 'https://script.google.com/macros/s/AKfycbxXE8eBH8ampX05W3IoQOY7618Bayoqy0sZqz_BLCCu46_Yr92hR_z4kxBueXqdaWl2cg/exec' };
 var V = { brands: [{k:'cj',n:'CJ MORE'},{k:'lw',n:'LAWSON 108'},{k:'td',n:'Tops Daily'},{k:'bc',n:'Big C Mini'},{k:'lg',n:'Lemon Green Mart'},{k:'lt',n:"Lotus's Go Fresh"},{k:'mx',n:'Max Mart'}], max: 3 };
