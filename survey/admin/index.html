@@ -974,7 +974,7 @@ function mapDraw() {
   var keep = {};
   var tm = function (t) { return new Date(t).toLocaleString(LC(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Bangkok' }); };
   list.forEach(function (u) {
-    if (!AM.sel[u.e] || !u.pts.length) return;
+    if (!AM.sel[u.e] || !u.pts.length || (AM.rt.u && AM.rt.u !== u.e)) return;   // [r224] ดูเส้นวิ่งของใคร = แสดงเฉพาะคนนั้น · กดซ้ำยกเลิก = กลับมาแสดงหมุดทุกคนเหมือนเดิม
     ext([u.pts[u.pts.length - 1][2], u.pts[u.pts.length - 1][1]]);
     var lp = u.pts[u.pts.length - 1], live = !!u.on, k = u.e; keep[k] = 1;
     var mk = AM.mkm[k], sub = esc((u.team || L('Unassigned')) + ' · ' + (live ? L('Online') : L('Offline for') + ' ' + offAgo(u.t || lp[0])) + ' · ' + L('location') + ' ' + ago(lp[0]) + ' · ±' + lp[3] + ' m');
