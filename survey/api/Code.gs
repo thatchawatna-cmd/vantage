@@ -30,6 +30,7 @@ function doPost(e) {
     if (p.act === 'map') return out_(map_(p));
     if (p.act === 'mine') return out_(mine_(p));
     if (p.act === 'review') return out_(review_(p));
+    if (p.act === 'edit') return out_(edit_(p));
     if (p.act === 'ping') return out_(ping_(p));
     if (p.act === 'online') { var oa = chkSess_(p.sess).email; if (admins_().indexOf(oa) < 0) throw new Error('บัญชีนี้ไม่มีสิทธิ์ Super Admin'); return out_({ ok: true, on: presence_() }); }
     if (p.act === 'isadmin') { var ie = chkSess_(p.sess).email; return out_({ ok: true, admin: admins_().indexOf(ie) >= 0 }); }
@@ -227,13 +228,13 @@ function ptsTxt_(p) {
   var a = ptsOf_(p); if (!a.length) return '';
   var c = ptcOf_(p);
   var t = a.map(function (n) { return n + ' ' + (n === 'POS' ? c[n].s + ' จอ' : c[n].p + ' จุด/' + c[n].s + ' จอ'); }).join(', ');
-  var o = String(p.ptother || '').replace(/s+/g, ' ').trim().slice(0, 60);
+  var o = String(p.ptother || '').replace(/\s+/g, ' ').trim().slice(0, 60);
   return 'จุดติดตั้ง: ' + t + (o ? ' (อื่นๆ: ' + o + ')' : '') + ' · ';
 }
 
 // หมายเหตุรวม: สรุปจุดติดตั้ง/ไม่พบสื่อ + Remark ที่พิมพ์
 function noteOf_(p) {
-  var rm = String(p.note || '').replace(/s+/g, ' ').trim().slice(0, 400);
+  var rm = String(p.note || '').replace(/\s+/g, ' ').trim().slice(0, 400);
   var mt = mtOf_(p);
   var h = p.media === false ? 'ไม่พบสื่อ' : [mt.length ? 'ประเภท: ' + mt.join(', ') : '', ptsTxt_(p).replace(/ · $/, '')].filter(Boolean).join(' · ');
   return h && rm ? h + ' · Remark: ' + rm : (h || rm);
@@ -242,7 +243,8 @@ function noteOf_(p) {
 // ประเภทสื่อ: Multimedia (ภาพและเสียง) / Radio (เสียงอย่างเดียว)
 function mtOf_(p) {
   if (p.media !== true || !Array.isArray(p.mt)) return [];
-  return ['Multimedia', 'Radio'].filter(function (x) { return p.mt.indexOf(x) >= 0; });
+  var one = p.mt.filter(function (x) { return x === 'Multimedia' || x === 'Radio'; })[0];   // [r195] เลือกได้อย่างเดียว
+  return one ? [one] : [];
 }
 
 // ===== Super Admin: ดูภาพรวมหมุดทั้งหมด (อ่านอย่างเดียว) =====
@@ -254,7 +256,7 @@ function admin_(p) {
   var db = it.hasNext() ? JSON.parse(it.next().getBlob().getDataAsString('UTF-8')) : { pins: [] };
   var pins = (db.pins || []).map(function (x) {
     return { id: x.id, k: x.k, lat: x.lat, lng: x.lng, acc: x.acc, media: x.media, pts: x.pts || [], ptc: x.ptc || {}, mt: x.mt || [],
-      name: x.name || '', note: x.note || '', test: !!x.test, by: x.by, at: x.at, team: x.team || '', nph: (x.ph || []).length, ph: x.ph || [] };
+      name: x.name || '', note: x.note || '', test: !!x.test, by: x.by, at: x.at, team: x.team || '', nph: (x.ph || []).length, ph: x.ph || [], ed: x.ed || null };
   });
   // [r185] nw (สาขาใหม่?) คำนวณครั้งเดียวต่อหมุดแล้วแคช 1 ชม. → ไม่ต้องอ่าน comp_base.json ก้อนใหญ่ทุกครั้งที่เปิดหน้า
   try {
@@ -383,6 +385,29 @@ function photo_(p) {
   if (!pin || !pin.ph || !pin.ph[i]) throw new Error('ไม่พบรูป');
   return { ok: true, img: 'data:image/jpeg;base64,' + Utilities.base64Encode(DriveApp.getFileById(pin.ph[i]).getBlob().getBytes()) };
 }
+// [r195] Super Admin (ทั้ง 2 คน) แก้ข้อมูลหมุดที่ทีมส่งมาได้ · ตำแหน่ง/รูป/ผู้ส่ง/เวลาส่ง ไม่เปลี่ยน · บันทึก ed = ผู้แก้+เวลา
+function edit_(p) {
+  var me = adminChk_(p), id = String(p.id || '').replace(/[^\w-]/g, '');
+  if (!id) throw new Error('ข้อมูลไม่ถูกต้อง');
+  var name = String(p.name || '').replace(/\s+/g, ' ').trim().slice(0, 80); if (!name) throw new Error('กรุณากรอกชื่อสาขา');
+  var k = String(p.k || ''), team = String(p.team || '');
+  var lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    var folder = DriveApp.getFolderById(prop_('FOLDER_ID')), it = folder.getFilesByName(FILE); if (!it.hasNext()) throw new Error('ไม่พบข้อมูล');
+    var f = it.next(), db = JSON.parse(f.getBlob().getDataAsString('UTF-8')), pins = db.pins || [], pin = pins.filter(function (x) { return x.id === id; })[0];
+    if (!pin) throw new Error('ไม่พบหมุดนี้');
+    if (BRANDS[k]) pin.k = k;
+    if (TEAMS.indexOf(team) >= 0) pin.team = team;
+    var q = { media: p.media === false ? false : (p.media === true ? true : pin.media), mt: p.mt, pts: p.pts, cnt: p.cnt, ptother: p.ptother, note: p.note };
+    if (q.media === true && !mtOf_(q).length) throw new Error('เลือกประเภทสื่อ (Multimedia หรือ Radio) ก่อน');
+    pin.media = q.media; pin.pts = ptsOf_(q); pin.ptc = ptcOf_(q); pin.mt = mtOf_(q); pin.name = name; pin.note = noteOf_(q);
+    pin.ed = { by: me.email, at: new Date().toISOString() };
+    var txt = JSON.stringify({ pins: pins, upd: new Date().toISOString() }); f.setContent(txt);
+    try { var C = CacheService.getScriptCache(); C.remove('adm_nw'); } catch (e2) {}
+    return { ok: true, pin: { id: pin.id, k: pin.k, team: pin.team || '', media: pin.media, pts: pin.pts || [], ptc: pin.ptc || {}, mt: pin.mt || [], name: pin.name, note: pin.note || '', ed: pin.ed } };
+  } finally { lock.releaseLock(); }
+}
+
 function review_(p) {
   var me = adminChk_(p); if (approvers_().indexOf(me.email) < 0) throw new Error('บัญชีนี้ดูได้อย่างเดียว — เฉพาะผู้อนุมัติที่กำหนดเท่านั้นที่กด ผ่าน/ไม่ผ่านได้');
   var  id = String(p.id || '').replace(/[^\w-]/g, ''), r = String(p.r || '');

@@ -108,6 +108,43 @@ th{font-size:12px;letter-spacing:.2px}
 ::-webkit-scrollbar-thumb:hover{background:rgba(53,208,255,.55);background-clip:padding-box;border:2px solid transparent}
 ::-webkit-scrollbar-button{display:none;width:0;height:0}
 ::-webkit-scrollbar-corner{background:transparent}
+
+/* ===== r195 Pins table + edit ===== */
+.tg{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:999px;font:600 11px Montserrat,Anuphan,sans-serif;border:1px solid var(--line);color:var(--sub);white-space:nowrap;background:rgba(255,255,255,.04)}
+.tg.ok{color:#5CF2A8;border-color:rgba(92,242,168,.4);background:rgba(92,242,168,.08)}
+.tg.am{color:#FFD27A;border-color:rgba(255,210,122,.5);background:rgba(255,210,122,.08)}
+.tg.er{color:#FF8B94;border-color:rgba(255,139,148,.45);background:rgba(255,139,148,.08)}
+.tg.ed{color:#BFEFFF;border-color:rgba(53,208,255,.4);background:rgba(53,208,255,.08)}
+.pins th{font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;padding:11px 10px;white-space:nowrap}
+.pins td{padding:10px 8px;vertical-align:middle}.pins th{padding-left:8px;padding-right:8px}
+.pins td.num,.pins th.num{text-align:right;font-variant-numeric:tabular-nums}
+.pins td.num{font:600 13.5px Montserrat,sans-serif}
+.pins td.dt b{display:block;font-weight:600;font-size:13px;white-space:nowrap}.pins td.dt span{color:var(--sub);font-size:11.5px}
+.pins td.br b{display:block;font-weight:600;font-size:13.5px}.pins td.br span{color:var(--sub);font-size:11.5px}
+.pins td.bn{white-space:nowrap;font-weight:600}
+.pins td.by{color:var(--sub);font-size:12.5px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dtl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:300px;min-width:150px;color:#CFE0FF;font-size:12.5px;line-height:1.45}
+.ac{display:flex;gap:6px;justify-content:flex-end;align-items:center}
+.ib{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);display:inline-grid;place-items:center;cursor:pointer;padding:0;text-decoration:none;transition:background .15s,border-color .15s,color .15s}
+.ib:hover{border-color:var(--cy);color:var(--cy);background:rgba(53,208,255,.1)}.ib svg{width:15px;height:15px}
+.ib.ap{width:auto;padding:0 12px;border-radius:999px;font:600 11.5px Montserrat,sans-serif;border-color:rgba(255,210,122,.55);color:#FFD27A;background:rgba(255,210,122,.08)}.ib.ap:hover{background:rgba(255,210,122,.18);color:#FFD27A;border-color:#FFD27A}
+.q{display:flex;flex-direction:column;gap:8px}.q>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;font-size:12.5px}
+.q>div span b{font-weight:600}.q>div span small{display:block;color:var(--sub);font-size:11.5px}
+.ef{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
+.ef .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px}
+.ef label.f1{display:block;font-size:11.5px;color:var(--sub);margin-bottom:10px}.ef label.f1 input,.ef label.f1 select,.ef label.f1 textarea{display:block;width:100%;margin-top:4px}
+.ef textarea{min-height:64px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);padding:8px 12px;font:14px Anuphan,sans-serif;resize:vertical}
+.ef .rw{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:12px}
+.ef .rw .m{margin-bottom:5px;font-size:11.5px}
+.sg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.sg button{border:0;background:transparent;color:var(--sub);padding:0 16px;min-height:36px;cursor:pointer;font:600 12.5px Montserrat,Anuphan,sans-serif}
+.sg button.on{background:linear-gradient(135deg,var(--cy),var(--bl));color:#fff}
+.pr{display:grid;grid-template-columns:minmax(140px,1.3fr) 100px 100px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(234,241,255,.07);font-size:13px}
+.pr span{display:flex;align-items:center;gap:8px}.pr input[type=checkbox]{width:16px;height:16px;min-height:0}
+.pr input[type=number]{min-height:34px;width:100%;padding:0 10px}
+.pr.off input[type=number]{opacity:.3;pointer-events:none}
+.pr em{font-style:normal;color:var(--sub);font-size:11.5px;padding-left:4px}
+.ef h3{margin:0 0 8px;font-size:13px;color:#CFE0FF}
 </style></head><body>
 <div class="w">
 <header class="top">
@@ -123,21 +160,21 @@ th{font-size:12px;letter-spacing:.2px}
 <div id="dash" hidden>
  <div class="kp" id="kp"></div>
  <div class="row3">
-  <div class="c"><h2>หมุดต่อวัน <span class="m">14 วันล่าสุด</span></h2><div id="chD"></div></div>
-  <div class="c"><h2>แยกตามแบรนด์</h2><div id="chB"></div></div>
-  <div class="c"><h2>แยกตามจุดติดตั้ง · ประเภทสื่อ</h2><div id="chP"></div></div>
+  <div class="c"><h2>Pins per day <span class="m">last 14 days</span></h2><div id="chD"></div></div>
+  <div class="c"><h2>By brand</h2><div id="chB"></div></div>
+  <div class="c"><h2>By install point · media type</h2><div id="chP"></div></div>
  </div>
  <div class="row2">
-  <div class="c"><h2>สรุปรายทีม <span class="m">ตามช่วงวันที่ที่เลือกในรายการด้านล่าง</span></h2><div class="t" style="max-height:none"><table><thead><tr><th>ทีม</th><th>หมุด</th><th>มีสื่อ</th><th>ไม่มีสื่อ</th><th>จุด</th><th>จอ</th><th>รูปเฉลี่ย</th><th>ตรวจแล้ว</th><th>ผ่าน</th><th>ไม่ผ่าน</th><th>ออนไลน์</th></tr></thead><tbody id="tt"></tbody></table></div></div>
-  <div class="c"><h2>สุ่มตรวจงาน <span class="m">เฉพาะหมุดที่ยังไม่ถูกตรวจ ตามตัวกรองรายการ</span></h2><div class="sp"><select id="sn"><option>3</option><option selected>5</option><option>10</option></select><span class="m">หมุด</span><button class="bt" id="sg" type="button">สุ่มตรวจ</button></div><div class="q" id="sq"><span class="m">กดสุ่มตรวจเพื่อเริ่ม</span></div></div>
+  <div class="c"><h2>Team summary <span class="m">follows the date range in the list below</span></h2><div class="t" style="max-height:none"><table><thead><tr><th>Team</th><th>Pins</th><th>With media</th><th>No media</th><th>Points</th><th>Screens</th><th>Avg photos</th><th>Pending</th><th>Online</th></tr></thead><tbody id="tt"></tbody></table></div></div>
+  <div class="c"><h2>Pending approval <span class="m">new branches only · existing branches are verified automatically</span></h2><div class="q" id="sq"></div></div>
  </div>
  <div class="row2">
-  <div class="c"><h2>แยกตามทีม</h2><div id="chT"></div></div>
-  <div class="c"><h2>ผู้ส่งหมุด <span class="m">Top 10</span></h2><div id="chU"></div></div>
+  <div class="c"><h2>By team</h2><div id="chT"></div></div>
+  <div class="c"><h2>Top contributors <span class="m">Top 10</span></h2><div id="chU"></div></div>
  </div>
- <div class="c"><h2>รายการหมุดทั้งหมด <span class="m" id="cn"></span></h2>
-  <div class="f"><select id="fb"></select><select id="ft"></select><select id="fm"><option value="">สื่อ: ทั้งหมด</option><option value="1">มีสื่อ</option><option value="0">ไม่มีสื่อ</option></select><input id="fq" type="search" placeholder="ค้นหาชื่อสาขา / ผู้ส่ง / หมายเหตุ"><input id="fd" type="date" title="ตั้งแต่วันที่"><input id="fe" type="date" title="ถึงวันที่"><label class="m"><input type="checkbox" id="fx"> รวมข้อมูลจำลอง</label></div>
-  <div class="t"><table><thead><tr><th>เวลา</th><th>แบรนด์</th><th>ทีม</th><th>สาขา</th><th>สื่อ</th><th>ประเภท</th><th>จุด</th><th>จอ</th><th>จุดติดตั้ง / หมายเหตุ</th><th>รูป</th><th>ผู้ส่ง</th><th>แผนที่</th><th>ตรวจ</th></tr></thead><tbody id="tb"></tbody></table></div>
+ <div class="c"><h2>All pins <span class="m" id="cn"></span></h2>
+  <div class="f"><select id="fb"></select><select id="ft"></select><select id="fm"><option value="">Media: All</option><option value="1">Has media</option><option value="0">No media</option></select><select id="fs"><option value="">Status: All</option><option value="pending">New · pending</option><option value="new">New branch</option><option value="edited">Edited</option></select><input id="fq" type="search" placeholder="Search branch, sender or remark"><input id="fd" type="date" title="From date"><input id="fe" type="date" title="To date"><label class="m"><input type="checkbox" id="fx"> Include test data</label></div>
+  <div class="t"><table class="pins"><thead><tr><th>Time</th><th>Brand</th><th>Branch / Team</th><th>Media</th><th>Type</th><th class="num">Points</th><th class="num">Screens</th><th>Details</th><th class="num">Photos</th><th>Submitted by</th><th>Status</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
  </div>
 </div>
 </div>
@@ -164,25 +201,27 @@ function load() {
 function opts(el, first, arr) { el.innerHTML = '<option value="">' + first + '</option>' + arr.map(function (a) { return '<option>' + esc(a) + '</option>'; }).join(''); }
 var BN = { lg: 'Lemon Green Mart', mx: 'Max Mart', td: 'Tops Daily', bc: 'Big C Mini', lt: "Lotus's Go Fresh", cj: 'CJ MORE', lw: 'LAWSON 108' };
 function init() {
-  var bk = Object.keys(BN); $('fb').innerHTML = '<option value="">แบรนด์: ทั้งหมด</option>' + bk.map(function (k) { return '<option value="' + k + '">' + BN[k] + '</option>'; }).join('');
-  opts($('ft'), 'ทีม: ทั้งหมด', (D.teams || []).concat(['(ไม่ระบุ)']));
-  ['fb', 'ft', 'fm', 'fx', 'fd', 'fe'].forEach(function (i) { $(i).onchange = draw; }); $('fq').oninput = draw;
+  var bk = Object.keys(BN); $('fb').innerHTML = '<option value="">Brand: All</option>' + bk.map(function (k) { return '<option value="' + k + '">' + BN[k] + '</option>'; }).join('');
+  $('ft').innerHTML = '<option value="">Team: All</option>' + (D.teams || []).map(function (t) { return '<option value="' + esc(t) + '">' + esc(t) + '</option>'; }).join('') + '<option value="(ไม่ระบุ)">Unassigned</option>';
+  ['fb', 'ft', 'fm', 'fs', 'fx', 'fd', 'fe'].forEach(function (i) { $(i).onchange = draw; }); $('fq').oninput = draw;
 }
 function bars(el, rows, max) {
   var m = max || Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1]));
   el.innerHTML = rows.length ? rows.map(function (r) { return '<div class="bar"><i title="' + esc(r[0]) + '">' + esc(r[0]) + '</i><u><s style="width:' + Math.round(r[1] / m * 100) + '%"></s></u><em>' + r[1] + '</em></div>'; }).join('') : '<span class="m">ยังไม่มีข้อมูล</span>';
 }
 function cnt(arr, f) { var o = {}; arr.forEach(function (x) { [].concat(f(x)).forEach(function (kk) { if (kk) o[kk] = (o[kk] || 0) + 1; }); }); return Object.keys(o).map(function (k) { return [k, o[k]]; }).sort(function (a, b) { return b[1] - a[1]; }); }
+function isPend(p) { return !!(p.nw && !p.test && !(D.rv && D.rv[p.id])); }
 function pass(p) {
   if (!$('fx').checked && p.test) return false;
   if ($('fb').value && p.k !== $('fb').value) return false;
   var t = $('ft').value; if (t && (p.team || '(ไม่ระบุ)') !== t) return false;
   var m = $('fm').value; if (m === '1' && p.media !== true) return false; if (m === '0' && p.media !== false) return false;
+  var st = $('fs').value; if (st === 'pending' && !isPend(p)) return false; if (st === 'new' && !p.nw) return false; if (st === 'edited' && !p.ed) return false;
   var d = day(p.at); if ($('fd').value && d < $('fd').value) return false; if ($('fe').value && d > $('fe').value) return false;
   var q = $('fq').value.trim().toLowerCase(); if (q && (p.name + ' ' + p.by + ' ' + p.note).toLowerCase().indexOf(q) < 0) return false;
   return true;
 }
-function fmt(d) { var x = new Date(d); return isNaN(x) ? '' : x.toLocaleString('th-TH', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }); }
+function fmt(d) { var x = new Date(d); return isNaN(x) ? '' : x.toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Bangkok' }); }
 function day(d) { return new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' }); }
 function draw() {
   var all = D.pins.filter(function (p) { return $('fx').checked || !p.test; });
@@ -190,7 +229,7 @@ function draw() {
   var L = D.pins.filter(pass).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
   var today = day(Date.now());
   var pnd = all.filter(function (p) { return p.nw && !p.test && !(D.rv && D.rv[p.id]); }).length, tp = 0, ts = 0; all.forEach(function (p) { var c = cnt2(p); if (c) { tp += c[0]; ts += c[1]; } });
-  var KT = [[all.length, 'หมุดทั้งหมด', ''], [all.filter(function (p) { return day(p.at) === today; }).length, 'หมุดวันนี้', ''], [all.filter(function (p) { return p.media === true; }).length, 'ร้านที่มีสื่อ', ''], [all.filter(function (p) { return p.media === false; }).length, 'ร้านไม่มีสื่อ', ''], [tp, 'จุดติดตั้งรวม', ''], [ts, 'จอรวม', ''], [new Set(all.map(function (p) { return p.by; })).size, 'ผู้ส่งหมุด', ''], [all.reduce(function (a, p) { return a + (p.nph || 0); }, 0), 'รูปทั้งหมด', ''], [rvN('ok') + rvN('bad'), 'ตรวจแล้ว', ''], [rvN('ok'), 'ผ่าน', 'ok'], [rvN('bad'), 'ไม่ผ่าน', 'er2'], [pnd, 'สาขาใหม่รออนุมัติ', 'am']];
+  var KT = [[all.length, 'Total pins', ''], [all.filter(function (p) { return day(p.at) === today; }).length, 'Today', ''], [all.filter(function (p) { return p.media === true; }).length, 'With media', ''], [all.filter(function (p) { return p.media === false; }).length, 'No media', ''], [tp, 'Install points', ''], [ts, 'Screens', ''], [new Set(all.map(function (p) { return p.by; })).size, 'Contributors', ''], [all.reduce(function (a, p) { return a + (p.nph || 0); }, 0), 'Photos', ''], [pnd, 'Pending approval', 'am'], [rvN('ok'), 'Approved', 'ok'], [rvN('bad'), 'Rejected', 'er2'], [all.filter(function (p) { return p.ed; }).length, 'Edited', '']];
   $('kp').innerHTML = KT.map(function (k) { return '<div class="' + k[2] + '"><b>' + k[0].toLocaleString('en-US') + '</b><span>' + k[1] + '</span></div>'; }).join('');
   var days = []; for (var i = 13; i >= 0; i--) days.push(day(Date.now() - i * 86400000));
   var dc = {}; all.forEach(function (p) { var d = day(p.at); dc[d] = (dc[d] || 0) + 1; });
@@ -198,45 +237,107 @@ function draw() {
   $('chD').innerHTML = '<div class="cols">' + days.map(function (d) { var v = dc[d] || 0; return '<div class="' + (d === today ? 'td' : '') + '" title="' + d + ' · ' + v + ' หมุด"><em>' + (v || '') + '</em><i class="' + (v ? '' : 'z') + '" style="height:' + (v ? Math.max(4, Math.round(v / mxd * 100)) : 3) + '%"></i><small>' + d.slice(8) + '</small></div>'; }).join('') + '</div>';
   var base = all.filter(function (p) { var d = day(p.at); return !(($('fd').value && d < $('fd').value) || ($('fe').value && d > $('fe').value)); });
   $('tt').innerHTML = (D.teams || []).concat(['(ไม่ระบุ)']).map(function (t) {
-    var a = base.filter(function (p) { return (p.team || '(ไม่ระบุ)') === t; }), rr = function (r) { return a.filter(function (p) { return D.rv && D.rv[p.id] && D.rv[p.id].r === r; }).length; };
-    var on = (D.on || []).filter(function (x) { return x.on && (x.team || '(ไม่ระบุ)') === t; }).length;
-    return '<tr><td>' + esc(t) + '</td><td>' + a.length + '</td><td>' + a.filter(function (p) { return p.media === true; }).length + '</td><td>' + a.filter(function (p) { return p.media === false; }).length + '</td><td>' + a.reduce(function (s, p) { var c = cnt2(p); return s + (c ? c[0] : 0); }, 0) + '</td><td>' + a.reduce(function (s, p) { var c = cnt2(p); return s + (c ? c[1] : 0); }, 0) + '</td><td>' + (a.length ? (a.reduce(function (s, p) { return s + (p.nph || 0); }, 0) / a.length).toFixed(1) : '-') + '</td><td>' + (rr('ok') + rr('bad')) + '</td><td>' + rr('ok') + '</td><td>' + rr('bad') + '</td><td>' + (on ? '<span class="dot"></span>' + on : '-') + '</td></tr>';
+    var a = base.filter(function (p) { return (p.team || '(ไม่ระบุ)') === t; });
+    var on = (D.on || []).filter(function (x) { return x.on && (x.team || '(ไม่ระบุ)') === t; }).length, pd = a.filter(isPend).length, pp = 0, ss = 0;
+    a.forEach(function (p) { var c = cnt2(p); if (c) { pp += c[0]; ss += c[1]; } });
+    return '<tr><td>' + esc(t === '(ไม่ระบุ)' ? 'Unassigned' : t) + '</td><td>' + a.length + '</td><td>' + a.filter(function (p) { return p.media === true; }).length + '</td><td>' + a.filter(function (p) { return p.media === false; }).length + '</td><td>' + pp + '</td><td>' + ss + '</td><td>' + (a.length ? (a.reduce(function (s, p) { return s + (p.nph || 0); }, 0) / a.length).toFixed(1) : '-') + '</td><td>' + (pd ? '<span class="tg am">' + pd + '</span>' : '-') + '</td><td>' + (on ? '<span class="dot"></span>' + on : '-') + '</td></tr>';
   }).join('');
   bars($('chB'), cnt(all, function (p) { return BN[p.k] || p.k; }));
   bars($('chT'), cnt(all, function (p) { return p.team || '(ไม่ระบุ)'; }));
   bars($('chP'), cnt(all.filter(function (p) { return p.media === true; }), function (p) { return (p.pts || []).concat(p.mt || []); }));
   bars($('chU'), cnt(all, function (p) { return p.by; }).slice(0, 10));
-  var pn = all.filter(function (p) { return p.nw && !p.test && !(D.rv && D.rv[p.id]); }).length; $('cn').textContent = 'แสดง ' + Math.min(L.length, 300) + ' จาก ' + L.length + ' รายการ · อัปเดตล่าสุด ' + fmt(D.upd) + (pn ? ' · สาขาใหม่รออนุมัติ ' + pn + ' หมุด' : '');
-  $('tb').innerHTML = L.slice(0, 300).map(function (p) {
-    return '<tr><td>' + fmt(p.at) + '</td><td>' + esc(BN[p.k] || p.k) + (p.test ? ' <span class="tag t1">จำลอง</span>' : '') + (p.nw ? (D.rv && D.rv[p.id] ? (D.rv[p.id].r === 'ok' ? ' <span class="tag">สาขาใหม่ · อนุมัติแล้ว</span>' : '') : ' <span class="tag t1">สาขาใหม่ · รออนุมัติ</span>') : '') + '</td><td>' + esc(p.team || '-') + '</td><td>' + esc(p.name || '-') + '</td><td>' + (p.media === true ? 'มี' : p.media === false ? 'ไม่มี' : '-') + '</td><td>' + esc((p.mt || []).join(', ') || '-') + '</td><td class="c1">' + (cnt2(p) ? cnt2(p)[0] : '-') + '</td><td class="c1">' + (cnt2(p) ? cnt2(p)[1] : '-') + '</td><td class="n">' + esc(p.note || '-') + '</td><td>' + (p.nph || 0) + '</td><td>' + esc(p.by) + '</td><td><a class="mp" target="_blank" rel="noopener" data-tip="Open in Maps" aria-label="Open in Maps" href="https://www.google.com/maps?q=' + p.lat + ',' + p.lng + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></a></td><td>' + rvTag(p.id) + ' <button class="bt" type="button" data-id="' + esc(p.id) + '">ตรวจ</button></td></tr>';
-  }).join('');
+  $('cn').textContent = 'Showing ' + Math.min(L.length, 300) + ' of ' + L.length + ' · updated ' + fmt(D.upd) + (pnd ? ' · ' + pnd + ' new branch' + (pnd > 1 ? 'es' : '') + ' pending approval' : '');
+  $('tb').innerHTML = L.slice(0, 300).map(rowHtml).join('');
+  drawQ();
   // แสดง 10 แถวแรกเต็มความสูง · เกินกว่านั้นค่อยมีแถบเลื่อน (คำนวณความสูงจริงของ 10 แถว)
   var tw = $('tb').closest('.t'), rows = $('tb').rows; tw.style.maxHeight = '';
   if (rows.length > 10) { var hh = tw.querySelector('thead').offsetHeight, h10 = 0; for (var ri = 0; ri < 10; ri++) h10 += rows[ri].offsetHeight; tw.style.maxHeight = (hh + h10 + 2) + 'px'; }
 }
 // จำนวนจุด/จอรวมของหมุด (ไม่มีสื่อ = null) · จาก ptc: {จุดติดตั้ง:{p:จุด,s:จอ}}
+var PTS = ['Top Shelf', 'Over Vault', 'Open Type', 'หลัง Cashier', 'POS', 'อื่นๆ'], PTE = { 'หลัง Cashier': 'Behind Cashier', 'อื่นๆ': 'Other' };
+function remarkOf(p) { var n = p.note || '', i = n.indexOf(' · Remark: '); if (i >= 0) return n.slice(i + 11); if (/^(ไม่พบสื่อ|ประเภท:|จุดติดตั้ง:)/.test(n)) return ''; return n; }
+function detailOf(p) {
+  var o = [];
+  if (p.media === false) o.push('No media found');
+  else { if ((p.mt || []).length) o.push(p.mt.join(', ')); Object.keys(p.ptc || {}).forEach(function (k) { var c = p.ptc[k] || {}; o.push((PTE[k] || k) + (k === 'POS' ? ' (' + (c.s || 0) + ' scr)' : ' (' + (c.p || 0) + ' pt · ' + (c.s || 0) + ' scr)')); }); }
+  var r = remarkOf(p); if (r) o.push('“' + r + '”');
+  return o.join(' · ') || '-';
+}
+function stTag(p) {
+  var r = D.rv && D.rv[p.id], t = '';
+  if (p.test) t = '<span class="tg">Test</span>';
+  else if (p.nw) t = !r ? '<span class="tg am">New · pending</span>' : (r.r === 'ok' ? '<span class="tg ok">New · approved</span>' : '<span class="tg er">New · rejected</span>');
+  else t = '<span class="tg ok">Verified</span>';
+  return t + (p.ed ? ' <span class="tg ed" title="Edited by ' + esc(p.ed.by) + '">Edited</span>' : '');
+}
+var IC = { eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>', pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>', pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>' };
+function rowHtml(p) {
+  var c = cnt2(p), x = new Date(p.at), dd = x.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', timeZone: 'Asia/Bangkok' }), tt = x.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Bangkok' });
+  var id = esc(p.id);
+  return '<tr><td class="dt"><b>' + dd + '</b><span>' + tt + '</span></td><td class="bn">' + esc(BN[p.k] || p.k) + '</td><td class="br"><b>' + esc(p.name || '-') + '</b><span>' + esc(p.team || 'Unassigned') + '</span></td><td>' + (p.media === true ? '<span class="tg ok">Yes</span>' : p.media === false ? '<span class="tg">No</span>' : '-') + '</td><td>' + esc((p.mt || []).join(', ') || '-') + '</td><td class="num">' + (c ? c[0] : '-') + '</td><td class="num">' + (c ? c[1] : '-') + '</td><td><div class="dtl" title="' + esc(detailOf(p)) + '">' + esc(detailOf(p)) + '</div></td><td class="num">' + (p.nph || 0) + '</td><td class="by" title="' + esc(p.by) + '">' + esc(String(p.by || '').split('@')[0]) + '</td><td>' + stTag(p) + '</td><td><div class="ac">' + (isPend(p) ? '<button class="ib ap" type="button" data-id="' + id + '">Review</button>' : '') + '<button class="ib" type="button" data-id="' + id + '" data-data="v" data-tip="View">' + IC.eye + '</button><button class="ib" type="button" data-id="' + id + '" data-e="1" data-tip="Edit">' + IC.pen + '</button><a class="ib" target="_blank" rel="noopener" data-tip="Open in Maps" href="https://www.google.com/maps?q=' + p.lat + ',' + p.lng + '">' + IC.pin + '</a></div></td></tr>';
+}
 function cnt2(p) { if (p.media !== true) return null; var a = 0, b = 0; Object.keys(p.ptc || {}).forEach(function (k) { var c = p.ptc[k] || {}; a += Number(c.p) || 0; b += Number(c.s) || 0; }); return [a, b]; }
 function rvTag(id) { var r = D.rv && D.rv[id]; return r ? '<span class="rv ' + r.r + '">' + (r.r === 'ok' ? 'ผ่าน' : 'ไม่ผ่าน') + '</span>' : ''; }
 var Q = [], QI = -1;
 function post(o) { o.sess = lsGet('vsv_sess'); return fetch(API, { method: 'POST', body: JSON.stringify(o) }).then(function (r) { return r.json(); }); }
 function pinById(id) { return D.pins.filter(function (p) { return p.id === id; })[0]; }
-function openCard(id, qi) {
-  var p = pinById(id); if (!p) return; QI = typeof qi === 'number' ? qi : -1; var rv = (D.rv && D.rv[id]) || {};
-  var h = '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><b>' + esc(BN[p.k] || p.k) + '</b> · ' + esc(p.name || 'ไม่ระบุสาขา') + '<div class="m">' + esc(p.team || 'ไม่ระบุทีม') + ' · ' + esc(p.by) + ' · ' + fmt(p.at) + (QI >= 0 ? ' · ข้อ ' + (QI + 1) + '/' + Q.length : '') + '</div></div><button class="btn" id="mx" type="button">ปิด</button></div>';
-  h += '<div class="m" style="margin-top:8px">' + (p.media === true ? 'มีสื่อ' : p.media === false ? 'ไม่มีสื่อ' : '-') + ' · ' + esc(p.note || '-') + ' · GPS ±' + (p.acc || '?') + ' ม. · <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + p.lat + ',' + p.lng + '">เปิดแผนที่</a></div>';
-  var c2 = cnt2(p); if (c2) h += '<div class="pt"><span>จำนวนจุดรวม <b>' + c2[0] + '</b></span><span>จำนวนจอรวม <b>' + c2[1] + '</b></span>' + Object.keys(p.ptc || {}).map(function (k) { var c = p.ptc[k] || {}; return '<span>' + esc(k) + ' · ' + (Number(c.p) || 0) + ' จุด / ' + (Number(c.s) || 0) + ' จอ</span>'; }).join('') + '</div>';
-  h += '<div class="th" id="th">' + (p.ph || []).map(function () { return '<i>กำลังโหลด…</i>'; }).join('') + '</div>' + ((p.ph || []).length ? '' : '<div class="m">ไม่มีรูป</div>');
-  if (!D.can) h += '<div class="m" style="margin-top:10px">ดูได้อย่างเดียว — เฉพาะผู้อนุมัติที่กำหนดเท่านั้นที่กด ผ่าน/ไม่ผ่านได้</div>'; else h += '<div class="vb"><button class="btn ok" data-r="ok" type="button">✅ ผ่าน</button><button class="btn bad" data-r="bad" type="button">⚠️ ไม่ผ่าน</button><button class="btn" data-r="" type="button">ล้างผล</button><input id="rn" maxlength="200" placeholder="หมายเหตุ (ไม่บังคับ)" value="' + esc(rv.note || '') + '" style="flex:1;min-width:160px"><span class="m" id="rs">' + (rv.r ? 'ผลเดิม: ' + (rv.r === 'ok' ? 'ผ่าน' : 'ไม่ผ่าน') + ' โดย ' + esc(rv.by || '') : '') + '</span>' + (QI >= 0 && QI < Q.length - 1 ? '<button class="btn" id="nx" type="button">ข้อถัดไป ›</button>' : '') + '</div>';
+function openCard(id, edit) {
+  var p = pinById(id); if (!p) return; var rv = (D.rv && D.rv[id]) || {};
+  var h = '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b style="font-size:16px">' + esc(p.name || 'Unnamed branch') + '</b><div class="m" style="margin-top:3px">' + esc(BN[p.k] || p.k) + ' · ' + esc(p.team || 'Unassigned') + ' · ' + esc(p.by) + ' · ' + fmt(p.at) + '</div><div style="margin-top:8px">' + stTag(p) + '</div></div><button class="btn" id="mx" type="button">Close</button></div>';
+  h += '<div class="m" style="margin-top:8px">' + (p.media === true ? 'Has media' : p.media === false ? 'No media' : '-') + ' · ' + esc(detailOf(p)) + ' · GPS ±' + (p.acc || '?') + ' m · <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + p.lat + ',' + p.lng + '">Open in Maps</a></div>';
+  var c2 = cnt2(p); if (c2) h += '<div class="pt"><span>Install points <b>' + c2[0] + '</b></span><span>Screens <b>' + c2[1] + '</b></span>' + Object.keys(p.ptc || {}).map(function (k) { var c = p.ptc[k] || {}; return '<span>' + esc(PTE[k] || k) + ' · ' + (Number(c.p) || 0) + ' pt / ' + (Number(c.s) || 0) + ' scr</span>'; }).join('') + '</div>';
+  h += '<div class="th" id="th">' + (p.ph || []).map(function () { return '<i>Loading…</i>'; }).join('') + '</div>' + ((p.ph || []).length ? '' : '<div class="m">No photos</div>');
+  if (p.nw) {
+    if (!D.can) h += '<div class="m" style="margin-top:10px">New branch — view only. Only the designated approver can approve or reject.</div>';
+    else h += '<div class="vb"><button class="btn ok" data-r="ok" type="button">Approve</button><button class="btn bad" data-r="bad" type="button">Reject</button><button class="btn" data-r="" type="button">Clear</button><input id="rn" maxlength="200" placeholder="Note (optional)" value="' + esc(rv.note || '') + '" style="flex:1;min-width:160px"><span class="m" id="rs">' + (rv.r ? 'Current: ' + (rv.r === 'ok' ? 'approved' : 'rejected') + ' by ' + esc(rv.by || '') : '') + '</span></div>';
+  } else h += '<div class="m" style="margin-top:10px">Existing branch — counted automatically from the field visit. No approval needed.</div>';
+  h += '<div class="vb" style="margin-top:12px"><button class="bt" id="eb" type="button">Edit data</button>' + (p.ed ? '<span class="m">Last edited by ' + esc(p.ed.by) + ' · ' + fmt(p.ed.at) + '</span>' : '') + '</div>' + editHtml(p);
   $('mdc').innerHTML = h; $('md').className = 'md on';
   $('mx').onclick = function () { $('md').className = 'md'; };
   [].forEach.call($('mdc').querySelectorAll('[data-r]'), function (b) {
-    b.onclick = function () { $('rs').textContent = 'กำลังบันทึก…'; post({ act: 'review', id: id, r: b.getAttribute('data-r'), note: $('rn').value }).then(function (x) {
-      if (!x || !x.ok) { $('rs').textContent = (x && x.error) || 'บันทึกไม่สำเร็จ'; return; }
-      D.rv = D.rv || {}; if (x.rv) D.rv[id] = x.rv; else delete D.rv[id]; $('rs').textContent = 'บันทึกแล้ว ✓'; draw(); drawQ();
-    }).catch(function () { $('rs').textContent = 'เชื่อมต่อไม่ได้'; }); };
+    b.onclick = function () { $('rs').textContent = 'Saving…'; post({ act: 'review', id: id, r: b.getAttribute('data-r'), note: $('rn').value }).then(function (x) {
+      if (!x || !x.ok) { $('rs').textContent = (x && x.error) || 'Could not save'; return; }
+      D.rv = D.rv || {}; if (x.rv) D.rv[id] = x.rv; else delete D.rv[id]; $('rs').textContent = 'Saved ✓'; draw();
+    }).catch(function () { $('rs').textContent = 'Connection failed'; }); };
   });
-  if ($('nx')) $('nx').onclick = function () { openCard(Q[QI + 1], QI + 1); };
-  showPhotos(p); if (QI >= 0 && Q[QI + 1]) setTimeout(function () { prefetch(pinById(Q[QI + 1])); }, 1500);
+  wireEdit(p); $('eb').onclick = function () { $('ef').hidden = !$('ef').hidden; }; if (edit) { $('ef').hidden = false; setTimeout(function () { $('ef').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 120); }
+  showPhotos(p);
+}
+function editHtml(p) {
+  var ptc = p.ptc || {}, sel = p.pts || [], om = /\(อื่นๆ: ([^)]*)\)/.exec(p.note || ''), mt = (p.mt || [])[0] || '';
+  var teams = (D.teams || []).slice(); if (p.team && teams.indexOf(p.team) < 0) teams.push(p.team);
+  return '<div class="ef" id="ef" hidden><h3>Edit data submitted by the team</h3><div class="g">' +
+    '<label class="f1">Branch name<input id="en" maxlength="80" value="' + esc(p.name) + '"></label>' +
+    '<label class="f1">Brand<select id="ek">' + Object.keys(BN).map(function (k) { return '<option value="' + k + '"' + (k === p.k ? ' selected' : '') + '>' + BN[k] + '</option>'; }).join('') + '</select></label>' +
+    '<label class="f1">Team<select id="et">' + teams.map(function (t) { return '<option' + (t === p.team ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></label></div>' +
+    '<div class="rw"><div><div class="m">Media in store</div><div class="sg" id="em"><button type="button" data-m="1" class="' + (p.media === true ? 'on' : '') + '">Has media</button><button type="button" data-m="0" class="' + (p.media === false ? 'on' : '') + '">No media</button></div></div>' +
+    '<div id="emtw"><div class="m">Media type (choose one)</div><div class="sg" id="emt"><button type="button" data-t="Multimedia" class="' + (mt === 'Multimedia' ? 'on' : '') + '">Multimedia</button><button type="button" data-t="Radio" class="' + (mt === 'Radio' ? 'on' : '') + '">Radio</button></div></div></div>' +
+    '<div id="epw"><div class="m" style="margin-bottom:4px">Install points · points and screens</div>' + PTS.map(function (n) {
+      var on = sel.indexOf(n) >= 0, c = ptc[n] || {};
+      return '<label class="pr ' + (on ? '' : 'off') + '"><span><input type="checkbox" data-pn="' + esc(n) + '"' + (on ? ' checked' : '') + '>' + esc(PTE[n] || n) + '</span>' + (n === 'POS' ? '<em>screens only</em>' : '<input type="number" min="0" max="99" data-pp placeholder="points" value="' + (on ? (Number(c.p) || 0) : '') + '">') + '<input type="number" min="0" max="99" data-ps placeholder="screens" value="' + (on ? (Number(c.s) || 0) : '') + '"></label>';
+    }).join('') + '<label class="f1" style="margin-top:8px">Other (specify)<input id="eo" maxlength="60" value="' + esc(om ? om[1] : '') + '"></label></div>' +
+    '<label class="f1">Remark<textarea id="er" maxlength="400">' + esc(remarkOf(p)) + '</textarea></label>' +
+    '<div class="vb"><button class="bt" id="es" type="button">Save changes</button><button class="btn" id="ec" type="button" style="min-height:32px">Cancel</button><span class="m" id="est"></span></div></div>';
+}
+function wireEdit(p) {
+  var syncM = function () { var on = $('em').querySelector('.on'), has = !on || on.getAttribute('data-m') === '1'; $('emtw').style.display = has ? '' : 'none'; $('epw').style.display = has ? '' : 'none'; };
+  [].forEach.call($('em').children, function (b) { b.onclick = function () { [].forEach.call($('em').children, function (y) { y.className = y === b ? 'on' : ''; }); syncM(); }; });
+  [].forEach.call($('emt').children, function (b) { b.onclick = function () { [].forEach.call($('emt').children, function (y) { y.className = y === b ? 'on' : ''; }); }; });
+  [].forEach.call($('epw').querySelectorAll('[data-pn]'), function (c) { c.onchange = function () { var r = c.closest('.pr'); r.className = 'pr' + (c.checked ? '' : ' off'); if (c.checked) { [].forEach.call(r.querySelectorAll('input[type=number]'), function (n) { if (n.value === '') n.value = 0; }); } }; });
+  syncM(); $('ec').onclick = function () { $('ef').hidden = true; };
+  $('es').onclick = function () {
+    var md = $('em').querySelector('.on'), media = md ? md.getAttribute('data-m') === '1' : null, mb = $('emt').querySelector('.on'), mt = mb ? [mb.getAttribute('data-t')] : [];
+    if (!$('en').value.trim()) { $('est').textContent = 'Enter the branch name'; return; }
+    if (media === true && !mt.length) { $('est').textContent = 'Choose a media type'; return; }
+    var pts = [], cnt = {};
+    [].forEach.call($('epw').querySelectorAll('[data-pn]'), function (c) { if (!c.checked) return; var n = c.getAttribute('data-pn'), r = c.closest('.pr'), pp = r.querySelector('[data-pp]'), ss = Number(r.querySelector('[data-ps]').value) || 0; pts.push(n); cnt[n] = { p: n === 'POS' ? ss : (Number(pp.value) || 0), s: ss }; });
+    $('est').textContent = 'Saving…'; $('es').disabled = true;
+    post({ act: 'edit', id: p.id, name: $('en').value, k: $('ek').value, team: $('et').value, media: media, mt: mt, pts: pts, cnt: cnt, ptother: $('eo').value, note: $('er').value }).then(function (x) {
+      $('es').disabled = false;
+      if (!x || !x.ok) { $('est').textContent = (x && x.error) || 'Could not save'; return; }
+      for (var kk in x.pin) p[kk] = x.pin[kk]; draw(); openCard(p.id); $('est') && ($('est').textContent = 'Saved ✓');
+    }).catch(function () { $('es').disabled = false; $('est').textContent = 'Connection failed'; });
+  };
 }
 var PC = {}, PQ = [], PN = 0;   // PC: แคชรูป (รหัสไฟล์ → dataURL) · PQ: คิวโหลดค้าง · โหลดพร้อมกันได้ครั้งละ 4
 function getPh(fid, cb) {
@@ -256,14 +357,12 @@ function showPhotos(p) {
   });
 }
 function prefetch(p) { if (p) (p.ph || []).forEach(function (fid) { if (!PC[fid]) getPh(fid, function () {}); }); }
-function drawQ() { $('sq').innerHTML = Q.length ? Q.map(function (id, i) { var p = pinById(id); return '<div><span>' + (i + 1) + '. ' + esc(BN[p.k] || p.k) + ' · ' + esc(p.name || '-') + ' · ' + esc(p.team || '-') + ' · ' + esc(p.by.split('@')[0]) + '</span>' + rvTag(id) + '<button class="bt" type="button" data-q="' + i + '">ตรวจ</button></div>'; }).join('') : '<span class="m">ไม่มีหมุดที่ยังไม่ถูกตรวจตามตัวกรองนี้</span>'; }
-$('sq').onclick = function (e) { var b = e.target.closest('[data-q]'); if (b) openCard(Q[Number(b.getAttribute('data-q'))], Number(b.getAttribute('data-q'))); };
-$('tb').onclick = function (e) { var b = e.target.closest('[data-id]'); if (b) openCard(b.getAttribute('data-id')); };
-$('sg').onclick = function () {
-  var pool = D.pins.filter(pass).filter(function (p) { return (p.nph || 0) > 0 && !(D.rv && D.rv[p.id]); }), n = Number($('sn').value) || 5;
-  for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
-  Q = pool.slice(0, n).map(function (p) { return p.id; }); drawQ(); if (Q.length) openCard(Q[0], 0);
-};
+function drawQ() {
+  var L = D.pins.filter(isPend).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+  $('sq').innerHTML = L.length ? L.slice(0, 8).map(function (p) { return '<div><span><b>' + esc(BN[p.k] || p.k) + '</b> · ' + esc(p.name || '-') + '<small>' + esc(p.team || 'Unassigned') + ' · ' + esc(String(p.by || '').split('@')[0]) + ' · ' + fmt(p.at) + '</small></span><button class="ib ap" type="button" data-id="' + esc(p.id) + '">Review</button></div>'; }).join('') + (L.length > 8 ? '<span class="m">+ ' + (L.length - 8) + ' more — use Status: New · pending in the list</span>' : '') : '<span class="m">Nothing waiting. New branches (not in VANTAGE yet) will appear here for approval.</span>';
+}
+$('sq').onclick = function (e) { var b = e.target.closest('[data-id]'); if (b) openCard(b.getAttribute('data-id')); };
+$('tb').onclick = function (e) { var b = e.target.closest('button[data-id]'); if (b) openCard(b.getAttribute('data-id'), !!b.getAttribute('data-e')); };
 $('zm').onclick = function () { $('zm').className = 'zm'; };
 $('md').onclick = function (e) { if (e.target === $('md')) $('md').className = 'md'; };
 function drawOn(a) {

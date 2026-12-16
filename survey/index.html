@@ -178,7 +178,7 @@ body.hasmap header{padding-right:84px}
 <section class="c"><div class="h"><em id="e4">4</em>สื่อในร้านคู่แข่ง</div>
   <div class="mc" id="mc"><button type="button" data-m="1" aria-pressed="false">✅ มีสื่อ</button><button type="button" data-m="0" aria-pressed="false">🚫 ไม่มีสื่อ</button></div></section>
 
-<section class="c" id="mtc"><div class="h"><em id="e5a">5</em>ประเภทสื่อ <span>เลือกได้มากกว่า 1</span></div>
+<section class="c" id="mtc"><div class="h"><em id="e5a">5</em>ประเภทสื่อ <span>เลือก 1 อย่าง</span></div>
   <div class="mc" id="mt"><button type="button" data-t="Multimedia" aria-pressed="false">🖥️ Multimedia<small>ภาพและเสียง</small></button><button type="button" data-t="Radio" aria-pressed="false">🔊 Radio<small>เสียงอย่างเดียว</small></button></div></section>
 
 <section class="c" id="ptc"><div class="h"><em id="e5">5</em>จุดติดตั้งที่พบ <span>เลือกได้หลายจุด</span></div>
@@ -655,8 +655,8 @@ $('go').onclick = function () {
 };
 [].forEach.call(document.querySelectorAll('#mt button'), function (x) {
   x.onclick = function () {
-    var t = x.getAttribute('data-t'), i = S.mt.indexOf(t); if (i < 0) S.mt.push(t); else S.mt.splice(i, 1);
-    var on = S.mt.indexOf(t) >= 0; x.className = on ? 'on' : ''; x.setAttribute('aria-pressed', on ? 'true' : 'false'); chk();
+    S.mt = [x.getAttribute('data-t')];   // [r195] เลือกได้อย่างเดียว
+    [].forEach.call($('mt').children, function (y) { var on = y === x; y.className = on ? 'on' : ''; y.setAttribute('aria-pressed', on ? 'true' : 'false'); }); chk();
   };
 });
 $('tmb').onclick = function () { var o = $('tml').hidden; $('tml').hidden = !o; $('tmb').setAttribute('aria-expanded', o ? 'true' : 'false'); };
