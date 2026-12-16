@@ -450,7 +450,8 @@ function track_(p) {
   // [r214] เส้นวิ่งรายวัน: u = อีเมล · day = YYYY-MM-DD (เวลาไทย) → จุดทั้งหมดของวันนั้นของคนนั้นเท่านั้น (ย้อนหลังได้ 14 วัน)
   if (p.u && /^\d{4}-\d{2}-\d{2}$/.test(String(p.day || ''))) {
     var s0 = new Date(p.day + 'T00:00:00+07:00').getTime(), e0 = s0 + 864e5, dbr = jread_(TRKF, {}), ue = String(p.u).toLowerCase(), ar = dbr[ue] || dbr[p.u] || [], oo = {};
-    oo[ue] = ar.filter(function (x) { return x[0] >= s0 && x[0] < e0; });
+    var isAd = false; try { isAd = admins_().indexOf(ue) >= 0; } catch (e8) {}   // [r222] Super Admin ไม่มีเส้นวิ่ง (ประวัติเก่าก็ไม่ส่งออก)
+    oo[ue] = isAd ? [] : ar.filter(function (x) { return x[0] >= s0 && x[0] < e0; });
     return { ok: true, tr: oo, day: p.day, now: Date.now() };
   }
   var days = Math.max(1, Math.min(14, Number(p.days) || 2)), cut = Date.now() - days * 864e5, db = jread_(TRKF, {}), o = {};
