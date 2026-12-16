@@ -493,8 +493,8 @@ function mpData(cb) {
     MP.d = x; MP.t = Date.now(); try { localStorage.setItem('vsv_mapd', JSON.stringify({ t: Date.now(), d: x })); } catch (e) {} cb(x);
   }).catch(function () { $('mps').textContent = 'เชื่อมต่อไม่ได้ — ลองใหม่'; });
 }
-function mpRefresh() {   // เปิดซ้ำ: ถ้าข้อมูลเก่ากว่า 2 นาที ดึงใหม่ (สาขาที่เพิ่งมีคนเข้าจะเป็นขาวดำ)
-  if (!MP.m || Date.now() - (MP.t || 0) < 12e4) return; MP.t = Date.now();
+function mpRefresh(force) {   // เปิดซ้ำ: ถ้าข้อมูลเก่ากว่า 2 นาที ดึงใหม่ · [r213] force = ดึงทันที (ตัวตั้งเวลาอัตโนมัติ)
+  if (!MP.m || (!force && Date.now() - (MP.t || 0) < 12e4)) return; MP.t = Date.now();
   api({ act: 'map', sess: S.sess }).then(function (x) {
     if (!x || !x.ok || !MP.m.getSource('c')) return; MP.d = x; try { localStorage.setItem('vsv_mapd', JSON.stringify({ t: Date.now(), d: x })); } catch (e) {}
     var f = []; x.b.forEach(function (g) { g.r.forEach(function (r) { f.push({ type: 'Feature', properties: { k: g.k, n: r[2], v: r[3] || 0 }, geometry: { type: 'Point', coordinates: [r[1], r[0]] } }); }); });
@@ -517,6 +517,9 @@ function mpWarm() {
   fetch('mapstyle.json?v=r174r').then(function (r) { return r.json(); }).then(function (st) { MP.st = st; }).catch(function () {});
   mpData(function () {});
 }
+// [r213] แผนที่เปิดค้างอยู่ → อัปเดตหมุดทีม/หมุดของฉันเองทุก 30 วิ ไม่ต้องรีเฟรช (หยุดเมื่อปิดแผนที่หรือพับจอ)
+setInterval(function () { if (!document.hidden && $('mp') && !$('mp').hidden && MP.m) { mpMine(); mpRefresh(true); } }, 30000);
+document.addEventListener('visibilitychange', function () { if (!document.hidden && $('mp') && !$('mp').hidden && MP.m) { mpMine(); mpRefresh(true); } });
 function mpOpen() {
   $('mp').hidden = false; document.body.style.overflow = 'hidden';
   if (MP.m) { MP.m.resize(); mpMine(); mpRefresh(); return; }

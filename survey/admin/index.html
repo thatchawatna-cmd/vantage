@@ -367,9 +367,24 @@ function load() {
   msg(esc(L('Loading…')));
   fetch(API, { method: 'POST', body: JSON.stringify({ act: 'admin', sess: s }) }).then(function (r) { return r.json(); }).then(function (x) {
     if (!x || !x.ok) { msg(esc(String(x && x.error || L('Load failed')).replace(/^AUTH:\s*/, '')), true); return; }
-    x.pins = noHide(x.pins); x.on = noHide(x.on); x.teams = (x.teams || []).filter(function (t) { return HIDE.indexOf(t) < 0; }); D = x; msg(''); $('dash').hidden = false; init(); draw(); drawOn(x.on); myLocStart(); if (!window._t) { window._t = setInterval(poll, 20000); setInterval(function () { if (TAB === 'map' && !document.hidden) mapFetch(true); }, 5000); }
+    x.pins = noHide(x.pins); x.on = noHide(x.on); x.teams = (x.teams || []).filter(function (t) { return HIDE.indexOf(t) < 0; }); D = x; msg(''); $('dash').hidden = false; init(); draw(); drawOn(x.on); myLocStart(); if (!window._t) { window._t = setInterval(poll, 20000); setInterval(adminSync, 20000); setInterval(function () { if (TAB === 'map' && !document.hidden) mapFetch(true); }, 5000); }
   }).catch(function () { msg(esc(L('Connection failed — try Refresh')), true); });
 }
+// [r213] ดึงข้อมูลหมุด/รีวิว/สถิติใหม่เงียบๆ ทุก 20 วิ (และทันทีที่กลับมาเปิดหน้า) · วาดใหม่เมื่อข้อมูลเปลี่ยนจริงเท่านั้น · ไม่รบกวนตอนเปิดรูป/หน้าต่างรายละเอียด
+var SYN = { busy: 0, sig: '' };
+function sigD(x) { return JSON.stringify([x.upd, x.rv, (x.pins || []).map(function (p) { return [p.id, p.nph, p.ed ? 1 : 0, p.test ? 1 : 0, p.media, p.name, p.nw ? 1 : 0]; })]); }
+function adminSync() {
+  var s = lsGet('vsv_sess'); if (!s || !D || document.hidden || SYN.busy) return;
+  if ($('md').className.indexOf('on') >= 0 || $('zm').classList.contains('on') || $('cf').classList.contains('on')) return;
+  SYN.busy = 1;
+  fetch(API, { method: 'POST', body: JSON.stringify({ act: 'admin', sess: s }) }).then(function (r) { return r.json(); }).then(function (x) {
+    SYN.busy = 0; if (!x || !x.ok) return;
+    x.pins = noHide(x.pins); x.on = noHide(x.on); x.teams = (x.teams || []).filter(function (t) { return HIDE.indexOf(t) < 0; });
+    var g = sigD(x); if (!SYN.sig) { SYN.sig = sigD(D); } if (g === SYN.sig) { D.on = x.on; drawOn(D.on); return; }
+    SYN.sig = g; var tw = $('tb').closest('.t'), st = tw ? tw.scrollTop : 0; D = x; init(); draw(); drawOn(x.on); if (tw) tw.scrollTop = st;
+  }).catch(function () { SYN.busy = 0; });
+}
+document.addEventListener('visibilitychange', function () { if (!document.hidden) { adminSync(); if (TAB === 'map') mapFetch(true); } });
 function opts(el, first, arr) { el.innerHTML = '<option value="">' + first + '</option>' + arr.map(function (a) { return '<option>' + esc(a) + '</option>'; }).join(''); }
 var BN = { lg: 'Lemon Green Mart', mx: 'Max Mart', td: 'Tops Daily', bc: 'Big C Mini', lt: "Lotus's Go Fresh", cj: 'CJ MORE', lw: 'LAWSON 108' };
 var TAB = 'ov', INITED = false;
