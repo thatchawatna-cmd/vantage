@@ -310,7 +310,7 @@ var TH = {
   'total': 'ทั้งหมด', 'No users yet': 'ยังไม่มีผู้ใช้', 'just now': 'เมื่อสักครู่', 'min ago': 'นาทีที่แล้ว', 'h ago': 'ชม.ที่แล้ว', 'd ago': 'วันที่แล้ว', 'never': 'ยังไม่เคย', 'Showing': 'แสดง', 'of': 'จาก', 'updated': 'อัปเดต', 'new branch': 'สาขาใหม่', 'pending approval': 'รออนุมัติ',
   'No data yet': 'ยังไม่มีข้อมูล', 'No location in this period': 'ไม่มีตำแหน่งในช่วงเวลานี้', 'Map failed to load': 'โหลดแผนที่ไม่ได้', 'Could not load': 'โหลดไม่สำเร็จ', 'Last seen': 'เห็นล่าสุด', 'pts': 'จุด', 'accuracy': 'ความแม่นยำ', 'Submitted pin': 'หมุดที่ส่ง',
   'Not signed in — open the survey app, sign in, then come back': 'ยังไม่ได้เข้าสู่ระบบ — ไปหน้าสำรวจเพื่อเข้าสู่ระบบก่อน แล้วกลับมาหน้านี้', 'Connection failed — try Refresh': 'เชื่อมต่อไม่ได้ — ลองรีเฟรช', 'Load failed': 'โหลดไม่สำเร็จ',
-  'Live': 'สด', 'Peak hour': 'ชั่วโมงที่ส่งมากสุด', 'Active hours': 'ชั่วโมงที่มีการส่ง', 'Before noon': 'ก่อนเที่ยง', 'After noon': 'หลังเที่ยง', 'Busiest day': 'วันที่ส่งมากสุด', 'Weekdays': 'จันทร์-ศุกร์', 'Weekend': 'เสาร์-อาทิตย์', 'Delete': 'ลบ', 'Delete this pin?': 'ลบหมุดนี้?', 'on map': 'คนบนแผนที่', 'Online users': 'ผู้ใช้ออนไลน์', 'Everyone who has used the survey': 'ทุกคนที่เคยใช้งาน Survey'
+  'Live': 'สด', 'location': 'ตำแหน่ง', 'Peak hour': 'ชั่วโมงที่ส่งมากสุด', 'Active hours': 'ชั่วโมงที่มีการส่ง', 'Before noon': 'ก่อนเที่ยง', 'After noon': 'หลังเที่ยง', 'Busiest day': 'วันที่ส่งมากสุด', 'Weekdays': 'จันทร์-ศุกร์', 'Weekend': 'เสาร์-อาทิตย์', 'Delete': 'ลบ', 'Delete this pin?': 'ลบหมุดนี้?', 'on map': 'คนบนแผนที่', 'Online users': 'ผู้ใช้ออนไลน์', 'Everyone who has used the survey': 'ทุกคนที่เคยใช้งาน Survey'
 };
 function L(s) { return LANG === 'th' && TH[s] !== undefined ? TH[s] : s; }
 function LC() { return LANG === 'th' ? 'th-TH' : 'en-GB'; }
@@ -714,8 +714,8 @@ function mapDraw() {
   list.forEach(function (u) {
     if (!AM.sel[u.e] || !u.pts.length) return;
     ext([u.pts[u.pts.length - 1][2], u.pts[u.pts.length - 1][1]]);
-    var lp = u.pts[u.pts.length - 1], live = u.on && Date.now() - lp[0] < 3e5, k = u.e; keep[k] = 1;
-    var mk = AM.mkm[k], sub = esc((u.team || L('Unassigned')) + ' · ' + (live ? L('Online') : L('Offline')) + ' · ' + ago(lp[0]) + ' · ±' + lp[3] + ' m');
+    var lp = u.pts[u.pts.length - 1], live = !!u.on, k = u.e; keep[k] = 1;
+    var mk = AM.mkm[k], sub = esc((u.team || L('Unassigned')) + ' · ' + (live ? L('Online') : L('Offline')) + ' · ' + L('location') + ' ' + ago(lp[0]) + ' · ±' + lp[3] + ' m');
     if (!mk) {   // ไอคอนเหมือนวงกลมออนไลน์ด้านบน · แตะ/เอาเมาส์ชี้ = แสดงอีเมล
       var el = document.createElement('div'); el.classList.add('u', 'mk2');
       el.innerHTML = avHtml(u) + '<div class="tp"><b></b><span></span></div>'; el.querySelector('b').textContent = u.e;
