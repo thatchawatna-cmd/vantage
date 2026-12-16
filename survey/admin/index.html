@@ -377,7 +377,7 @@ function load() {
   msg(esc(L('Loading…')));
   fetch(API, { method: 'POST', body: JSON.stringify({ act: 'admin', sess: s }) }).then(function (r) { return r.json(); }).then(function (x) {
     if (!x || !x.ok) { msg(esc(String(x && x.error || L('Load failed')).replace(/^AUTH:\s*/, '')), true); return; }
-    x.pins = noHide(x.pins); x.on = noHide(x.on); x.teams = (x.teams || []).filter(function (t) { return HIDE.indexOf(t) < 0; }); D = x; msg(''); $('dash').hidden = false; init(); draw(); drawOn(x.on); myLocStart(); if (!window._t) { window._t = setInterval(poll, 20000); setInterval(adminSync, 20000); setInterval(function () { if (TAB === 'map' && !document.hidden) mapFetch(true); }, 5000); }
+    x.pins = noHide(x.pins); x.on = noHide(x.on); x.teams = (x.teams || []).filter(function (t) { return HIDE.indexOf(t) < 0; }); D = x; msg(''); $('dash').hidden = false; init(); draw(); drawOn(x.on); myLocStart(); if (!window._t) { window._t = setInterval(poll, 20000); setInterval(adminSync, 20000); setInterval(function () { if (TAB === 'map' && !document.hidden) mapFetch(true); }, 3000); }
   }).catch(function () { msg(esc(L('Connection failed — try Refresh')), true); });
 }
 // [r213] ดึงข้อมูลหมุด/รีวิว/สถิติใหม่เงียบๆ ทุก 20 วิ (และทันทีที่กลับมาเปิดหน้า) · วาดใหม่เมื่อข้อมูลเปลี่ยนจริงเท่านั้น · ไม่รบกวนตอนเปิดรูป/หน้าต่างรายละเอียด

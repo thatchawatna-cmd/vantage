@@ -352,12 +352,12 @@ function enter(email) {
 // heartbeat: บอกเซิร์ฟเวอร์ว่ายังออนไลน์ (เฉพาะตอนเปิดหน้าอยู่)
 // [r196] ป๊อปอัปขอตำแหน่งทุกครั้งที่เปิดใช้งาน · ผ่านแล้วส่งตำแหน่งให้ Super Admin ดูความเคลื่อนไหวทีม (เฉพาะตอนเปิดแอป)
 var LC = { ok: false, t: 0, last: null };
-function locSend(p, force) {
+function locSend(p, force, first) {
   var c = p && p.coords; if (!c || !S.sess) return;
   var now = Date.now(), mv = LC.last ? dist(LC.last[0], LC.last[1], c.latitude, c.longitude) : 1e9;
   if (!force && mv < 10 && now - LC.t < 6e4) return;   // ไม่ขยับ → ส่งทุก 5 นาที
   LC.t = now; LC.last = [c.latitude, c.longitude];
-  return api({ act: 'loc', sess: S.sess, lat: c.latitude, lng: c.longitude, acc: c.accuracy }).catch(function () {});
+  return api({ act: 'loc', sess: S.sess, lat: c.latitude, lng: c.longitude, acc: c.accuracy, first: first ? 1 : 0 }).catch(function () {});
 }
 function locPoll() { if (document.hidden || !S.sess || !navigator.geolocation) return; navigator.geolocation.getCurrentPosition(function (p) { locSend(p, false); }, function () {}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }); }
 // ตำแหน่งแม่นยำสุด: ฟัง GPS สูงสุด ~12 วิ รับค่าเมื่อคลาดเคลื่อน ≤25 ม. หรือใช้ค่าที่ดีที่สุดเมื่อหมดเวลา
@@ -368,7 +368,7 @@ function bestFix(ok, bad) {
   tm = setTimeout(fin, 12000);
 }
 function locStart(p) {
-  LC.ok = true; var lp = locSend(p, true); try { localStorage.setItem('vsv_loc2', '1'); } catch (e) {}
+  LC.ok = true; var lp = locSend(p, true, true); try { localStorage.setItem('vsv_loc2', '1'); } catch (e) {}
   if (!window._loc) { window._loc = setInterval(locPoll, 15e3); document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - LC.t > 15e3) locPoll(); }); }
   if (!LC.started) { LC.started = 1; var st = function () { mpWarm(); setTimeout(quickStart, 200); }; Promise.resolve(lp).then(st, st); }   // รอเซิร์ฟเวอร์บันทึกการยืนยันตำแหน่งก่อน แล้วค่อยโหลดแผนที่/งานของฉัน
 }
@@ -378,19 +378,14 @@ function locGate() {
   var o = $('lg'), b = $('lgb'), st = $('lgs'), flag = ''; try { flag = localStorage.getItem('vsv_loc2') || ''; } catch (e) {}
   var show = function () { o.hidden = false; document.body.style.overflow = 'hidden'; st.textContent = ''; b.disabled = false; b.textContent = 'อนุญาตและเชื่อมต่อตำแหน่ง'; };
   var go = function (silent) {
-    if (!silent) { b.disabled = true; st.style.color = 'var(--sub)'; st.textContent = 'กำลังหาตำแหน่งที่แม่นยำ…'; }
-    bestFix(function (p) { o.hidden = true; document.body.style.overflow = ''; locStart(p); }, function (e) {
-      show(); b.textContent = 'ลองใหม่'; st.style.color = 'var(--er)';
-      st.textContent = e && e.code === 1 ? 'ตำแหน่งถูกบล็อก — เปิดสิทธิ์ตำแหน่งของเว็บนี้ในการตั้งค่าเบราว์เซอร์ แล้วกดลองใหม่' : 'ยังหาตำแหน่งไม่ได้ — ออกไปที่โล่งแล้วกดลองใหม่';
-    });
+    if (!silent) { b.disabled = true; st.style.color = 'var(--sub)'; st.textContent = 'กำลังหาตำแหน่ง…'; }
+    var fail = function (e) { show(); b.textContent = 'ลองใหม่'; st.style.color = 'var(--er)'; st.textContent = e && e.code === 1 ? 'ตำแหน่งถูกบล็อก — เปิดสิทธิ์ตำแหน่งของเว็บนี้ในการตั้งค่าเบราว์เซอร์ แล้วกดลองใหม่' : 'ยังหาตำแหน่งไม่ได้ — ออกไปที่โล่งแล้วกดลองใหม่'; };
+    var okp = function (p) { o.hidden = true; document.body.style.overflow = ''; locStart(p); setTimeout(function () { bestFix(function (q) { locSend(q, true); }, function () {}); }, 800); };   // [r225] ได้ตำแหน่งแรก (เร็ว) → เข้าใช้งาน/ส่งให้ Team map ทันที แล้วค่อยปรับให้แม่นภายหลัง
+    navigator.geolocation.getCurrentPosition(okp, function (e) { if (e && e.code === 1) { fail(e); return; } bestFix(okp, fail); }, { enableHighAccuracy: false, timeout: 5000, maximumAge: 120000 });
   };
   b.onclick = function () { go(false); };
   if (!navigator.geolocation) { show(); st.textContent = 'เบราว์เซอร์นี้ไม่รองรับตำแหน่ง — เปิดด้วย Chrome หรือ Safari บนมือถือ'; b.style.display = 'none'; return; }
-  var ask = function () { show(); };
-  try {
-    if (flag && navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'geolocation' }).then(function (r) { if (r.state === 'granted') go(true); else ask(); }).catch(ask);
-    else ask();
-  } catch (e) { ask(); }
+  show();   // [r225] ทุกครั้งที่เปิดหน้า ต้องกดยืนยันตำแหน่งก่อนเข้าทำงาน (ไม่ข้ามแม้เคยอนุญาตแล้ว)
 }
 function hb() { if (!S.sess || document.hidden) return; api({ act: 'ping', sess: S.sess, team: S.team, pic: lsGet('vsv_pic') }).catch(function () {}); }
 document.addEventListener('visibilitychange', function () { if (!document.hidden) hb(); });
@@ -400,7 +395,8 @@ function logout() {
   location.href = location.pathname;
 }
 var IS_DESK = !(/Android|iPhone|iPad|iPod|Mobile|Silk|Opera Mini/i.test(navigator.userAgent) || (navigator.userAgentData && navigator.userAgentData.mobile) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));   // [r209] คอม = ไม่บังคับยืนยันตำแหน่ง
-function api(o) { if (IS_DESK) o.dk = 1; return fetch(CFG.API, { method: 'POST', body: JSON.stringify(o) }).then(function (x) { return x.json(); }).then(function (r) { if (r && r.ok === false && /^LOC:/.test(String(r.error || '')) && o.act !== 'loc') { LC.ok = false; try { localStorage.removeItem('vsv_loc2'); } catch (e) {} locGate(); } return r; }); }
+var VN = Math.random().toString(36).slice(2) + Date.now().toString(36);   // [r225] รหัสรอบเปิดหน้า: เปลี่ยนทุกครั้งที่เปิด → ต้องกดยืนยันตำแหน่งใหม่ทุกครั้ง
+function api(o) { o.vn = VN; if (IS_DESK) o.dk = 1; return fetch(CFG.API, { method: 'POST', body: JSON.stringify(o) }).then(function (x) { return x.json(); }).then(function (r) { if (r && r.ok === false && /^LOC:/.test(String(r.error || '')) && o.act !== 'loc') { LC.ok = false; try { localStorage.removeItem('vsv_loc2'); } catch (e) {} locGate(); } return r; }); }
 function loginDone(x) {
   if (!x || !x.ok) { S.tok = ''; $('who').className = 'm er'; $('who').textContent = String(x && x.error || 'เข้าสู่ระบบไม่สำเร็จ').replace(/^AUTH:\s*/, ''); return; }
   S.sess = x.sess; lsSet('vsv_sess', x.sess); lsSet('vsv_em', x.email); lsSet('vsv_pic', x.pic || ''); enter(x.email);

@@ -36,10 +36,17 @@ function lcOk_(email) {
   var v = CacheService.getScriptCache().get(lcKey_(email)); if (v) return true;
   var o = regGet_()[email]; return !!(o && o.lc && Date.now() - o.lc < 864e5);
 }
+// [r225] ต้องกดยืนยันตำแหน่ง "ทุกครั้งที่เปิดหน้า": หน้าเว็บสร้างรหัสรอบเปิด (vn) ใหม่ทุกครั้ง · ส่งตำแหน่งครั้งแรกหลังกดยืนยัน (first:1) = เซิร์ฟเวอร์จำรหัสนั้นไว้ 6 ชม. · รหัสไม่ตรง = บล็อก
+function lcn_(email) { return 'lcn_' + Utilities.base64EncodeWebSafe(email).slice(0, 60); }
+function lcnOk_(email, vn) { if (!vn) return false; try { return JSON.parse(CacheService.getScriptCache().get(lcn_(email)) || '[]').indexOf(String(vn).slice(0, 40)) >= 0; } catch (e) { return false; } }
+function lcnMark_(email, vn) {
+  if (!vn) return; var C = CacheService.getScriptCache(), a = []; try { a = JSON.parse(C.get(lcn_(email)) || '[]'); } catch (e) {}
+  vn = String(vn).slice(0, 40); if (a.indexOf(vn) < 0) a.push(vn); C.put(lcn_(email), JSON.stringify(a.slice(-6)), 21600);
+}
 function locGuard_(p) {
   var me = chkSess_(p.sess).email;
   if (admins_().indexOf(me) >= 0 || p.dk === 1) return;   // [r209] Super Admin และเครื่องคอม (ไม่ใช่มือถือ) ไม่ต้องยืนยันตำแหน่ง
-  if (!lcOk_(me)) throw new Error('LOC: ต้องกดเชื่อมต่อตำแหน่งก่อนใช้งาน — รีเฟรชหน้านี้แล้วกด “อนุญาตและเชื่อมต่อตำแหน่ง” (ทุกบัญชี รวม Super Admin)');
+  if (!lcnOk_(me, p.vn)) throw new Error('LOC: ต้องกดเชื่อมต่อตำแหน่งก่อนใช้งาน — รีเฟรชหน้านี้แล้วกด “อนุญาตและเชื่อมต่อตำแหน่ง” (ทุกบัญชี รวม Super Admin)');
 }
 function doPost(e) {
   try {
@@ -425,16 +432,24 @@ function regTouch_(email, team, pic) {
   } finally { lock.releaseLock(); }
 }
 // ตำแหน่งทีม: หน้าสำรวจส่งมาเมื่อเปิดใช้งาน (ผู้ใช้กดอนุญาตตำแหน่งทุกครั้ง) · เก็บเฉพาะเมื่อขยับ ≥25 ม. หรือครบ 5 นาที · เก็บ 14 วัน
+// [r225] ตำแหน่งล่าสุดของทุกคน (แคชกลาง 6 ชม.) → หน้า Team map ดึงทุก 3 วิโดยไม่ต้องอ่านไฟล์ประวัติทั้งก้อน · loc_ อัปเดตแคชทันทีที่ได้ตำแหน่ง · แคชหาย = สร้างใหม่จากไฟล์
+function lastAll_() {
+  var C = CacheService.getScriptCache(), s = C.get('LASTALL'); if (s) { try { return JSON.parse(s); } catch (e) {} }
+  var db = jread_(TRKF, {}), o = {}; Object.keys(db).forEach(function (k) { var a = db[k] || []; if (a.length) o[k] = a[a.length - 1]; });
+  try { C.put('LASTALL', JSON.stringify(o), 21600); } catch (e2) {} return o;
+}
 function loc_(p) {
   var me = chkSess_(p.sess).email, la = Number(p.lat), lo = Number(p.lng), ac = Math.round(Number(p.acc) || 0);
   if (!(la >= TH.s && la <= TH.n && lo >= TH.w && lo <= TH.e)) throw new Error('พิกัดไม่ถูกต้อง');
   try { lcMark_(me); } catch (e9) {}
+  if (p.first === 1) { try { lcnMark_(me, p.vn); } catch (e10) {} }
   if (!(ac > 0 && ac <= 500)) return { ok: true, skip: 1 };
   var now = Date.now(), C = CacheService.getScriptCache(), key = 'trl_' + Utilities.base64EncodeWebSafe(me).slice(0, 60), last = null;
   try { last = JSON.parse(C.get(key) || 'null'); } catch (e) {}
   if (last && now - last[0] < 60000 && distM_(last[1], last[2], la, lo) < 10) return { ok: true, skip: 1 };
   var lock = LockService.getScriptLock(); lock.waitLock(15000);
   try {
+    try { var la0 = lastAll_(); la0[me] = [now, Math.round(la * 1e5) / 1e5, Math.round(lo * 1e5) / 1e5, ac]; C.put('LASTALL', JSON.stringify(la0), 21600); } catch (e11) {}
     var db = jread_(TRKF, {}), a = db[me] || [], cut = now - 14 * 864e5;
     a.push([now, Math.round(la * 1e5) / 1e5, Math.round(lo * 1e5) / 1e5, ac]);
     a = a.filter(function (x) { return x[0] >= cut; }); if (a.length > 2500) a = a.slice(-2500);
@@ -453,6 +468,11 @@ function track_(p) {
     var isAd = false; try { isAd = admins_().indexOf(ue) >= 0; } catch (e8) {}   // [r222] Super Admin ไม่มีเส้นวิ่ง (ประวัติเก่าก็ไม่ส่งออก)
     oo[ue] = isAd ? [] : ar.filter(function (x) { return x[0] >= s0 && x[0] < e0; });
     return { ok: true, tr: oo, day: p.day, now: Date.now() };
+  }
+  if (p.last) {   // [r225] ตำแหน่งล่าสุด (Team map) อ่านจากแคชกลาง ไม่แตะไฟล์ประวัติ
+    var dl = Math.max(1, Math.min(14, Number(p.days) || 2)), cl = Date.now() - dl * 864e5, al = lastAll_(), ol = {};
+    Object.keys(al).forEach(function (k) { if (al[k] && al[k][0] >= cl) ol[k] = [al[k]]; });
+    return { ok: true, reg: presence_(), tr: ol, now: Date.now() };
   }
   var days = Math.max(1, Math.min(14, Number(p.days) || 2)), cut = Date.now() - days * 864e5, db = jread_(TRKF, {}), o = {};
   Object.keys(db).forEach(function (k) { var a = (db[k] || []).filter(function (x) { return x[0] >= cut; }); if (a.length) o[k] = p.last ? [a[a.length - 1]] : a; });
