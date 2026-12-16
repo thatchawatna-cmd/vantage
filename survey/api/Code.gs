@@ -46,6 +46,7 @@ function lcnMark_(email, vn) {
 function locGuard_(p) {
   var me = chkSess_(p.sess).email;
   if (admins_().indexOf(me) >= 0 || p.dk === 1) return;   // [r209] Super Admin และเครื่องคอม (ไม่ใช่มือถือ) ไม่ต้องยืนยันตำแหน่ง
+  if (!p.vn) { if (lcOk_(me)) return; }   // [r227] หน้าเว็บเวอร์ชันเก่า (ยังไม่รีเฟรช ไม่มีรหัสรอบเปิด) ใช้กติกาเดิมไปก่อน = ไม่โดนบล็อกกลางงาน · เปิดหน้าใหม่เมื่อไรจะบังคับกดยืนยันทุกครั้งตามกติกาใหม่
   if (!lcnOk_(me, p.vn)) throw new Error('LOC: ต้องกดเชื่อมต่อตำแหน่งก่อนใช้งาน — รีเฟรชหน้านี้แล้วกด “อนุญาตและเชื่อมต่อตำแหน่ง” (ทุกบัญชี รวม Super Admin)');
 }
 function doPost(e) {
