@@ -279,7 +279,7 @@ th{font-size:12px;letter-spacing:.2px}
  </section>
  <section data-pane="map" hidden>
   <div class="mpw">
-   <div class="mside"><div class="mh2"><div class="tmw"><button type="button" class="tmb" id="tmb" aria-haspopup="true" aria-expanded="false"><span id="tmt">All teams</span><i></i></button><div class="tmp" id="tmp" hidden></div></div><span class="m" id="mcnt"></span></div><div class="rtc" id="rtc" hidden><div class="rh"><b id="rtn"></b><span class="rk" id="rtk"></span><button type="button" id="rtc_x" aria-label="Close">✕</button></div><div class="rd"><button type="button" id="rtp" aria-label="Previous day">‹</button><label class="rdw" id="rdw"><span id="rtdl"></span><input type="date" id="rtd"></label><button type="button" id="rtx" aria-label="Next day">›</button><button type="button" id="rtt">Today</button></div><div class="rm" id="rtm"><button type="button" data-m="act">Actual route</button><button type="button" data-m="pos">Possible route</button></div><div class="rs" id="rts"></div></div><div class="mu" id="mu"></div></div>
+   <div class="mside"><div class="mh2"><div class="tmw"><button type="button" class="tmb" id="tmb" aria-haspopup="true" aria-expanded="false"><span id="tmt">All teams</span><i></i></button><div class="tmp" id="tmp" hidden></div></div><span class="m" id="mcnt"></span></div><div class="rtc" id="rtc" hidden><div class="rh"><b id="rtn"></b><span class="rk" id="rtk"></span><button type="button" id="rtc_x" aria-label="Close">✕</button></div><div class="rd"><button type="button" id="rtp" aria-label="Previous day">‹</button><label class="rdw" id="rdw"><span id="rtdl"></span><input type="date" id="rtd"></label><button type="button" id="rtx" aria-label="Next day">›</button><button type="button" id="rtt">Today</button></div><div class="rs" id="rts"></div></div><div class="mu" id="mu"></div></div>
    <div class="mmap" id="mmap"><div id="mmsg"></div></div>
   </div>
  </section>
@@ -795,8 +795,6 @@ function mapOpen() {
       m.on('load', function () {
         m.addSource('trl', { type: 'geojson', data: E }); m.addSource('dts', { type: 'geojson', data: E }); m.addSource('pps', { type: 'geojson', data: E }); m.addSource('rkm', { type: 'geojson', data: E }); m.addSource('rpt', { type: 'geojson', data: E });
         m.addLayer({ id: 'trl', type: 'line', source: 'trl', filter: ['!', ['has', 'g']], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'c'], 'line-width': 3, 'line-opacity': 0.8 } });
-        m.addLayer({ id: 'trg', type: 'line', source: 'trl', filter: ['has', 'g'], layout: { 'line-cap': 'butt', 'line-join': 'round' }, paint: { 'line-color': ['get', 'c'], 'line-width': 3, 'line-opacity': 0.75, 'line-dasharray': [1.6, 1.6] } });
-        m.addLayer({ id: 'tra', type: 'symbol', source: 'trl', layout: { 'symbol-placement': 'line', 'symbol-spacing': 80, 'text-field': '>', 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-keep-upright': false, 'text-rotation-alignment': 'map', 'text-allow-overlap': true }, paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(10,19,40,.9)', 'text-halo-width': 1.4 } });
         m.addLayer({ id: 'pps', type: 'circle', source: 'pps', paint: { 'circle-radius': 5.5, 'circle-color': ['get', 'c'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.6 } });
         m.addLayer({ id: 'dts', type: 'circle', source: 'dts', paint: { 'circle-radius': 3.4, 'circle-color': ['get', 'c'], 'circle-stroke-color': '#0B1530', 'circle-stroke-width': 1 } });
         m.addLayer({ id: 'rkm', type: 'symbol', source: 'rkm', layout: { 'text-field': ['get', 't'], 'text-font': ['Noto Sans Bold'], 'text-size': 11, 'text-padding': 6, 'text-allow-overlap': false }, paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(10,19,40,.92)', 'text-halo-width': 2 } });
@@ -818,9 +816,9 @@ function rtUi() {
   var R = AM.rt, c = $('rtc'); c.hidden = !R.u; if (!R.u) return;
   var td = day(Date.now()), mn = day(Date.now() - 13 * 864e5); $('rtn').textContent = R.u.split('@')[0]; $('rtd').min = mn; $('rtd').max = td; $('rtd').value = R.day; $('rtdl').textContent = R.day.split('-').reverse().join('/');
   $('rtp').disabled = R.day <= mn; $('rtx').disabled = R.day >= td; $('rtt').textContent = L('Today'); $('rtt').hidden = R.day === td;
-  var P = R.pts, T = R.mode === 'act' ? rtActView() : rtLegs(); [].forEach.call($('rtm').children, function (b) { b.className = b.getAttribute('data-m') === R.mode ? 'on' : ''; b.textContent = L(b.getAttribute('data-m') === 'act' ? 'Actual route' : 'Possible route'); });
+  var P = R.pts, T = R.mode === 'act' ? rtActView() : rtLegs();
   $('rtk').textContent = P.length > 1 ? (T.apx ? '≈ ' : '') + T.km.toFixed(1) + ' km' : '';
-  $('rts').textContent = !R.ok ? L('Loading…') : P.length ? P.length + ' ' + L('points') + ' · ' + hm(P[0][0]) + '–' + hm(P[P.length - 1][0]) + (R.mode === 'act' && T.gaps ? ' · ' + L('dashed = no signal') : '') : L('No route on this day');
+  $('rts').textContent = !R.ok ? L('Loading…') : P.length ? P.length + ' ' + L('points') + ' · ' + hm(P[0][0]) + '–' + hm(P[P.length - 1][0]) : L('No route on this day');
 }
 // [r217] เส้นวิ่งตามถนนจริงแบบ "มอเตอร์ไซค์": จุดห่างกัน ≥150 ม. เป็นจุดแวะ → ขอเส้นทางจาก Valhalla (ฟรี ไม่ใช้คีย์) ด้วยโปรไฟล์ motor_scooter = ไม่ขึ้นทางด่วน/มอเตอร์เวย์ · แคชรายช่วง (ไม่ขอซ้ำเมื่อมีจุดใหม่) · ขอไม่ได้ = เส้นตรง + เครื่องหมาย ≈
 var VAL = 'https://valhalla1.openstreetmap.de/route';
@@ -931,7 +929,6 @@ function rtDay(d) {
   R.day = d; R.pts = []; R.nodes = []; R.cache = {}; R.actc = {}; R.tok++; R.rbusy = 0; R.ok = 0; R.fit = 1; rtUi(); rtFetch();
 }
 function rtShift(n) { rtDay(day(new Date(AM.rt.day + 'T12:00:00+07:00').getTime() + n * 864e5)); }
-[].forEach.call($('rtm').children, function (b) { b.onclick = function () { AM.rt.mode = b.getAttribute('data-m'); rtGo(); rtUi(); mapDraw(); }; });
 $('rtp').onclick = function () { rtShift(-1); }; $('rtx').onclick = function () { rtShift(1); }; $('rtt').onclick = function () { rtDay(day(Date.now())); };
 $('rdw').onclick = function () { try { $('rtd').showPicker(); } catch (e) {} };
 $('rtd').onchange = function () { rtDay($('rtd').value); }; $('rtc_x').onclick = function () { if (AM.rt.u) rtPick(AM.rt.u); };
@@ -992,7 +989,7 @@ function mapDraw() {
   if (RT.u && RT.pts.length) {
     var rc = PAL[0]; list.forEach(function (u) { if (u.e === RT.u) rc = u.c; });
     var nP = RT.pts.length, act = RT.mode === 'act', LG = act ? rtActView() : rtLegs(), N = RT.nodes || [], allc = [];
-    if (act) { LG.lines.forEach(function (o) { if (o.co.length > 1) lines.push({ type: 'Feature', properties: o.g ? { c: rc, g: 1 } : { c: rc }, geometry: { type: 'LineString', coordinates: o.co } }); o.co.forEach(function (c) { allc.push(c); }); }); LG.labels.forEach(function (k) { kms.push(k); }); }
+    if (act) { LG.lines.forEach(function (o) { if (o.co.length > 1) lines.push({ type: 'Feature', properties: { c: rc }, geometry: { type: 'LineString', coordinates: o.co } }); o.co.forEach(function (c) { allc.push(c); }); }); LG.labels.forEach(function (k) { kms.push(k); }); }
     else LG.legs.forEach(function (g) {
       lines.push({ type: 'Feature', properties: { c: rc }, geometry: { type: 'LineString', coordinates: g.co } }); g.co.forEach(function (c) { allc.push(c); });
       var mid = g.co[Math.floor(g.co.length / 2)]; if (g.d >= 0.05) kms.push({ type: 'Feature', properties: { t: (g.st ? '≈' : '') + g.d.toFixed(1) + ' km' }, geometry: { type: 'Point', coordinates: mid } });
