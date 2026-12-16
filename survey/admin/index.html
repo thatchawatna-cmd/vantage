@@ -347,7 +347,7 @@ function load() {
   msg(esc(L('Loading…')));
   fetch(API, { method: 'POST', body: JSON.stringify({ act: 'admin', sess: s }) }).then(function (r) { return r.json(); }).then(function (x) {
     if (!x || !x.ok) { msg(esc(String(x && x.error || L('Load failed')).replace(/^AUTH:\s*/, '')), true); return; }
-    x.pins = noHide(x.pins); x.on = noHide(x.on); x.teams = (x.teams || []).filter(function (t) { return HIDE.indexOf(t) < 0; }); D = x; msg(''); $('dash').hidden = false; init(); draw(); drawOn(x.on); if (!window._t) { window._t = setInterval(poll, 20000); setInterval(function () { if (TAB === 'map' && !document.hidden) mapFetch(true); }, 5000); }
+    x.pins = noHide(x.pins); x.on = noHide(x.on); x.teams = (x.teams || []).filter(function (t) { return HIDE.indexOf(t) < 0; }); D = x; msg(''); $('dash').hidden = false; init(); draw(); drawOn(x.on); myLocStart(); if (!window._t) { window._t = setInterval(poll, 20000); setInterval(function () { if (TAB === 'map' && !document.hidden) mapFetch(true); }, 5000); }
   }).catch(function () { msg(esc(L('Connection failed — try Refresh')), true); });
 }
 function opts(el, first, arr) { el.innerHTML = '<option value="">' + first + '</option>' + arr.map(function (a) { return '<option>' + esc(a) + '</option>'; }).join(''); }
@@ -730,6 +730,17 @@ function mapDraw() {
   if ($('mcnt')) $('mcnt').textContent = Object.keys(keep).length + ' ' + L('on map');
   if (AM.fit && b) { AM.fit = false; try { m.fitBounds(b, { padding: 60, maxZoom: 15, duration: 600 }); } catch (e) {} }
 }
+// [r205] ตำแหน่งของผู้ดูแลเอง: เปิดหน้า Admin แล้วส่งตำแหน่งเข้า Team map เหมือนทีมหน้างาน (เบราว์เซอร์ถามสิทธิ์ครั้งแรก · ไม่ให้สิทธิ์ก็ใช้หน้าอื่นได้ปกติ)
+var MYL = { t: 0, la: 0, lo: 0 };
+function myLoc() {
+  if (!navigator.geolocation || document.hidden) return;
+  navigator.geolocation.getCurrentPosition(function (p) {
+    var c = p.coords, now = Date.now(), mv = MYL.t ? Math.abs(c.latitude - MYL.la) * 111000 + Math.abs(c.longitude - MYL.lo) * 105000 : 1e9;
+    if (mv < 10 && now - MYL.t < 6e4) return; MYL.t = now; MYL.la = c.latitude; MYL.lo = c.longitude;
+    post({ act: 'loc', lat: c.latitude, lng: c.longitude, acc: c.accuracy }).catch(function () {});
+  }, function () {}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 });
+}
+function myLocStart() { if (window._myl) return; window._myl = setInterval(myLoc, 15000); myLoc(); }
 function ping() { var s = lsGet('vsv_sess'); if (s && !document.hidden) fetch(API, { method: 'POST', body: JSON.stringify({ act: 'ping', sess: s, pic: lsGet('vsv_pic') }) }).catch(function () {}); }
 function poll() { var s = lsGet('vsv_sess'); if (!s || document.hidden) return; ping(); fetch(API, { method: 'POST', body: JSON.stringify({ act: 'online', sess: s }) }).then(function (r) { return r.json(); }).then(function (x) { if (x && x.ok) { D.on = noHide(x.on); drawOn(D.on); } }).catch(function () {}); }
 $('rf').onclick = function () { $('rf').classList.add('sp1'); load(); if (TAB === 'map') mapFetch(); setTimeout(function () { $('rf').classList.remove('sp1'); }, 1200); }; ping(); load();
