@@ -254,6 +254,15 @@ th{font-size:12px;letter-spacing:.2px}
 .ddl{position:fixed;z-index:99990;min-width:140px;max-height:300px;overflow:auto;padding:6px;border-radius:14px;border:1px solid rgba(53,208,255,.35);background:rgba(12,19,40,.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 14px 40px rgba(0,0,0,.5)}
 .ddo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;color:var(--ink);font:600 13px Anuphan,Montserrat,sans-serif;cursor:pointer;white-space:nowrap}
 .ddo:hover,.ddo.hv{background:rgba(53,208,255,.14)}.ddo.sel{color:var(--cy);background:rgba(53,208,255,.1)}.ddo.sel:after{content:"✓";font-weight:700}
+/* [r235] ปฏิทินเลือกวันที่ธีมเดียวกับ Survey */
+.ddb.dt{min-width:128px}.ddb.dt.ph{color:var(--sub);font-weight:500}.ddb.dt .ic{flex:none;width:15px;height:15px;opacity:.85}
+.dcal{position:fixed;z-index:99990;width:282px;padding:12px;border-radius:16px;border:1px solid rgba(53,208,255,.35);background:rgba(12,19,40,.95);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 14px 40px rgba(0,0,0,.5);font:600 13px Anuphan,Montserrat,sans-serif;color:var(--ink)}
+.dcal .dch{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.dcal .dch b{font-size:14px}
+.dcal .dch button{width:30px;height:30px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);cursor:pointer;font:700 16px Montserrat,sans-serif}.dcal .dch button:hover{border-color:rgba(53,208,255,.55)}
+.dcal .dcg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.dcal .dcg i{font-style:normal;font-size:11px;color:var(--sub);padding:4px 0}
+.dcal .dcg button{height:34px;border-radius:10px;border:0;background:transparent;color:var(--ink);font:600 13px Montserrat,sans-serif;cursor:pointer}.dcal .dcg button:hover{background:rgba(53,208,255,.14)}
+.dcal .dcg button.td{box-shadow:inset 0 0 0 1.5px rgba(53,208,255,.6)}.dcal .dcg button.sl{background:linear-gradient(135deg,#35D0FF,#0A63E8);color:#fff}
+.dcal .dcf{display:flex;justify-content:space-between;margin-top:8px}.dcal .dcf button{border:0;background:transparent;color:var(--cy);font:700 12.5px Anuphan,sans-serif;cursor:pointer;padding:6px 8px;border-radius:8px}.dcal .dcf button:hover{background:rgba(53,208,255,.12)}
 </style></head><body>
 <div class="w">
 <header class="top">
@@ -316,7 +325,7 @@ th{font-size:12px;letter-spacing:.2px}
 <div class="md" id="md"><div id="mdc"></div></div><div class="cf" id="cf"><div class="cfc"><b id="cft">Delete this pin?</b><p id="cfp"></p><div><button type="button" class="bt" id="cfn">Cancel</button><button type="button" class="bt dg2" id="cfy">Delete</button></div></div></div><div class="zm" id="zm"><img alt=""><button type="button" class="zx" id="zx" aria-label="Close">&#10005;</button><button type="button" class="zn zp" id="zp" aria-label="Previous">&#8249;</button><button type="button" class="zn zq" id="zq" aria-label="Next">&#8250;</button><span class="zc" id="zc"></span></div>
 <script>
 // [r229] บังคับเวอร์ชันปัจจุบันเสมอ: ตรวจรหัสเวอร์ชัน (v.json) ทุกครั้งที่เปิดหน้า · ทุก 60 วิ · และทุกครั้งที่กลับมาเปิดแอป → ไม่ตรง = รีเฟรชเป็นเวอร์ชันใหม่ทันที (กำลังส่งข้อมูลอยู่จะรอให้เสร็จก่อน ไม่ทำข้อมูลหาย)
-var BUILD = 'b20261217100855', BCK = 0;
+var BUILD = 'b20261217105101', BCK = 0;
 function vChk() {
   if (BUILD.indexOf('__') === 0 || BCK) return; BCK = 1;
   fetch('../v.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
@@ -1059,6 +1068,7 @@ $('rf').onclick = function () { $('rf').classList.add('sp1'); load(); if (TAB ==
 (function () {
   var CH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>', OPEN = null;
   function closeDd() { if (OPEN) { OPEN.l.remove(); OPEN.w.classList.remove('on'); OPEN = null; } }
+  window._ddClose = closeDd;
   function enhance(sel) {
     if (sel._dd) return; var w = document.createElement('div'), b = document.createElement('button'); w.className = 'dd'; b.type = 'button'; b.className = 'ddb';
     if (sel.title) b.title = sel.title; w.appendChild(b); sel.parentNode.insertBefore(w, sel.nextSibling); sel.style.display = 'none'; sel._dd = w;
@@ -1066,7 +1076,7 @@ $('rf').onclick = function () { $('rf').classList.add('sp1'); load(); if (TAB ==
     var d = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value'); Object.defineProperty(sel, 'value', { get: function () { return d.get.call(sel); }, set: function (v) { d.set.call(sel, v); sync(); } });
     sel.addEventListener('change', sync); new MutationObserver(sync).observe(sel, { childList: true, subtree: true, characterData: true }); sync();
     b.onclick = function (e) {
-      e.stopPropagation(); if (OPEN && OPEN.w === w) { closeDd(); return; } closeDd();
+      e.stopPropagation(); if (window._calClose) window._calClose(); if (OPEN && OPEN.w === w) { closeDd(); return; } closeDd();
       var l = document.createElement('div'); l.className = 'ddl';
       [].forEach.call(sel.options, function (o, i) { var x = document.createElement('div'); x.className = 'ddo' + (i === sel.selectedIndex ? ' sel' : ''); x.textContent = o.textContent;
         x.onclick = function (ev) { ev.stopPropagation(); sel.selectedIndex = i; sync(); closeDd(); sel.dispatchEvent(new Event('change', { bubbles: true })); }; l.appendChild(x); });
@@ -1080,6 +1090,43 @@ $('rf').onclick = function () { $('rf').classList.add('sp1'); load(); if (TAB ==
   document.addEventListener('click', closeDd); document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDd(); }); window.addEventListener('resize', closeDd); window.addEventListener('scroll', function (e) { if (!(e.target && e.target.classList && e.target.classList.contains('ddl'))) closeDd(); }, true);
   new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) scan(n); }); }); }).observe(document.body, { childList: true, subtree: true });
   scan(document.body);
+})();
+
+// [r235] ช่องเลือกวันที่ (From/To) เป็นปฏิทินธีม Survey · input เดิมยังอยู่ (ซ่อน) ค่าเป็น YYYY-MM-DD เหมือนเดิม · แสดงเป็น DD/MM/YYYY
+(function () {
+  var CAL = null, IC = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>';
+  function closeCal() { if (CAL) { CAL.l.remove(); CAL.w.classList.remove('on'); CAL = null; } }
+  window._calClose = closeCal;
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function enhance(inp) {
+    if (inp._dd) return; var w = document.createElement('div'), b = document.createElement('button'); w.className = 'dd'; b.type = 'button'; b.className = 'ddb dt'; w.appendChild(b);
+    var ph = inp.title || 'Date'; inp.parentNode.insertBefore(w, inp.nextSibling); inp.style.display = 'none'; inp._dd = w;
+    function sync() { var v = inp.value, m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v); b.className = 'ddb dt' + (m ? '' : ' ph'); b.innerHTML = '<span>' + (m ? m[3] + '/' + m[2] + '/' + m[1] : (LANG === 'th' ? ({ 'From date': 'ตั้งแต่วันที่', 'To date': 'ถึงวันที่' }[ph] || ph) : ph)) + '</span>' + IC; }
+    var d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value'); Object.defineProperty(inp, 'value', { get: function () { return d.get.call(inp); }, set: function (v) { d.set.call(inp, v); sync(); } });
+    sync();
+    b.onclick = function (e) {
+      e.stopPropagation(); if (window._ddClose) window._ddClose(); if (CAL && CAL.w === w) { closeCal(); return; } closeCal();
+      var m0 = /^(\d{4})-(\d{2})-(\d{2})$/.exec(inp.value), now = new Date(), vy = m0 ? +m0[1] : now.getFullYear(), vm = m0 ? +m0[2] - 1 : now.getMonth();
+      var l = document.createElement('div'); l.className = 'dcal'; l.onclick = function (ev) { ev.stopPropagation(); };
+      var th = LANG === 'th', wd = th ? ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'] : ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'], tdy = day(Date.now());
+      function pick(v) { d.set.call(inp, v); sync(); closeCal(); inp.dispatchEvent(new Event('change', { bubbles: true })); }
+      function render() {
+        var first = new Date(vy, vm, 1), dim = new Date(vy, vm + 1, 0).getDate(), t = new Date(vy, vm, 1).toLocaleDateString(th ? 'th-TH-u-ca-gregory' : 'en-GB', { month: 'long', year: 'numeric' });
+        var h = '<div class="dch"><button type="button" data-m="-1">‹</button><b>' + t + '</b><button type="button" data-m="1">›</button></div><div class="dcg">' + wd.map(function (x) { return '<i>' + x + '</i>'; }).join('');
+        for (var i = 0; i < first.getDay(); i++) h += '<span></span>';
+        for (var k = 1; k <= dim; k++) { var v = vy + '-' + p2(vm + 1) + '-' + p2(k); h += '<button type="button" data-d="' + v + '" class="' + (v === inp.value ? 'sl ' : '') + (v === tdy ? 'td' : '') + '">' + k + '</button>'; }
+        h += '</div><div class="dcf"><button type="button" data-c="1">' + (th ? 'ล้าง' : 'Clear') + '</button><button type="button" data-t="1">' + (th ? 'วันนี้' : 'Today') + '</button></div>'; l.innerHTML = h;
+        [].forEach.call(l.querySelectorAll('[data-m]'), function (x) { x.onclick = function () { vm += +x.getAttribute('data-m'); if (vm < 0) { vm = 11; vy--; } if (vm > 11) { vm = 0; vy++; } render(); }; });
+        [].forEach.call(l.querySelectorAll('[data-d]'), function (x) { x.onclick = function () { pick(x.getAttribute('data-d')); }; });
+        l.querySelector('[data-c]').onclick = function () { pick(''); }; l.querySelector('[data-t]').onclick = function () { pick(tdy); };
+      }
+      render(); document.body.appendChild(l); var r = b.getBoundingClientRect(), lh = l.offsetHeight;
+      l.style.left = Math.max(8, Math.min(r.left, innerWidth - 290)) + 'px'; l.style.top = (innerHeight - r.bottom - 8 >= lh ? r.bottom + 6 : Math.max(8, r.top - lh - 6)) + 'px';
+      w.classList.add('on'); CAL = { w: w, l: l };
+    };
+  }
+  ['fd', 'fe'].forEach(function (i) { var x = document.getElementById(i); if (x) enhance(x); });
+  document.addEventListener('click', closeCal); document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCal(); }); window.addEventListener('resize', closeCal);
 })();
 </script>
 </body></html>
