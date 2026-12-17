@@ -263,6 +263,12 @@ th{font-size:12px;letter-spacing:.2px}
 .dcal .dcg button{height:34px;border-radius:10px;border:0;background:transparent;color:var(--ink);font:600 13px Montserrat,sans-serif;cursor:pointer}.dcal .dcg button:hover{background:rgba(53,208,255,.14)}
 .dcal .dcg button.td{box-shadow:inset 0 0 0 1.5px rgba(53,208,255,.6)}.dcal .dcg button.sl{background:linear-gradient(135deg,#35D0FF,#0A63E8);color:#fff}
 .dcal .dcf{display:flex;justify-content:space-between;margin-top:8px}.dcal .dcf button{border:0;background:transparent;color:var(--cy);font:700 12.5px Anuphan,sans-serif;cursor:pointer;padding:6px 8px;border-radius:8px}.dcal .dcf button:hover{background:rgba(53,208,255,.12)}
+/* [r240] การ์ดสรุปมุมขวาล่าง Team map */
+.vsum{position:absolute;right:10px;bottom:38px;z-index:6;width:236px;padding:12px 14px;border-radius:16px;border:1px solid rgba(53,208,255,.28);background:rgba(10,17,36,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.4);font:600 12px Anuphan,Montserrat,sans-serif;color:var(--ink);pointer-events:none}.vsum[hidden]{display:none}
+.vsum .vk{display:flex;align-items:baseline;gap:8px}.vsum .vk b{font:700 26px Montserrat,sans-serif;color:var(--cy);letter-spacing:-.02em}.vsum .vk span{color:var(--sub);font-weight:600}
+.vsum .vl{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);display:grid;gap:2px}.vsum .vl small{color:var(--sub);font-weight:600;font-size:11px}.vsum .vl div{display:flex;align-items:center;gap:6px}.vsum .vl em{font-style:normal;color:var(--sub);font-weight:500}
+.vsum .vb{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.vsum .vb small{display:block;color:var(--sub);font-size:11px;margin-bottom:6px}
+.vsum .vc{display:flex;flex-wrap:wrap;gap:6px}.vsum .vc span{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 3px;border-radius:999px;background:rgba(255,255,255,.07)}.vsum .vc img{width:18px;height:18px;border-radius:50%;background:#fff;object-fit:cover}
 </style></head><body>
 <div class="w">
 <header class="top">
@@ -297,7 +303,7 @@ th{font-size:12px;letter-spacing:.2px}
  <section data-pane="map" hidden>
   <div class="mpw">
    <div class="mside"><div class="mh2"><div class="tmw"><button type="button" class="tmb" id="tmb" aria-haspopup="true" aria-expanded="false"><span id="tmt">All teams</span><i></i></button><div class="tmp" id="tmp" hidden></div></div><span class="m" id="mcnt"></span></div><div class="rtc" id="rtc" hidden><div class="rh"><b id="rtn"></b><span class="rk" id="rtk"></span><button type="button" id="rtc_x" aria-label="Close">✕</button></div><div class="rd"><button type="button" id="rtp" aria-label="Previous day">‹</button><label class="rdw" id="rdw"><span id="rtdl"></span><input type="date" id="rtd"></label><button type="button" id="rtx" aria-label="Next day">›</button><button type="button" id="rtt">Today</button></div><div class="rs" id="rts"></div></div><div class="mu" id="mu"></div></div>
-   <div class="mmap" id="mmap"><div id="mmsg"></div></div>
+   <div class="mmap" id="mmap"><div id="mmsg"></div><div class="vsum" id="vsum" hidden></div></div>
   </div>
  </section>
  <section data-pane="an" hidden>
@@ -325,7 +331,7 @@ th{font-size:12px;letter-spacing:.2px}
 <div class="md" id="md"><div id="mdc"></div></div><div class="cf" id="cf"><div class="cfc"><b id="cft">Delete this pin?</b><p id="cfp"></p><div><button type="button" class="bt" id="cfn">Cancel</button><button type="button" class="bt dg2" id="cfy">Delete</button></div></div></div><div class="zm" id="zm"><img alt=""><button type="button" class="zx" id="zx" aria-label="Close">&#10005;</button><button type="button" class="zn zp" id="zp" aria-label="Previous">&#8249;</button><button type="button" class="zn zq" id="zq" aria-label="Next">&#8250;</button><span class="zc" id="zc"></span></div>
 <script>
 // [r229] บังคับเวอร์ชันปัจจุบันเสมอ: ตรวจรหัสเวอร์ชัน (v.json) ทุกครั้งที่เปิดหน้า · ทุก 60 วิ · และทุกครั้งที่กลับมาเปิดแอป → ไม่ตรง = รีเฟรชเป็นเวอร์ชันใหม่ทันที (กำลังส่งข้อมูลอยู่จะรอให้เสร็จก่อน ไม่ทำข้อมูลหาย)
-var BUILD = 'b20261217112700', BCK = 0;
+var BUILD = 'b20261217112929', BCK = 0;
 function vChk() {
   if (BUILD.indexOf('__') === 0 || BCK) return; BCK = 1;
   fetch('../v.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
@@ -348,7 +354,7 @@ var LGO = {"lw": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABHCAYAAACk
 var LANG = 'en'; try { LANG = localStorage.getItem('vsa_lang') || 'en'; } catch (e) {}
 var TH = {
   'Overview': 'ภาพรวม', 'Team map': 'แผนที่ทีม', 'Analytics': 'วิเคราะห์', 'Pins': 'หมุด', 'All': 'ทั้งหมด', 'Today': 'วันนี้', '7 days': '7 วัน', '30 days': '30 วัน',
-  'Visited': 'เข้าไปแล้วเมื่อ', 'Unassigned': 'ไม่ระบุทีม',
+  'Visited': 'เข้าไปแล้วเมื่อ', 'branches visited': 'สาขาที่ตรวจแล้ว', 'Latest visit': 'เข้าล่าสุด', 'Brands visited': 'แบรนด์ที่ตรวจแล้ว', 'Unassigned': 'ไม่ระบุทีม',
   'Brand: All': 'แบรนด์: ทั้งหมด', 'Team: All': 'ทีม: ทั้งหมด', 'All teams': 'ทุกทีม', 'Actual route': 'เส้นที่ขับจริง', 'dashed = no signal': 'เส้นประ = ช่วงไม่มีสัญญาณ (ประมาณจากถนน)', 'Possible route': 'เส้นทางที่เป็นไปได้', 'Today': 'วันนี้', 'points': 'จุด', 'No route on this day': 'ไม่มีเส้นทางในวันนี้', 'Start': 'จุดเริ่มต้น', 'Latest': 'ล่าสุด', 'Route': 'เส้นทาง', 'teams': 'ทีม', 'Unassigned': 'ไม่ระบุทีม', 'Include test data': 'รวมข้อมูลจำลอง', 'From date': 'ตั้งแต่วันที่', 'To date': 'ถึงวันที่',
   'Total pins': 'หมุดทั้งหมด', 'With media': 'มีสื่อ', 'No media': 'ไม่มีสื่อ', 'Install points': 'จุดติดตั้ง', 'Screens': 'จอ', 'Contributors': 'ผู้ส่งหมุด', 'Photos': 'รูปภาพ', 'Pending approval': 'รออนุมัติ', 'Approved': 'อนุมัติแล้ว', 'Rejected': 'ไม่อนุมัติ', 'Edited': 'แก้ไขแล้ว',
   'Pins per day': 'หมุดต่อวัน', 'last 14 days': '14 วันล่าสุด', 'By brand': 'แยกตามแบรนด์', 'By install point · media type': 'แยกตามจุดติดตั้ง · ประเภทสื่อ', 'Team summary': 'สรุปรายทีม', 'follows the filters above': 'ตามตัวกรองด้านบน',
@@ -819,8 +825,18 @@ function visInit(m) {
   m.on('mouseleave', 'vis-ic', function () { m.getCanvas().style.cursor = ''; if (VPOP) { VPOP.remove(); VPOP = null; } });
   visDraw();
 }
+function visCard(out) {
+  var el = $('vsum'); if (!el) return; var bk = {}, last = null, thn = LANG === 'th';
+  out.forEach(function (o) { var p = o.properties; bk[p.k] = (bk[p.k] || 0) + 1; if (!last || new Date(p.t) > new Date(last.t)) last = p; });
+  var tf = function (t) { return new Date(t).toLocaleString('en-GB', { timeZone: 'Asia/Bangkok', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).replace(',', ''); };
+  var ks = Object.keys(bk).sort(function (a, b) { return bk[b] - bk[a]; });
+  el.innerHTML = '<div class="vk"><b>' + out.length.toLocaleString() + '</b><span>' + L('branches visited') + '</span></div>' +
+    '<div class="vl"><small>' + L('Latest visit') + '</small>' + (last ? '<div>' + (LGO[last.k] ? '<img src="' + LGO[last.k] + '" alt="" style="width:18px;height:18px;border-radius:50%;background:#fff;object-fit:cover">' : '') + '<span>' + esc(BN[last.k] || '') + '</span></div><em>' + tf(last.t) + '</em>' : '<em>—</em>') + '</div>' +
+    '<div class="vb"><small>' + L('Brands visited') + ' · ' + ks.length + '/' + Object.keys(BN).length + '</small><div class="vc">' + (ks.length ? ks.map(function (k) { return '<span title="' + esc(BN[k]) + '">' + (LGO[k] ? '<img src="' + LGO[k] + '" alt="">' : '') + bk[k] + '</span>'; }).join('') : '<em style="color:var(--sub)">—</em>') + '</div></div>';
+  el.hidden = false;
+}
 function visDraw() {
-  var m = AM.m; if (!m || !AM.ready || !m.getSource('vis') || !window.D || !D.pins) return;
+  if (!window.D || !D.pins) return;
   var ts = Object.keys(AM.teams || {}).filter(function (t) { return AM.teams[t]; }), fu = AM.rt && AM.rt.u ? String(AM.rt.u).toLowerCase() : '', g = {}, out = [];
   D.pins.forEach(function (p) {
     if (p.test || p.lat == null || p.lng == null || !BN[p.k]) return;
@@ -830,6 +846,8 @@ function visDraw() {
     o.properties.n++; if (new Date(p.at) > new Date(o.properties.t)) { o.properties.t = p.at; o.properties.nm = p.name; o.properties.tm = p.team; o.properties.by = p.by; }
   });
   var sig = out.length + '|' + out.map(function (o) { return o.properties.t + o.properties.n; }).join(',');
+  if (AM.vcs !== sig) { AM.vcs = sig; visCard(out); }
+  var m = AM.m; if (!m || !AM.ready || !m.getSource('vis')) return;
   if (AM.vsig === sig) return; AM.vsig = sig; m.getSource('vis').setData({ type: 'FeatureCollection', features: out });
 }
 function brandInit(m) {
