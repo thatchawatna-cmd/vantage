@@ -13,6 +13,27 @@
 var TZ = 'Asia/Bangkok';
 var TH = { s: 5.5, n: 20.6, w: 97.3, e: 105.7 };
 var BRANDS = { lg: 'Lemon Green Mart', mx: 'Max Mart', td: 'Tops Daily', bc: 'Big C Mini', lt: "Lotus's Go Fresh", cj: 'CJ MORE', lw: 'LAWSON 108' };
+// [r236] ตัดชื่อแบรนด์ (อังกฤษ/ไทย) ออกจากชื่อสาขาอัตโนมัติ เช่น "Lawson 108 สุขุมวิท 21" → "สุขุมวิท 21" · ตัดเฉพาะชื่อแบรนด์ที่ทีมเลือกไว้ · ถ้าตัดแล้วว่าง ใช้ชื่อเดิม
+var BRAND_ALIAS = {
+  lg: ['Lemon Green Mart', 'Lemon Green', 'เลมอน กรีน มาร์ท', 'เลมอนกรีนมาร์ท', 'เลมอนกรีน', 'เลมอน กรีน'],
+  mx: ['Max Mart', 'MaxMart', 'แม็กซ์ มาร์ท', 'แม็กซ์มาร์ท', 'แมกซ์ มาร์ท', 'แมกซ์มาร์ท', 'แม็กมาร์ท'],
+  td: ['Tops Daily', 'Tops', 'ท็อปส์ เดลี่', 'ท็อปส์เดลี่', 'ท๊อปส์ เดลี่', 'ท็อปส์', 'ท็อป เดลี่'],
+  bc: ['Big C Mini', 'Mini Big C', 'Big C', 'BigC', 'บิ๊กซี มินิ', 'บิ๊กซีมินิ', 'มินิ บิ๊กซี', 'บิ๊กซี', 'บิ๊ก ซี'],
+  lt: ["Lotus's Go Fresh", 'Lotuss Go Fresh', 'Lotus Go Fresh', "Lotus's", 'Lotuss', 'Lotus', 'โลตัส โก เฟรช', 'โลตัสโกเฟรช', 'โลตัส โกเฟรช', 'โลตัส'],
+  cj: ['CJ MORE', 'CJMORE', 'CJ', 'ซีเจ มอร์', 'ซีเจมอร์', 'ซีเจ'],
+  lw: ['LAWSON 108', 'LAWSON108', 'LAWSON', 'ลอว์สัน 108', 'ลอว์สัน108', 'ลอว์สัน', 'ลอสัน 108', 'ลอสัน']
+};
+function cleanName_(name, k) {
+  var orig = String(name || '').replace(/\s+/g, ' ').trim(), al = (BRAND_ALIAS[k] || []).slice().sort(function (a, b) { return b.length - a.length; });
+  if (!al.length) return orig; var out = orig;
+  al.forEach(function (a) {
+    var e = a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s*');
+    out = out.replace(new RegExp(/^[A-Za-z]/.test(a) ? '(?<![A-Za-z])' + e + '(?![A-Za-z])' : e, 'gi'), ' ');
+  });
+  out = out.replace(/\(\s*\)|\[\s*\]/g, ' ').replace(/\s+/g, ' ').replace(/^[\s\-–—:|\/,.]+|[\s\-–—:|\/,.]+$/g, '').trim();
+  return out || orig;
+}
+
 var PER_USER = 30, PER_DAY = 300, MAX_PHOTO = 10, MIN_PHOTO = 1, MAX_B64 = 600000;
 var FILE = 'comp_survey.json';
 
@@ -184,7 +205,7 @@ function submit_(p) {
       ptc: ptcOf_(p),
       mt: mtOf_(p),
       team: team,
-      name: String(p.name || '').replace(/\s+/g, ' ').trim().slice(0, 80), note: noteOf_(p),
+      name: cleanName_(p.name, k).slice(0, 80), note: noteOf_(p),
       test: !!p.test, by: me.email, at: new Date().toISOString(), ph: fids, src: 'ext' });
     var txt = JSON.stringify({ pins: pins, upd: new Date().toISOString() });
     if (f) f.setContent(txt); else folder.createFile(FILE, txt, 'application/json');
@@ -533,7 +554,7 @@ function edit_(p) {
     if (TEAMS.indexOf(team) >= 0) pin.team = team;
     var q = { media: p.media === false ? false : (p.media === true ? true : pin.media), mt: p.mt, pts: p.pts, cnt: p.cnt, ptother: p.ptother, note: p.note };
     if (q.media === true && !mtOf_(q).length) throw new Error('เลือกประเภทสื่อ (Multimedia หรือ Radio) ก่อน');
-    pin.media = q.media; pin.pts = ptsOf_(q); pin.ptc = ptcOf_(q); pin.mt = mtOf_(q); pin.name = name; pin.note = noteOf_(q);
+    pin.media = q.media; pin.pts = ptsOf_(q); pin.ptc = ptcOf_(q); pin.mt = mtOf_(q); pin.name = cleanName_(name, k); pin.note = noteOf_(q);
     pin.ed = { by: me.email, at: new Date().toISOString() };
     var txt = JSON.stringify({ pins: pins, upd: new Date().toISOString() }); f.setContent(txt);
     try { var C = CacheService.getScriptCache(); C.remove('adm_nw'); } catch (e2) {}
