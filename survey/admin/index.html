@@ -325,7 +325,7 @@ th{font-size:12px;letter-spacing:.2px}
 <div class="md" id="md"><div id="mdc"></div></div><div class="cf" id="cf"><div class="cfc"><b id="cft">Delete this pin?</b><p id="cfp"></p><div><button type="button" class="bt" id="cfn">Cancel</button><button type="button" class="bt dg2" id="cfy">Delete</button></div></div></div><div class="zm" id="zm"><img alt=""><button type="button" class="zx" id="zx" aria-label="Close">&#10005;</button><button type="button" class="zn zp" id="zp" aria-label="Previous">&#8249;</button><button type="button" class="zn zq" id="zq" aria-label="Next">&#8250;</button><span class="zc" id="zc"></span></div>
 <script>
 // [r229] บังคับเวอร์ชันปัจจุบันเสมอ: ตรวจรหัสเวอร์ชัน (v.json) ทุกครั้งที่เปิดหน้า · ทุก 60 วิ · และทุกครั้งที่กลับมาเปิดแอป → ไม่ตรง = รีเฟรชเป็นเวอร์ชันใหม่ทันที (กำลังส่งข้อมูลอยู่จะรอให้เสร็จก่อน ไม่ทำข้อมูลหาย)
-var BUILD = 'b20261217112459', BCK = 0;
+var BUILD = 'b20261217112700', BCK = 0;
 function vChk() {
   if (BUILD.indexOf('__') === 0 || BCK) return; BCK = 1;
   fetch('../v.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
@@ -806,11 +806,10 @@ function brandApply() {
   });
   if (go && !AM.bRaf) AM.bRaf = requestAnimationFrame(bFrame);
 }
-// [r238] Team map: หมุดไอคอนแบรนด์ของร้านที่ทีมเข้าไป Survey แล้ว (วงแหวนสีฟ้า) · เอาเมาส์แตะ = บอกว่าเข้าไปเมื่อไหร่/ใคร/ทีมไหน · รวมหมุดซ้ำที่เดียวกัน (≤25 ม.) แสดงครั้งล่าสุด + จำนวนครั้ง · ตามตัวกรองทีมและคนที่เลือกดูเส้นทาง
+// [r238] Team map: หมุดไอคอนแบรนด์ของร้านที่ทีมเข้าไป Survey แล้ว · เอาเมาส์แตะ = บอกว่าเข้าไปเมื่อไหร่/ใคร/ทีมไหน · รวมหมุดซ้ำที่เดียวกัน (≤25 ม.) แสดงครั้งล่าสุด + จำนวนครั้ง · ตามตัวกรองทีมและคนที่เลือกดูเส้นทาง
 var VPOP = null;
 function visInit(m) {
   m.addSource('vis', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-  m.addLayer({ id: 'vis-ring', type: 'circle', source: 'vis', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 11, 9, 14, 13, 17, 16, 20], 'circle-color': 'rgba(53,208,255,.14)', 'circle-stroke-color': '#35D0FF', 'circle-stroke-width': 2 } });
   m.addLayer({ id: 'vis-ic', type: 'symbol', source: 'vis', layout: { 'icon-image': ['concat', 'bx-', ['get', 'k']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 5, 0.5, 9, 0.7, 13, 0.9, 16, 1.04], 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
   m.on('mouseenter', 'vis-ic', function (e) {
     var ft = e.features && e.features[0]; if (!ft) return; m.getCanvas().style.cursor = 'pointer'; if (VPOP) VPOP.remove();
