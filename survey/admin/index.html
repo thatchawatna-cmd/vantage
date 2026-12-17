@@ -333,7 +333,7 @@ th{font-size:12px;letter-spacing:.2px}
 <div class="md" id="md"><div id="mdc"></div></div><div class="cf" id="cf"><div class="cfc"><b id="cft">Delete this pin?</b><p id="cfp"></p><div><button type="button" class="bt" id="cfn">Cancel</button><button type="button" class="bt dg2" id="cfy">Delete</button></div></div></div><div class="zm" id="zm"><img alt=""><button type="button" class="zx" id="zx" aria-label="Close">&#10005;</button><button type="button" class="zn zp" id="zp" aria-label="Previous">&#8249;</button><button type="button" class="zn zq" id="zq" aria-label="Next">&#8250;</button><span class="zc" id="zc"></span></div>
 <script>
 // [r229] บังคับเวอร์ชันปัจจุบันเสมอ: ตรวจรหัสเวอร์ชัน (v.json) ทุกครั้งที่เปิดหน้า · ทุก 60 วิ · และทุกครั้งที่กลับมาเปิดแอป → ไม่ตรง = รีเฟรชเป็นเวอร์ชันใหม่ทันที (กำลังส่งข้อมูลอยู่จะรอให้เสร็จก่อน ไม่ทำข้อมูลหาย)
-var BUILD = 'b20261217113438', BCK = 0;
+var BUILD = 'b20261217113851', BCK = 0;
 function vChk() {
   if (BUILD.indexOf('__') === 0 || BCK) return; BCK = 1;
   fetch('../v.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
@@ -775,12 +775,14 @@ function brandChips() {
   $('bch').innerHTML = brandOrder().map(function (k) { return '<button type="button" class="bc' + (AM.brands[k] ? ' on' : '') + '" data-k="' + k + '" style="--bc:' + BCOLS[k] + '" aria-pressed="' + !!AM.brands[k] + '" title="' + esc(BN[k]) + (AM.cnt && AM.cnt[k] != null ? ' · ' + AM.cnt[k].toLocaleString() : '') + '" aria-label="' + esc(BN[k]) + '"><img alt="" src="' + (LGO[k] || '') + '"></button>'; }).join('');
   [].forEach.call($('bch').children, function (b) { b.onclick = function () { var k = b.getAttribute('data-k'); AM.brands[k] = !AM.brands[k]; brandChips(); brandApply(); }; });
 }
-function brandImg(k, done) {
+function brandImg(k, done, bw) {   // [r243] bw=true → ภาพขาวดำ (หมุดแบรนด์ทั่วไปบน Team map) · สีเต็ม = ร้านที่ทีมเข้าไปแล้ว
   var im = new Image(); im.onload = function () {
     var R = 2, W = 30, cv = document.createElement('canvas'); cv.width = W * R; cv.height = W * R; var g = cv.getContext('2d'); g.scale(R, R);
     g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 3; g.shadowOffsetY = 1; g.fillStyle = BCOLS[k] || '#fff'; g.beginPath(); g.roundRect(3, 3, 24, 24, 6.5); g.fill(); g.restore();
     g.save(); g.beginPath(); g.roundRect(4.6, 4.6, 20.8, 20.8, 5); g.clip(); g.fillStyle = '#fff'; g.fillRect(4, 4, 22, 22); g.drawImage(im, 5, 5, 20, 20); g.restore();
-    done(g.getImageData(0, 0, W * R, W * R), R);
+    var id = g.getImageData(0, 0, W * R, W * R);
+    if (bw) { var d = id.data; for (var i = 0; i < d.length; i += 4) { var y = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]); d[i] = d[i + 1] = d[i + 2] = y; } }
+    done(id, R);
   }; im.src = LGO[k];
 }
 var NB = 6, BST = {};   // แบ่งหมุดเป็น 6 กลุ่ม ไล่ลงมาทีละกลุ่มให้เหมือนฝนโปรย
@@ -854,14 +856,14 @@ function visDraw() {
 }
 function brandInit(m) {
   m.addSource('brs', { type: 'geojson', data: AM.bd || { type: 'FeatureCollection', features: [] } });
-  var ks = Object.keys(BN), left = ks.length, ids = [];
+  var ks = Object.keys(BN), left = ks.length * 2, ids = [];
   var fin = function () { if (--left > 0) return;
     ks.forEach(function (k) { for (var i = 0; i < NB; i++) { ids.push(bId(k, i));
-      m.addLayer({ id: bId(k, i), type: 'symbol', source: 'brs', filter: ['all', ['==', ['get', 'k'], k], ['==', ['get', 'g'], i]], layout: { visibility: 'none', 'icon-image': 'bx-' + k, 'icon-size': ['interpolate', ['linear'], ['zoom'], 5, 0.5, 9, 0.7, 13, 0.9, 16, 1.04], 'icon-allow-overlap': true, 'icon-ignore-placement': true }, paint: { 'icon-opacity': 0, 'icon-translate': [0, -150] } }); } });
+      m.addLayer({ id: bId(k, i), type: 'symbol', source: 'brs', filter: ['all', ['==', ['get', 'k'], k], ['==', ['get', 'g'], i]], layout: { visibility: 'none', 'icon-image': 'bw-' + k, 'icon-size': ['interpolate', ['linear'], ['zoom'], 5, 0.5, 9, 0.7, 13, 0.9, 16, 1.04], 'icon-allow-overlap': true, 'icon-ignore-placement': true }, paint: { 'icon-opacity': 0, 'icon-translate': [0, -150] } }); } });
     var pop = null; m.on('click', ids, function (e) { var f = e.features && e.features[0]; if (!f) return; if (pop) pop.remove(); pop = new maplibregl.Popup({ closeButton: false, offset: 14 }).setLngLat(f.geometry.coordinates).setHTML('<b></b><span></span>').addTo(m); pop.getElement().querySelector('b').textContent = f.properties.n || '-'; pop.getElement().querySelector('span').textContent = BN[f.properties.k] || f.properties.k; });
     m.on('mouseenter', ids, function () { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', ids, function () { m.getCanvas().style.cursor = ''; });
     visInit(m); brandApply(); };
-  ks.forEach(function (k) { brandImg(k, function (img, R) { m.addImage('bx-' + k, img, { pixelRatio: R }); fin(); }); });
+  ks.forEach(function (k) { brandImg(k, function (img, R) { m.addImage('bx-' + k, img, { pixelRatio: R }); fin(); }); brandImg(k, function (img, R) { m.addImage('bw-' + k, img, { pixelRatio: R }); fin(); }, true); });
 }
 function mapLib(cb) {
   if (window.maplibregl) return cb();
