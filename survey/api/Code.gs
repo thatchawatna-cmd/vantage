@@ -53,7 +53,7 @@ var TEAMS = ['MA GBKK', 'MA UPC 1', 'MA UPC 2', 'QC Onsite', 'Photo Report', 'St
 function doGet() { return out_({ ok: true, svc: 'vantage-survey' }); }
 
 // act ที่ไม่ต้องผ่านด่านตำแหน่ง (ล็อกอิน/สถานะ/หน้า Admin) · ที่เหลือทั้งหมด (map, mine, ส่งหมุด, รูป, undo) ต้องผ่าน
-var ACTS_ = { login: 1, photo: 1, review: 1, edit: 1, loc: 1, del: 1, track: 1, ping: 1, online: 1, isadmin: 1, admin: 1, otp_send: 1, otp_check: 1 };
+var ACTS_ = { login: 1, photo: 1, review: 1, edit: 1, loc: 1, del: 1, track: 1, ping: 1, online: 1, isadmin: 1, admin: 1, geo: 1, otp_send: 1, otp_check: 1 };
 function lcKey_(email) { return 'lc_' + Utilities.base64EncodeWebSafe(email).slice(0, 60); }
 function lcMark_(email) {
   var C = CacheService.getScriptCache(), now = Date.now(); C.put(lcKey_(email), String(now), 21600);
@@ -97,6 +97,7 @@ function doPost(e) {
     if (p.act === 'online') { var oa = chkSess_(p.sess).email; if (admins_().indexOf(oa) < 0) throw new Error('บัญชีนี้ไม่มีสิทธิ์ Super Admin'); return out_({ ok: true, on: presence_() }); }
     if (p.act === 'isadmin') { var ie = chkSess_(p.sess).email; return out_({ ok: true, admin: admins_().indexOf(ie) >= 0 }); }
     if (p.act === 'admin') return out_(admin_(p));
+    if (p.act === 'geo') return out_(geo_(p));
     if (p.act === 'otp_send') return out_(otpSend_(p.email));
     if (p.act === 'otp_check') { var oe = otpCheck_(p.email, p.code); return out_({ ok: true, email: oe, sess: mkSess_(oe) }); }
     if (p.act === 'upphoto') return out_(upPhoto_(p));
@@ -311,6 +312,40 @@ function mtOf_(p) {
 
 // ===== Super Admin: ดูภาพรวมหมุดทั้งหมด (อ่านอย่างเดียว) =====
 // สิทธิ์ = อีเมลใน Script Property SUPER_ADMINS (คั่นด้วย ,) · ไม่ฝังอีเมลในโค้ด
+// [r244] เติมจังหวัด/เขต-อำเภอให้หมุดที่มีสื่อ (Super Admin เปิด Popup "มีสื่อ" แล้วหน้าเว็บเรียกซ้ำจนครบ) · แปลงพิกัดด้วย OSM Nominatim (ฟรี ไม่ใช้คีย์ · ≤1 ครั้ง/วินาที ตามเงื่อนไขบริการ) · เก็บลงหมุดครั้งเดียว ไม่ทำให้การส่งหมุดของทีมช้า
+function geoName_(lat, lng) {
+  var r = UrlFetchApp.fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=14&accept-language=th&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng), { muteHttpExceptions: true, headers: { 'User-Agent': 'VANTAGE-Survey/1.0' } });
+  if (r.getResponseCode() !== 200) return null;
+  var a = (JSON.parse(r.getContentText()).address) || {}, pv = String(a.province || a.state || '').replace(/^จังหวัด/, '').trim(), bkk = /กรุงเทพ/.test(pv + ' ' + (a.city || ''));
+  if (!pv && bkk) pv = 'กรุงเทพมหานคร'; if (!pv) return null;
+  var c = [a.suburb, a.city_district, a.district, a.county], re = bkk ? /^เขต/ : /^อำเภอ/, dt = '', i;
+  for (i = 0; i < c.length; i++) if (c[i] && re.test(c[i])) { dt = c[i]; break; }
+  if (!dt) dt = String(a.county || a.city_district || a.suburb || '').trim();
+  return { pv: pv.slice(0, 60), dt: dt.slice(0, 60) };
+}
+function geo_(p) {
+  adminChk_(p);
+  var it = DriveApp.getFolderById(prop_('FOLDER_ID')).getFilesByName(FILE); if (!it.hasNext()) return { ok: true, done: {}, left: 0 };
+  var db = JSON.parse(it.next().getBlob().getDataAsString('UTF-8')), pins = db.pins || [], now = Date.now(), known = {}, done = {}, n = 0, left = 0, fail = {};
+  var key = function (x) { return Number(x.lat).toFixed(4) + ',' + Number(x.lng).toFixed(4); };
+  pins.forEach(function (x) { if (x.pv) known[key(x)] = [x.pv, x.dt || '']; });
+  pins.filter(function (x) { return x.media === true && !x.test && !x.pv && x.lat != null && x.lng != null && !(x.gz && now - x.gz < 3600000); }).forEach(function (x) {
+    var k = key(x); if (known[k]) { done[x.id] = known[k]; return; }
+    if (n >= 4) { left++; return; }
+    if (n > 0) Utilities.sleep(1100); n++;
+    var g = null; try { g = geoName_(x.lat, x.lng); } catch (e) {}
+    if (g) { known[k] = [g.pv, g.dt]; done[x.id] = known[k]; } else fail[x.id] = 1;
+  });
+  if (Object.keys(done).length || Object.keys(fail).length) {
+    var lock = LockService.getScriptLock(); lock.waitLock(10000);
+    try {
+      var it2 = DriveApp.getFolderById(prop_('FOLDER_ID')).getFilesByName(FILE), f2 = it2.next(), db2 = JSON.parse(f2.getBlob().getDataAsString('UTF-8')), ch = false;
+      (db2.pins || []).forEach(function (x) { if (done[x.id]) { x.pv = done[x.id][0]; x.dt = done[x.id][1]; ch = true; } else if (fail[x.id]) { x.gz = now; ch = true; } });
+      if (ch) f2.setContent(JSON.stringify(db2));
+    } finally { lock.releaseLock(); }
+  }
+  return { ok: true, done: done, left: left };
+}
 function admin_(p) {
   var me = chkSess_(p.sess);
   if (admins_().indexOf(me.email) < 0) throw new Error('บัญชีนี้ไม่มีสิทธิ์ Super Admin');
@@ -318,7 +353,7 @@ function admin_(p) {
   var db = it.hasNext() ? JSON.parse(it.next().getBlob().getDataAsString('UTF-8')) : { pins: [] };
   var pins = (db.pins || []).map(function (x) {
     return { id: x.id, k: x.k, lat: x.lat, lng: x.lng, acc: x.acc, media: x.media, pts: x.pts || [], ptc: x.ptc || {}, mt: x.mt || [],
-      name: x.name || '', note: x.note || '', test: !!x.test, by: x.by, at: x.at, team: x.team || '', nph: (x.ph || []).length, ph: x.ph || [], ed: x.ed || null };
+      name: x.name || '', note: x.note || '', test: !!x.test, by: x.by, at: x.at, team: x.team || '', nph: (x.ph || []).length, ph: x.ph || [], ed: x.ed || null, pv: x.pv || '', dt: x.dt || '' };
   });
   // [r185] nw (สาขาใหม่?) คำนวณครั้งเดียวต่อหมุดแล้วแคช 1 ชม. → ไม่ต้องอ่าน comp_base.json ก้อนใหญ่ทุกครั้งที่เปิดหน้า
   try {
