@@ -264,7 +264,9 @@ th{font-size:12px;letter-spacing:.2px}
 .dcal .dcg button.td{box-shadow:inset 0 0 0 1.5px rgba(53,208,255,.6)}.dcal .dcg button.sl{background:linear-gradient(135deg,#35D0FF,#0A63E8);color:#fff}
 .dcal .dcf{display:flex;justify-content:space-between;margin-top:8px}.dcal .dcf button{border:0;background:transparent;color:var(--cy);font:700 12.5px Anuphan,sans-serif;cursor:pointer;padding:6px 8px;border-radius:8px}.dcal .dcf button:hover{background:rgba(53,208,255,.12)}
 /* [r240] การ์ดสรุปมุมขวาล่าง Team map */
-.vsum{position:absolute;right:10px;bottom:38px;z-index:6;width:236px;padding:12px 14px;border-radius:16px;border:1px solid rgba(53,208,255,.28);background:rgba(10,17,36,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.4);font:600 12px Anuphan,Montserrat,sans-serif;color:var(--ink);pointer-events:none}.vsum[hidden]{display:none}
+.maplibregl-ctrl-top-right .maplibregl-ctrl-attrib.maplibregl-compact{min-width:29px;min-height:29px;border-radius:4px;box-sizing:border-box}.maplibregl-ctrl-top-right .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button{width:29px;height:29px;border-radius:4px}
+.maplibregl-ctrl-top-right .maplibregl-ctrl-attrib.maplibregl-compact{background:rgba(12,22,48,.92);box-shadow:0 0 0 1px rgba(53,208,255,.22),0 6px 18px rgba(0,0,0,.35);color:var(--ink)}.maplibregl-ctrl-top-right .maplibregl-ctrl-attrib a{color:var(--cy)}.maplibregl-ctrl-top-right .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button{filter:invert(1);background-color:transparent}.maplibregl-ctrl-top-right .maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-inner{color:var(--ink)}
+.vsum{position:absolute;right:10px;bottom:14px;z-index:6;width:236px;padding:12px 14px;border-radius:16px;border:1px solid rgba(53,208,255,.28);background:rgba(10,17,36,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.4);font:600 12px Anuphan,Montserrat,sans-serif;color:var(--ink);pointer-events:none}.vsum[hidden]{display:none}
 .vsum .vk{display:flex;align-items:baseline;gap:8px}.vsum .vk b{font:700 26px Montserrat,sans-serif;color:var(--cy);letter-spacing:-.02em}.vsum .vk span{color:var(--sub);font-weight:600}
 .vsum .vl{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);display:grid;gap:2px}.vsum .vl small{color:var(--sub);font-weight:600;font-size:11px}.vsum .vl div{display:flex;align-items:center;gap:6px}.vsum .vl em{font-style:normal;color:var(--sub);font-weight:500}
 .vsum .vb{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.vsum .vb small{display:block;color:var(--sub);font-size:11px;margin-bottom:6px}
@@ -331,7 +333,7 @@ th{font-size:12px;letter-spacing:.2px}
 <div class="md" id="md"><div id="mdc"></div></div><div class="cf" id="cf"><div class="cfc"><b id="cft">Delete this pin?</b><p id="cfp"></p><div><button type="button" class="bt" id="cfn">Cancel</button><button type="button" class="bt dg2" id="cfy">Delete</button></div></div></div><div class="zm" id="zm"><img alt=""><button type="button" class="zx" id="zx" aria-label="Close">&#10005;</button><button type="button" class="zn zp" id="zp" aria-label="Previous">&#8249;</button><button type="button" class="zn zq" id="zq" aria-label="Next">&#8250;</button><span class="zc" id="zc"></span></div>
 <script>
 // [r229] บังคับเวอร์ชันปัจจุบันเสมอ: ตรวจรหัสเวอร์ชัน (v.json) ทุกครั้งที่เปิดหน้า · ทุก 60 วิ · และทุกครั้งที่กลับมาเปิดแอป → ไม่ตรง = รีเฟรชเป็นเวอร์ชันใหม่ทันที (กำลังส่งข้อมูลอยู่จะรอให้เสร็จก่อน ไม่ทำข้อมูลหาย)
-var BUILD = 'b20261217112929', BCK = 0;
+var BUILD = 'b20261217113228', BCK = 0;
 function vChk() {
   if (BUILD.indexOf('__') === 0 || BCK) return; BCK = 1;
   fetch('../v.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
@@ -873,7 +875,7 @@ function mapOpen() {
     fetch('../mapstyle.json?v=r174r').then(function (r) { return r.json(); }).then(function (st) {
       var style = { version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf', sources: { osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' }, th: { type: 'geojson', data: st.mask }, th2: { type: 'geojson', data: st.line } }, layers: st.layers.filter(function (l) { return !/^o-(building|path|hn|rail-dash|waterway-name|road-name2|bridge-case|transit|ferry)$/.test(l.id); }) };
       var m = new maplibregl.Map({ container: 'mmap', style: style, center: [100.9, 13.2], zoom: 5.2, attributionControl: false, maxPitch: 0, pitchWithRotate: false, dragRotate: false, minZoom: 5, maxZoom: 18, maxBounds: [[94, 4], [107, 22]], renderWorldCopies: false });
-      m.touchZoomRotate.disableRotation(); m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right'); m.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
+      m.touchZoomRotate.disableRotation(); m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right'); m.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-right');   // [r241] ปุ่มที่มาแผนที่อยู่ใต้ปุ่ม +/-
       m.once('idle', function () { var c = document.querySelector('#mmap .maplibregl-ctrl-attrib'); if (c) { c.classList.remove('maplibregl-compact-show'); c.removeAttribute('open'); } });   // [r223] ข้อความที่มาแผนที่ซ่อนไว้ใต้ปุ่ม ⓘ เสมอ (กดดูได้)
       AM.m = m; var E = { type: 'FeatureCollection', features: [] };
       m.on('load', function () {
