@@ -325,7 +325,7 @@ th{font-size:12px;letter-spacing:.2px}
 <div class="md" id="md"><div id="mdc"></div></div><div class="cf" id="cf"><div class="cfc"><b id="cft">Delete this pin?</b><p id="cfp"></p><div><button type="button" class="bt" id="cfn">Cancel</button><button type="button" class="bt dg2" id="cfy">Delete</button></div></div></div><div class="zm" id="zm"><img alt=""><button type="button" class="zx" id="zx" aria-label="Close">&#10005;</button><button type="button" class="zn zp" id="zp" aria-label="Previous">&#8249;</button><button type="button" class="zn zq" id="zq" aria-label="Next">&#8250;</button><span class="zc" id="zc"></span></div>
 <script>
 // [r229] บังคับเวอร์ชันปัจจุบันเสมอ: ตรวจรหัสเวอร์ชัน (v.json) ทุกครั้งที่เปิดหน้า · ทุก 60 วิ · และทุกครั้งที่กลับมาเปิดแอป → ไม่ตรง = รีเฟรชเป็นเวอร์ชันใหม่ทันที (กำลังส่งข้อมูลอยู่จะรอให้เสร็จก่อน ไม่ทำข้อมูลหาย)
-var BUILD = 'b20261217110345', BCK = 0;
+var BUILD = 'b20261217112459', BCK = 0;
 function vChk() {
   if (BUILD.indexOf('__') === 0 || BCK) return; BCK = 1;
   fetch('../v.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
@@ -348,6 +348,7 @@ var LGO = {"lw": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABHCAYAAACk
 var LANG = 'en'; try { LANG = localStorage.getItem('vsa_lang') || 'en'; } catch (e) {}
 var TH = {
   'Overview': 'ภาพรวม', 'Team map': 'แผนที่ทีม', 'Analytics': 'วิเคราะห์', 'Pins': 'หมุด', 'All': 'ทั้งหมด', 'Today': 'วันนี้', '7 days': '7 วัน', '30 days': '30 วัน',
+  'Visited': 'เข้าไปแล้วเมื่อ', 'Unassigned': 'ไม่ระบุทีม',
   'Brand: All': 'แบรนด์: ทั้งหมด', 'Team: All': 'ทีม: ทั้งหมด', 'All teams': 'ทุกทีม', 'Actual route': 'เส้นที่ขับจริง', 'dashed = no signal': 'เส้นประ = ช่วงไม่มีสัญญาณ (ประมาณจากถนน)', 'Possible route': 'เส้นทางที่เป็นไปได้', 'Today': 'วันนี้', 'points': 'จุด', 'No route on this day': 'ไม่มีเส้นทางในวันนี้', 'Start': 'จุดเริ่มต้น', 'Latest': 'ล่าสุด', 'Route': 'เส้นทาง', 'teams': 'ทีม', 'Unassigned': 'ไม่ระบุทีม', 'Include test data': 'รวมข้อมูลจำลอง', 'From date': 'ตั้งแต่วันที่', 'To date': 'ถึงวันที่',
   'Total pins': 'หมุดทั้งหมด', 'With media': 'มีสื่อ', 'No media': 'ไม่มีสื่อ', 'Install points': 'จุดติดตั้ง', 'Screens': 'จอ', 'Contributors': 'ผู้ส่งหมุด', 'Photos': 'รูปภาพ', 'Pending approval': 'รออนุมัติ', 'Approved': 'อนุมัติแล้ว', 'Rejected': 'ไม่อนุมัติ', 'Edited': 'แก้ไขแล้ว',
   'Pins per day': 'หมุดต่อวัน', 'last 14 days': '14 วันล่าสุด', 'By brand': 'แยกตามแบรนด์', 'By install point · media type': 'แยกตามจุดติดตั้ง · ประเภทสื่อ', 'Team summary': 'สรุปรายทีม', 'follows the filters above': 'ตามตัวกรองด้านบน',
@@ -805,6 +806,33 @@ function brandApply() {
   });
   if (go && !AM.bRaf) AM.bRaf = requestAnimationFrame(bFrame);
 }
+// [r238] Team map: หมุดไอคอนแบรนด์ของร้านที่ทีมเข้าไป Survey แล้ว (วงแหวนสีฟ้า) · เอาเมาส์แตะ = บอกว่าเข้าไปเมื่อไหร่/ใคร/ทีมไหน · รวมหมุดซ้ำที่เดียวกัน (≤25 ม.) แสดงครั้งล่าสุด + จำนวนครั้ง · ตามตัวกรองทีมและคนที่เลือกดูเส้นทาง
+var VPOP = null;
+function visInit(m) {
+  m.addSource('vis', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  m.addLayer({ id: 'vis-ring', type: 'circle', source: 'vis', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, 11, 9, 14, 13, 17, 16, 20], 'circle-color': 'rgba(53,208,255,.14)', 'circle-stroke-color': '#35D0FF', 'circle-stroke-width': 2 } });
+  m.addLayer({ id: 'vis-ic', type: 'symbol', source: 'vis', layout: { 'icon-image': ['concat', 'bx-', ['get', 'k']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 5, 0.5, 9, 0.7, 13, 0.9, 16, 1.04], 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
+  m.on('mouseenter', 'vis-ic', function (e) {
+    var ft = e.features && e.features[0]; if (!ft) return; m.getCanvas().style.cursor = 'pointer'; if (VPOP) VPOP.remove();
+    var p = ft.properties; VPOP = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 20 }).setLngLat(ft.geometry.coordinates).setHTML('<b></b><span></span>').addTo(m);
+    var el = VPOP.getElement(); el.querySelector('b').textContent = p.nm || BN[p.k]; el.querySelector('span').textContent = (BN[p.k] || '') + ' · ' + L('Visited') + ' ' + fmt(p.t) + (+p.n > 1 ? ' (' + p.n + 'x)' : '') + ' · ' + (p.tm || L('Unassigned')) + ' · ' + String(p.by || '').split('@')[0];
+  });
+  m.on('mouseleave', 'vis-ic', function () { m.getCanvas().style.cursor = ''; if (VPOP) { VPOP.remove(); VPOP = null; } });
+  visDraw();
+}
+function visDraw() {
+  var m = AM.m; if (!m || !AM.ready || !m.getSource('vis') || !window.D || !D.pins) return;
+  var ts = Object.keys(AM.teams || {}).filter(function (t) { return AM.teams[t]; }), fu = AM.rt && AM.rt.u ? String(AM.rt.u).toLowerCase() : '', g = {}, out = [];
+  D.pins.forEach(function (p) {
+    if (p.test || p.lat == null || p.lng == null || !BN[p.k]) return;
+    if (ts.length && ts.indexOf(p.team || '') < 0) return; if (fu && String(p.by || '').toLowerCase() !== fu) return;
+    var key = p.k + '|' + Number(p.lat).toFixed(4) + '|' + Number(p.lng).toFixed(4), o = g[key];
+    if (!o) { o = g[key] = { type: 'Feature', properties: { k: p.k, nm: p.name, t: p.at, n: 0, tm: p.team, by: p.by }, geometry: { type: 'Point', coordinates: [Number(p.lng), Number(p.lat)] } }; out.push(o); }
+    o.properties.n++; if (new Date(p.at) > new Date(o.properties.t)) { o.properties.t = p.at; o.properties.nm = p.name; o.properties.tm = p.team; o.properties.by = p.by; }
+  });
+  var sig = out.length + '|' + out.map(function (o) { return o.properties.t + o.properties.n; }).join(',');
+  if (AM.vsig === sig) return; AM.vsig = sig; m.getSource('vis').setData({ type: 'FeatureCollection', features: out });
+}
 function brandInit(m) {
   m.addSource('brs', { type: 'geojson', data: AM.bd || { type: 'FeatureCollection', features: [] } });
   var ks = Object.keys(BN), left = ks.length, ids = [];
@@ -813,7 +841,7 @@ function brandInit(m) {
       m.addLayer({ id: bId(k, i), type: 'symbol', source: 'brs', filter: ['all', ['==', ['get', 'k'], k], ['==', ['get', 'g'], i]], layout: { visibility: 'none', 'icon-image': 'bx-' + k, 'icon-size': ['interpolate', ['linear'], ['zoom'], 5, 0.5, 9, 0.7, 13, 0.9, 16, 1.04], 'icon-allow-overlap': true, 'icon-ignore-placement': true }, paint: { 'icon-opacity': 0, 'icon-translate': [0, -150] } }); } });
     var pop = null; m.on('click', ids, function (e) { var f = e.features && e.features[0]; if (!f) return; if (pop) pop.remove(); pop = new maplibregl.Popup({ closeButton: false, offset: 14 }).setLngLat(f.geometry.coordinates).setHTML('<b></b><span></span>').addTo(m); pop.getElement().querySelector('b').textContent = f.properties.n || '-'; pop.getElement().querySelector('span').textContent = BN[f.properties.k] || f.properties.k; });
     m.on('mouseenter', ids, function () { m.getCanvas().style.cursor = 'pointer'; }); m.on('mouseleave', ids, function () { m.getCanvas().style.cursor = ''; });
-    brandApply(); };
+    visInit(m); brandApply(); };
   ks.forEach(function (k) { brandImg(k, function (img, R) { m.addImage('bx-' + k, img, { pixelRatio: R }); fin(); }); });
 }
 function mapLib(cb) {
@@ -995,7 +1023,7 @@ document.addEventListener('click', function (ev) { if (!$('tmp').hidden && !ev.t
 // [r226] การ์ดรายชื่อ: แสดงทุกคนที่เคยเข้าใช้งาน · คนที่ออนไลน์ "วันนี้" (เวลาไทย) การ์ดเข้ม · คนที่ไม่ได้ออนไลน์วันนี้การ์ดจาง
 function onToday(u) { return !!(u.on || (u.t && day(u.t) === day(Date.now()))); }
 function mapDraw() {
-  var x = AM.d, m = AM.m; if (!x) return; var cut = Date.now() - 14 * 864e5, users = {};
+  var x = AM.d, m = AM.m; if (!x) return; try { visDraw(); } catch (e) {} var cut = Date.now() - 14 * 864e5, users = {};
   (x.reg || []).forEach(function (r) { users[r.e] = { e: r.e, team: r.team, pic: r.pic, on: r.on, t: r.t, pts: [] }; });
   Object.keys(x.tr || {}).forEach(function (k) { var u = users[k] || (users[k] = { e: k, team: '', pic: '', on: false, t: 0, pts: [] }); u.pts = x.tr[k].filter(function (a) { return a[0] >= cut; }).sort(function (a, b) { return a[0] - b[0]; }); });
   var list = Object.keys(users).map(function (k) { return users[k]; }).sort(function (a, b) { var ta = onToday(a) ? 1 : 0, tb = onToday(b) ? 1 : 0; if (ta !== tb) return tb - ta; var la = a.pts.length ? a.pts[a.pts.length - 1][0] : 0, lb = b.pts.length ? b.pts[b.pts.length - 1][0] : 0; return (lb - la) || (b.on - a.on); });
