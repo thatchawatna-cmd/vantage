@@ -17,23 +17,32 @@ var BRANDS = { lg: 'Lemon Green Mart', mx: 'Max Mart', td: 'Tops Daily', bc: 'Bi
 var BRAND_ALIAS = {
   lg: ['Lemon Green Mart', 'Lemon Green', 'เลมอน กรีน มาร์ท', 'เลมอนกรีนมาร์ท', 'เลมอนกรีน', 'เลมอน กรีน'],
   mx: ['Max Mart', 'MaxMart', 'แม็กซ์ มาร์ท', 'แม็กซ์มาร์ท', 'แมกซ์ มาร์ท', 'แมกซ์มาร์ท', 'แม็กมาร์ท'],
-  td: ['Tops Daily', 'Tops', 'ท็อปส์ เดลี่', 'ท็อปส์เดลี่', 'ท๊อปส์ เดลี่', 'ท็อปส์', 'ท็อป เดลี่'],
-  bc: ['Big C Mini', 'Mini Big C', 'Big C', 'BigC', 'บิ๊กซี มินิ', 'บิ๊กซีมินิ', 'มินิ บิ๊กซี', 'บิ๊กซี', 'บิ๊ก ซี'],
+  td: ['Tops Daily', 'Tops', 'ท็อปส์ เดลี่', 'ท็อปส์เดลี่', 'ท๊อปส์ เดลี่', 'ท็อปส์', 'ท็อป เดลี่', 'ท๊อป เดลี่'],
+  bc: ['Big C Mini', 'Big-C', 'Mini Big C', 'Big C', 'BigC', 'บิ๊กซี มินิ', 'บิ๊กซีมินิ', 'มินิ บิ๊กซี', 'บิ๊กซี', 'บิ๊ก ซี'],
   lt: ["Lotus's Go Fresh", 'Lotuss Go Fresh', 'Lotus Go Fresh', "Lotus's", 'Lotuss', 'Lotus', 'โลตัส โก เฟรช', 'โลตัสโกเฟรช', 'โลตัส โกเฟรช', 'โลตัส'],
-  cj: ['CJ MORE', 'CJMORE', 'CJ', 'ซีเจ มอร์', 'ซีเจมอร์', 'ซีเจ'],
+  cj: ['CJ MORE', 'CJMORE', 'CJ', 'ซีเจ มอร์', 'ซีเจมอร์', 'ซีเจ มอ', 'ซีเจ'],
   lw: ['LAWSON 108', 'LAWSON108', 'LAWSON', 'ลอว์สัน 108', 'ลอว์สัน108', 'ลอว์สัน', 'ลอสัน 108', 'ลอสัน']
 };
+// [r237] จับชื่อไทยแบบยืดหยุ่น: ข้ามสระ/วรรณยุกต์ (พิมพ์สระไม่ครบ/ผิดก็จับได้) · เว้นวรรค/ขีดคั่นกลางคำได้ · อังกฤษไม่สนตัวพิมพ์
+function aliasRe_(al) {
+  var SK = '[\\u0E30-\\u0E3A\\u0E47-\\u0E4E\\s]*', out = '', i, ch;
+  for (i = 0; i < al.length; i++) {
+    ch = al.charAt(i);
+    if (/[\u0E01-\u0E2E]/.test(ch)) out += ch + SK;
+    else if (/[\u0E40-\u0E44]/.test(ch)) out += '[\\u0E40-\u0E44]*';   // สระหน้า (เ แ โ ใ ไ) ที่ผู้ใช้พิมพ์/ไม่พิมพ์ก็ได้
+    else if (/[\u0E30-\u0E3A\u0E45-\u0E4E]/.test(ch)) continue;
+    else if (ch === ' ') out += '[\\s\\-_.]*';
+    else out += ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+  return new RegExp(/^[A-Za-z]/.test(al) ? '(?<![A-Za-z])' + out + '(?![A-Za-z])' : out, 'gi');
+}
 function cleanName_(name, k) {
-  var orig = String(name || '').replace(/\s+/g, ' ').trim(), al = (BRAND_ALIAS[k] || []).slice().sort(function (a, b) { return b.length - a.length; });
+  var orig = String(name || '').replace(/\s+/g, ' ').trim(), al = (BRAND_ALIAS[k] || []).slice().sort(function (x, y) { return y.length - x.length; });
   if (!al.length) return orig; var out = orig;
-  al.forEach(function (a) {
-    var e = a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s*');
-    out = out.replace(new RegExp(/^[A-Za-z]/.test(a) ? '(?<![A-Za-z])' + e + '(?![A-Za-z])' : e, 'gi'), ' ');
-  });
+  al.forEach(function (x) { out = out.replace(aliasRe_(x), ' '); });
   out = out.replace(/\(\s*\)|\[\s*\]/g, ' ').replace(/\s+/g, ' ').replace(/^[\s\-–—:|\/,.]+|[\s\-–—:|\/,.]+$/g, '').trim();
   return out || orig;
 }
-
 var PER_USER = 30, PER_DAY = 300, MAX_PHOTO = 10, MIN_PHOTO = 1, MAX_B64 = 600000;
 var FILE = 'comp_survey.json';
 
