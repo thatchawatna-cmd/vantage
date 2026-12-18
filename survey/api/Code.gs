@@ -332,7 +332,16 @@ function mtOf_(p) {
 // ===== Super Admin: ดูภาพรวมหมุดทั้งหมด (อ่านอย่างเดียว) =====
 // สิทธิ์ = อีเมลใน Script Property SUPER_ADMINS (คั่นด้วย ,) · ไม่ฝังอีเมลในโค้ด
 // [r244] เติมจังหวัด/เขต-อำเภอให้หมุดที่มีสื่อ (Super Admin เปิด Popup "มีสื่อ" แล้วหน้าเว็บเรียกซ้ำจนครบ) · แปลงพิกัดด้วย OSM Nominatim (ฟรี ไม่ใช้คีย์ · ≤1 ครั้ง/วินาที ตามเงื่อนไขบริการ) · เก็บลงหมุดครั้งเดียว ไม่ทำให้การส่งหมุดของทีมช้า
+// [r257] ถามผู้ให้บริการสำรองก่อน: BigDataCloud ให้ จังหวัด + อำเภอ/เขต ครบกว่า OSM (OSM มักตอบเป็น อบต./ตำบล) · OSM ใช้เมื่อ BigDataCloud ไม่ได้
 function geoName_(lat, lng) {
+  var g = null, o = null;
+  try { g = geoBdc_(lat, lng); } catch (e) {}
+  if (g && g.pv && g.dt) return g;
+  try { o = geoOsm_(lat, lng); } catch (e2) {}
+  if (o && o.pv && o.dt) return o;
+  return (g && g.pv) ? { pv: g.pv, dt: '' } : (o || null);
+}
+function geoOsm_(lat, lng) {
   var r = UrlFetchApp.fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=14&accept-language=th&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng), { muteHttpExceptions: true, headers: { 'User-Agent': 'VANTAGE-Survey/1.0' } });
   if (r.getResponseCode() !== 200) return null;
   var a = (JSON.parse(r.getContentText()).address) || {}, pv = String(a.province || a.state || '').replace(/^จังหวัด/, '').trim(), bkk = /กรุงเทพ/.test(pv + ' ' + (a.city || ''));
@@ -357,20 +366,19 @@ function geo_(p) {
   var db = JSON.parse(it.next().getBlob().getDataAsString('UTF-8')), pins = db.pins || [], now = Date.now(), known = {}, done = {}, n = 0, left = 0, fail = {};
   var key = function (x) { return Number(x.lat).toFixed(4) + ',' + Number(x.lng).toFixed(4); };
   var okDt = function (d) { return !d || /^(เขต|อำเภอ)/.test(d); };   // [r249] ค่าเดิมที่เป็นตำบล/อบต. ถือว่าผิด → เติมใหม่
-  pins.forEach(function (x) { if (x.pv && okDt(x.dt)) known[key(x)] = [x.pv, x.dt || '']; });
-  pins.filter(function (x) { return x.media === true && !x.test && (!x.pv || !okDt(x.dt)) && x.lat != null && x.lng != null && !(x.gz && now - x.gz < 300000); }).forEach(function (x) {
+  pins.forEach(function (x) { if (x.pv && x.dt && okDt(x.dt)) known[key(x)] = [x.pv, x.dt]; });
+  pins.filter(function (x) { return x.media === true && !x.test && (!x.pv || !okDt(x.dt) || (!x.dt && !(x.dz && now - x.dz < 86400000))) && x.lat != null && x.lng != null && !(x.gz && now - x.gz < 300000); }).forEach(function (x) {
     var k = key(x); if (known[k]) { done[x.id] = known[k]; return; }
     if (n >= 4) { left++; return; }
     if (n > 0) Utilities.sleep(1100); n++;
-    var g = null; try { g = geoName_(x.lat, x.lng); } catch (e) {} if (!g) { try { g = geoBdc_(x.lat, x.lng); } catch (e) {} }
-    if (g && !g.dt) { try { var g2 = geoBdc_(x.lat, x.lng); if (g2 && g2.dt) g.dt = g2.dt; } catch (e) {} }   // [r249] OSM ไม่มีเขต/อำเภอ → ถามแหล่งที่ 2
+    var g = null; try { g = geoName_(x.lat, x.lng); } catch (e) {}
     if (g) { known[k] = [g.pv, g.dt]; done[x.id] = known[k]; } else fail[x.id] = 1;
   });
   if (Object.keys(done).length || Object.keys(fail).length) {
     var lock = LockService.getScriptLock(); lock.waitLock(10000);
     try {
       var it2 = DriveApp.getFolderById(prop_('FOLDER_ID')).getFilesByName(FILE), f2 = it2.next(), db2 = JSON.parse(f2.getBlob().getDataAsString('UTF-8')), ch = false;
-      (db2.pins || []).forEach(function (x) { if (done[x.id]) { x.pv = done[x.id][0]; x.dt = done[x.id][1]; ch = true; } else if (fail[x.id]) { x.gz = now; ch = true; } });
+      (db2.pins || []).forEach(function (x) { if (done[x.id]) { x.pv = done[x.id][0]; x.dt = done[x.id][1]; if (x.dt) delete x.dz; else x.dz = now; ch = true; } else if (fail[x.id]) { x.gz = now; ch = true; } });
       if (ch) f2.setContent(JSON.stringify(db2));
     } finally { lock.releaseLock(); }
   }
@@ -383,7 +391,7 @@ function admin_(p) {
   var db = it.hasNext() ? JSON.parse(it.next().getBlob().getDataAsString('UTF-8')) : { pins: [] };
   var pins = (db.pins || []).map(function (x) {
     return { id: x.id, k: x.k, lat: x.lat, lng: x.lng, acc: x.acc, media: x.media, pts: x.pts || [], ptc: x.ptc || {}, mt: x.mt || [],
-      name: x.name || '', note: x.note || '', test: !!x.test, by: x.by, at: x.at, team: x.team || '', nph: (x.ph || []).length, ph: x.ph || [], ed: x.ed || null, pv: x.pv || '', dt: x.dt || '' };
+      name: x.name || '', note: x.note || '', test: !!x.test, by: x.by, at: x.at, team: x.team || '', nph: (x.ph || []).length, ph: x.ph || [], ed: x.ed || null, pv: x.pv || '', dt: x.dt || '', dz: x.dz || 0 };
   });
   // [r185] nw (สาขาใหม่?) คำนวณครั้งเดียวต่อหมุดแล้วแคช 1 ชม. → ไม่ต้องอ่าน comp_base.json ก้อนใหญ่ทุกครั้งที่เปิดหน้า
   try {
