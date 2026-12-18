@@ -86,6 +86,7 @@ function doPost(e) {
     if (p.act === 'photo') return out_(photo_(p));
     if (['map', 'mine', 'tp', 'upphoto', 'delphoto', 'undo'].indexOf(p.act) >= 0 || !ACTS_[p.act]) locGuard_(p);   // [r208] ทุกคน (รวม Super Admin) ต้องเคยกดยืนยันตำแหน่งก่อนใช้งานหน้า Survey
     if (p.act === 'map') return out_(map_(p));
+    if (p.act === 'near') return out_(near_(p));
     if (p.act === 'tp') return out_(tp_(p));
     if (p.act === 'mine') return out_(mine_(p));
     if (p.act === 'review') return out_(review_(p));
@@ -177,6 +178,23 @@ function otpCheck_(email, code) {
   return email;
 }
 
+// [r255] กันส่งซ้ำ: แบรนด์เดียวกัน + ห่างกัน ≤ 40 ม. (หมุดจริง ไม่นับหมุดทดสอบ) = ถือว่ามีทีมเข้าสำรวจสาขานี้แล้ว · ใช้ทั้งตอนเช็กหน้า Survey (act near) และตอนส่งจริง (กันข้ามหน้าเว็บ)
+var DUP_M = 40;
+function dupNear_(pins, k, lat, lng) {
+  var best = null;
+  (pins || []).forEach(function (x) {
+    if (x.k !== k || x.test || x.lat == null || x.lng == null) return;
+    if (Math.abs(x.lat - lat) > 0.0006 || Math.abs(x.lng - lng) > 0.0006) return;
+    var d = distM_(x.lat, x.lng, lat, lng); if (d <= DUP_M && (!best || d < best.d)) best = { d: Math.round(d), team: x.team || '', at: x.at || '' };
+  });
+  return best;
+}
+function near_(p) {
+  chkSess_(p.sess); var k = String(p.k || ''), lat = Number(p.lat), lng = Number(p.lng);
+  if (!BRANDS[k] || !isFinite(lat) || !isFinite(lng)) return { ok: true, dup: null };
+  var it = DriveApp.getFolderById(prop_('FOLDER_ID')).getFilesByName(FILE); if (!it.hasNext()) return { ok: true, dup: null };
+  return { ok: true, dup: dupNear_((JSON.parse(it.next().getBlob().getDataAsString('UTF-8')).pins || []), k, lat, lng) };
+}
 function submit_(p) {
   var me = p.sess ? chkSess_(p.sess) : verify_(p.token);
   if (prop_('BLOCKED').toLowerCase().split(',').map(function (x) { return x.trim(); }).indexOf(me.email) >= 0) throw new Error('บัญชีนี้ถูกระงับการส่ง');
@@ -199,6 +217,7 @@ function submit_(p) {
     var folder = DriveApp.getFolderById(prop_('FOLDER_ID')), it = folder.getFilesByName(FILE), f = it.hasNext() ? it.next() : null;
     var db = f ? JSON.parse(f.getBlob().getDataAsString('UTF-8')) : { pins: [] }, pins = db.pins || [];
     var dup = pins.filter(function (x) { return x.cid === cid; })[0]; if (dup) return { ok: true, id: dup.id, dup: true };
+    if (!p.test) { var nd = dupNear_(pins, k, lat, lng); if (nd) throw new Error('มีทีมเข้าสำรวจสาขานี้แล้ว' + (nd.team ? ' (ทีม ' + nd.team + ')' : '') + ' — ไม่สามารถส่งซ้ำได้'); }
     var P = PropertiesService.getScriptProperties(), day = Utilities.formatDate(new Date(), TZ, 'yyyyMMdd'), uk = 'SVN_' + day + '_' + Utilities.base64EncodeWebSafe(me.email).slice(0, 30), gk = 'SVG_' + day;
     var nu = Number(P.getProperty(uk) || 0), ng = Number(P.getProperty(gk) || 0);
     if (nu >= PER_USER) throw new Error('วันนี้ส่งครบ ' + PER_USER + ' หมุดแล้ว');

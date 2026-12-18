@@ -44,6 +44,7 @@ input[type=text]::placeholder,textarea::placeholder{color:#6F7FA3}
 input:focus,textarea:focus,button:focus-visible{border-color:var(--cy);box-shadow:0 0 0 3px rgba(53,208,255,.22);outline:0}
 textarea{min-height:64px;resize:vertical}
 .m{font-size:13px;color:var(--sub);margin-top:8px}
+.dupm{margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,107,139,.55);background:rgba(255,107,139,.12);color:#FFB3C3;font-weight:600;font-size:13.5px;line-height:1.45}.dupm[hidden]{display:none}
 .m.ok{color:var(--ok);font-weight:600}.m.er{color:var(--er);font-weight:600}
 .row{display:flex;gap:8px;margin-top:10px}.row input{flex:1}.row .btn{width:auto;padding:0 18px}
 .ph{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
@@ -181,7 +182,8 @@ body.hasmap header{padding-right:84px}
 
 <section class="c"><div class="h"><em id="e2">2</em>ตำแหน่งร้าน</div>
   <button class="btn" id="gps" type="button">📍 ยืนอยู่หน้าร้าน · กดใช้ตำแหน่งปัจจุบัน</button>
-  <div class="m" id="gm">ยังไม่ระบุตำแหน่ง · ต้องอยู่หน้าร้านจริงเท่านั้น</div></section>
+  <div class="m" id="gm">ยังไม่ระบุตำแหน่ง · ต้องอยู่หน้าร้านจริงเท่านั้น</div>
+  <div class="dupm" id="dupm" role="alert" hidden></div></section>
 
 <section class="c"><div class="h"><em id="e3">3</em>ชื่อสาขา <span>จำเป็น</span></div><input type="text" id="nm" maxlength="80" aria-label="ชื่อสาขา" placeholder="เช่น ถนนสุขุมวิท 21"><div class="sg" id="sg" aria-label="ชื่อสาขาใกล้ตำแหน่งนี้"></div></section>
 
@@ -214,7 +216,7 @@ body.hasmap header{padding-right:84px}
 
 <script>
 // [r229] บังคับเวอร์ชันปัจจุบันเสมอ: ตรวจรหัสเวอร์ชัน (v.json) ทุกครั้งที่เปิดหน้า · ทุก 60 วิ · และทุกครั้งที่กลับมาเปิดแอป → ไม่ตรง = รีเฟรชเป็นเวอร์ชันใหม่ทันที (กำลังส่งข้อมูลอยู่จะรอให้เสร็จก่อน ไม่ทำข้อมูลหาย)
-var BUILD = 'b20261218172823', BCK = 0;
+var BUILD = 'b20261218173659', BCK = 0;
 function vChk() {
   if (BUILD.indexOf('__') === 0 || BCK) return; BCK = 1;
   fetch('v.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
@@ -303,17 +305,31 @@ function teamUi() {
   document.body.classList.toggle('noteam', !S.team);
   $('tmb').className = 'dd' + (!S.team && (S.sess || S.tok) ? ' bad' : '');
 }
+// [r255] ตำแหน่งนี้ (แบรนด์เดียวกัน ≤40 ม.) มีทีมเข้าสำรวจแล้ว → แจ้งทันทีและส่งซ้ำไม่ได้ (เซิร์ฟเวอร์ปฏิเสธซ้ำตอนส่ง)
+var DUP = { key: '', seq: 0 };
+function dupShow() {
+  var d = S.dup, e = $('dupm'); if (!e) return; e.hidden = !d; if (!d) { e.textContent = ''; return; }
+  var dt = ''; try { dt = new Date(d.at).toLocaleDateString('th-TH-u-ca-gregory', { timeZone: 'Asia/Bangkok', day: '2-digit', month: '2-digit', year: 'numeric' }); } catch (x) {}
+  e.textContent = '⛔ มีทีมเข้าสำรวจสาขานี้แล้ว' + (d.team ? ' (ทีม ' + d.team + (dt && dt !== 'Invalid Date' ? ' · ' + dt : '') + ')' : '') + ' — ไม่สามารถส่งซ้ำได้';
+}
+function dupCheck() {
+  if (!S.k || S.lat == null || !S.sess) { if (S.dup) { S.dup = null; dupShow(); } DUP.key = ''; return; }
+  var key = S.k + '|' + S.lat.toFixed(5) + '|' + S.lng.toFixed(5); if (key === DUP.key) return; DUP.key = key; var sq = ++DUP.seq;
+  api({ act: 'near', sess: S.sess, k: S.k, lat: S.lat, lng: S.lng }).then(function (r) { if (sq !== DUP.seq) return; S.dup = r && r.ok && r.dup ? r.dup : null; dupShow(); chk(); }).catch(function () { if (sq === DUP.seq) DUP.key = ''; });
+}
 function chk() {
+  dupCheck();
   var a = !!S.k, b = S.lat != null, m = S.media !== null, nmOk = $('nm').value.trim().length > 0; $('e3').className = nmOk ? 'd' : '';
   var u = !!(S.tok || S.sess); $('e0').className = u ? 'd' : '';
   $('e1').className = a ? 'd' : ''; $('e2').className = b ? 'd' : ''; $('e4').className = m ? 'd' : ''; $('ptc').style.display = S.media === true ? '' : 'none'; $('mtc').style.display = S.media === true ? '' : 'none'; $('e5a').className = S.mt.length ? 'd' : ''; $('e5').className = ptsOk() ? 'd' : ''; $('e6').className = S.photos.length >= 1 ? 'd' : ''; renum();
   $('pg').style.width = ((u ? 15 : 0) + (a ? 20 : 0) + (b ? 20 : 0) + (nmOk ? 10 : 0) + (m ? 20 : 0) + (S.photos.length >= 1 ? 15 : 0)) + '%';
-  var ready = u && a && b && nmOk && m && S.team && ptsOk() && (S.media !== true || S.mt.length > 0) && S.photos.length >= 1;
+  var ready = !S.dup && u && a && b && nmOk && m && S.team && ptsOk() && (S.media !== true || S.mt.length > 0) && S.photos.length >= 1;
   $('go').disabled = S.busy || !ready;
   // บอกว่ายังขาดอะไร (แตะข้อความเพื่อเลื่อนไปช่องนั้น)
   var st = $('st'), ms = [['เลือกทีม', !S.team, 'tmb'], ['แบรนด์ร้าน', !a, 'br'], ['ตำแหน่งร้าน', !b, 'gps'], ['ชื่อสาขา', !nmOk, 'nm'], ['สื่อในร้าน', !m, 'mc'], ['ประเภทสื่อ', S.media === true && !S.mt.length, 'mt'], ['จุดติดตั้ง', S.media === true && !ptsOk(), 'pb'], ['รูปถ่าย', S.photos.length < 1, 'fb']].filter(function (x) { return x[1]; });
   if (u && !S.busy && (!st.textContent || st.getAttribute('data-miss'))) {
-    if (ms.length) { st.className = 'st miss'; st.style.color = ''; st.setAttribute('data-miss', ms[0][2]); st.textContent = 'ยังขาด: ' + ms[0][0] + (ms.length > 1 ? ' และอีก ' + (ms.length - 1) + ' รายการ' : '') + ' ›'; }
+    if (S.dup) { st.className = 'st miss'; st.style.color = ''; st.setAttribute('data-miss', 'dupm'); st.textContent = 'ส่งไม่ได้ — มีทีมเข้าสำรวจสาขานี้แล้ว ›'; }
+    else if (ms.length) { st.className = 'st miss'; st.style.color = ''; st.setAttribute('data-miss', ms[0][2]); st.textContent = 'ยังขาด: ' + ms[0][0] + (ms.length > 1 ? ' และอีก ' + (ms.length - 1) + ' รายการ' : '') + ' ›'; }
     else { st.className = 'st'; st.removeAttribute('data-miss'); st.textContent = ''; }
   }
   sgDraw();
