@@ -274,7 +274,7 @@ th{font-size:12px;letter-spacing:.2px}
 /* [r244] ปุ่ม/Popup สาขาที่มีสื่อ */
 .mdf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}.mdc{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 12px 0 8px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:600 12.5px Anuphan,Montserrat,sans-serif;cursor:pointer;opacity:.7}.mdc img{width:22px;height:22px;border-radius:6px;background:#fff;object-fit:cover}.mdc b{font:700 12px Montserrat,sans-serif;color:var(--cy)}.mdc:hover{opacity:1}.mdc.on{opacity:1;border-color:var(--cy);background:rgba(53,208,255,.14)}
 .mdx{height:38px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,107,139,.5);background:rgba(255,107,139,.1);color:#FFB3C3;font:600 12.5px Anuphan,sans-serif;cursor:pointer}.mdx[hidden]{display:none}
-.mdr{display:grid;grid-template-columns:minmax(0,1fr) 650px;gap:14px;margin-bottom:14px}.mdr>*{min-width:0}.mdr .mmap{height:520px}.mdmsg{position:absolute;left:12px;bottom:12px;z-index:3;padding:6px 12px;border-radius:999px;background:rgba(12,22,48,.85);color:var(--sub);font-size:12px}.mdmsg:empty{display:none}
+.mdr{display:grid;grid-template-columns:minmax(0,1fr) 650px;gap:14px;margin-bottom:14px}.mdr>*{min-width:0}.mdr{align-items:stretch}.mdr .mmap{height:auto;min-height:480px;position:relative}.mdr>.c{display:flex;flex-direction:column}.mdr>.c .t{flex:1;max-height:none!important;overflow:visible}.mdmsg{position:absolute;left:12px;bottom:12px;z-index:3;padding:6px 12px;border-radius:999px;background:rgba(12,22,48,.85);color:var(--sub);font-size:12px}.mdmsg:empty{display:none}
 .mpt .pvr td{background:rgba(53,208,255,.07);font-weight:700}.mpt .dtr td:first-child{padding-left:28px}.mpt td.num,.mpt th.num{text-align:right;font-variant-numeric:tabular-nums}.mpt tfoot td{position:sticky;bottom:0;background:#0B1530;font-weight:700;border-top:1px solid var(--line)}.mpt tr.on td{background:rgba(53,208,255,.16)}.mpt .ch{display:inline-flex;align-items:center;gap:4px;margin:0 6px 3px 0;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.07);font-size:11.5px;color:var(--ink)}.mpt .ch img{width:14px;height:14px;border-radius:4px;background:#fff}
 #mdk{grid-template-columns:repeat(7,1fr)}#mdk b{font-size:24px}.mdr .t{overflow-x:auto}.mdr .mpt td,.mdr .mpt th{padding:8px 6px}.mdr .mpt th{white-space:normal;line-height:1.25;vertical-align:bottom}@media(max-width:1360px){.mdr{grid-template-columns:1fr}}@media(max-width:1100px){#mdk{grid-template-columns:repeat(4,1fr)}}
 /* [r248] ขัดเกลาแท็บมีสื่อ */
@@ -287,7 +287,7 @@ th{font-size:12px;letter-spacing:.2px}
 .mpt .dtr td{color:var(--sub);font-size:12.5px}.mpt .dtr td:first-child:before{content:"";display:inline-block;width:9px;height:1px;background:rgba(234,241,255,.3);margin-right:8px;vertical-align:middle}
 .mpt .bar{display:block;height:4px;margin-top:7px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}.mpt .bar u{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--bl),var(--cy))}
 .mpt tfoot td{background:#0D1938;color:var(--cy)}
-.mpt .pend{color:var(--sub);font-style:italic;font-weight:500}
+#mdb .mpt tfoot td,#mdb .mpt thead th{position:static}#mdb .mpt tbody td{padding-top:7px;padding-bottom:7px}.mpt .pend{color:var(--sub);font-style:italic;font-weight:500}
 .mpt{width:100%;border-collapse:collapse;font-size:13px}.mpt th{position:sticky;top:0;background:#0B1530;text-align:left;color:var(--sub);font-weight:600;font-size:11.5px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}.mpt td{padding:9px 10px;border-bottom:1px solid rgba(234,241,255,.07);vertical-align:top}
 .mpt tbody tr{cursor:pointer}.mpt tbody tr:hover{background:rgba(53,208,255,.07)}.mpt td b{display:block;font-weight:600}.mpt td span{color:var(--sub);font-size:12px}.mpt td img{width:20px;height:20px;border-radius:6px;background:#fff;vertical-align:middle;margin-right:6px;object-fit:cover}
 .mph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.mph h2{margin:0;font-size:17px}.mph .x{margin-left:auto;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);cursor:pointer;font-size:16px}
@@ -347,7 +347,7 @@ th{font-size:12px;letter-spacing:.2px}
   <div class="kp" id="mdk"></div>
   <div class="mdr">
    <div class="mmap" id="mdmap"><div id="mdmsg" class="mdmsg"></div></div>
-   <div class="c"><h2>By brand <span class="m">click a brand to filter</span></h2><div class="t" style="max-height:520px" id="mdb"></div></div>
+   <div class="c"><h2>By brand <span class="m">click a brand to filter</span></h2><div class="t" id="mdb"></div></div>
   </div>
   <div class="c" style="margin-bottom:14px"><h2>By province / district <span class="m">click a province to filter</span></h2><div class="t" style="max-height:560px" id="mdp"></div></div>
   <div class="c"><h2>Branch details <span class="m">click a row to see it on the map</span></h2><div class="t" style="max-height:600px" id="mdd"></div></div>
@@ -363,7 +363,7 @@ th{font-size:12px;letter-spacing:.2px}
 <div class="md" id="md"><div id="mdc"></div></div><div class="cf" id="cf"><div class="cfc"><b id="cft">Delete this pin?</b><p id="cfp"></p><div><button type="button" class="bt" id="cfn">Cancel</button><button type="button" class="bt dg2" id="cfy">Delete</button></div></div></div><div class="zm" id="zm"><img alt=""><button type="button" class="zx" id="zx" aria-label="Close">&#10005;</button><button type="button" class="zn zp" id="zp" aria-label="Previous">&#8249;</button><button type="button" class="zn zq" id="zq" aria-label="Next">&#8250;</button><span class="zc" id="zc"></span></div>
 <script>
 // [r229] บังคับเวอร์ชันปัจจุบันเสมอ: ตรวจรหัสเวอร์ชัน (v.json) ทุกครั้งที่เปิดหน้า · ทุก 60 วิ · และทุกครั้งที่กลับมาเปิดแอป → ไม่ตรง = รีเฟรชเป็นเวอร์ชันใหม่ทันที (กำลังส่งข้อมูลอยู่จะรอให้เสร็จก่อน ไม่ทำข้อมูลหาย)
-var BUILD = 'b20261218131557', BCK = 0;
+var BUILD = 'b20261218132404', BCK = 0;
 function vChk() {
   if (BUILD.indexOf('__') === 0 || BCK) return; BCK = 1;
   fetch('../v.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
@@ -1294,7 +1294,7 @@ function mdOpen() {
       var m = new maplibregl.Map({ container: 'mdmap', style: style, center: [100.9, 13.2], zoom: 5.2, attributionControl: false, maxPitch: 0, pitchWithRotate: false, dragRotate: false, minZoom: 5, maxZoom: 18, maxBounds: [[94, 4], [107, 22]], renderWorldCopies: false });
       m.touchZoomRotate.disableRotation(); m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right'); m.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-right');
       m.once('idle', function () { var c = document.querySelector('#mdmap .maplibregl-ctrl-attrib'); if (c) { c.classList.remove('maplibregl-compact-show'); c.removeAttribute('open'); } });
-      MD.m = m;
+      MD.m = m; if (window.ResizeObserver) new ResizeObserver(function () { m.resize(); }).observe($('mdmap'));
       m.on('load', function () {
         m.addSource('md', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
         var ks = Object.keys(BN), left = ks.length;
