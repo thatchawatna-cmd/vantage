@@ -377,10 +377,13 @@ function admin_(p) {
     }
     pins.forEach(function (x) { x.nw = !!nwm[x.id]; });
   } catch (e5) {}
-  return { ok: true, me: me.email, can: approvers_().indexOf(me.email) >= 0, on: presence_(), rv: reviews_(), upd: db.upd || '', brands: Object.keys(BRANDS), teams: TEAMS, pins: pins };
+  return { ok: true, me: me.email, can: approvers_().indexOf(me.email) >= 0, lim: viewers_().indexOf(me.email) >= 0, on: presence_(), rv: reviews_(), upd: db.upd || '', brands: Object.keys(BRANDS), teams: TEAMS, pins: pins };
 }
 // ผู้อนุมัติหมุด (กด ผ่าน/ไม่ผ่าน) = Script Property APPROVERS (คั่น ,) · Super Admin คนอื่นดูได้อย่างเดียว · ไม่ตั้ง = ไม่มีใครอนุมัติได้
 function approvers_() { var v = ''; try { v = prop_('APPROVERS'); } catch (e) {} return String(v).toLowerCase().split(',').map(function (x) { return x.trim(); }).filter(Boolean); }
+// [r254] ผู้ดูแบบจำกัด (Script Property VIEWERS · ต้องอยู่ใน SUPER_ADMINS ด้วย): ดู ภาพรวม/หมุด/มีสื่อ/วิเคราะห์ ได้ · ไม่เห็น Team map · แก้ไข/ลบหมุดไม่ได้ (บังคับที่เซิร์ฟเวอร์)
+function viewers_() { var v = ''; try { v = prop_('VIEWERS'); } catch (e) {} return String(v).toLowerCase().split(',').map(function (x) { return x.trim(); }).filter(Boolean); }
+function adminW_(p) { var me = adminChk_(p); if (viewers_().indexOf(me.email) >= 0) throw new Error('บัญชีนี้ดูได้อย่างเดียว ไม่สามารถแก้ไข/ลบได้'); return me; }
 function admins_() { return prop_('SUPER_ADMINS').toLowerCase().split(',').map(function (x) { return x.trim(); }).filter(Boolean); }
 
 // ===== สถานะออนไลน์ (heartbeat จากหน้าสำรวจ/หน้า Admin ทุก ~45 วิ) · เก็บใน CacheService 6 ชม. =====
@@ -538,7 +541,7 @@ function loc_(p) {
 }
 // Super Admin: ความเคลื่อนไหวของทีม (days = 1-14)
 function track_(p) {
-  adminChk_(p);
+  adminW_(p);   // [r254] ข้อมูลตำแหน่งทีม = เฉพาะ Super Admin เต็มสิทธิ์
   // [r214] เส้นวิ่งรายวัน: u = อีเมล · day = YYYY-MM-DD (เวลาไทย) → จุดทั้งหมดของวันนั้นของคนนั้นเท่านั้น (ย้อนหลังได้ 14 วัน)
   if (p.u && /^\d{4}-\d{2}-\d{2}$/.test(String(p.day || ''))) {
     var s0 = new Date(p.day + 'T00:00:00+07:00').getTime(), e0 = s0 + 864e5, dbr = jread_(TRKF, {}), ue = String(p.u).toLowerCase(), ar = dbr[ue] || dbr[p.u] || [], oo = {};
@@ -596,7 +599,7 @@ function photo_(p) {
 }
 // [r195] Super Admin (ทั้ง 2 คน) แก้ข้อมูลหมุดที่ทีมส่งมาได้ · ตำแหน่ง/รูป/ผู้ส่ง/เวลาส่ง ไม่เปลี่ยน · บันทึก ed = ผู้แก้+เวลา
 function edit_(p) {
-  var me = adminChk_(p), id = String(p.id || '').replace(/[^\w-]/g, '');
+  var me = adminW_(p), id = String(p.id || '').replace(/[^\w-]/g, '');
   if (!id) throw new Error('ข้อมูลไม่ถูกต้อง');
   var name = String(p.name || '').replace(/\s+/g, ' ').trim().slice(0, 80); if (!name) throw new Error('กรุณากรอกชื่อสาขา');
   var k = String(p.k || ''), team = String(p.team || '');
@@ -619,7 +622,7 @@ function edit_(p) {
 
 // [r202] Super Admin ลบหมุดที่ทีมส่งซ้ำ/มั่ว · ไม่ลบทิ้งถาวร: ย้ายไปเก็บที่ comp_survey_deleted.json (กู้คืนได้) · หมุดจะหายจากทุกหน้า (Survey/Admin/Vantage ภายใน ~2 นาที)
 function del_(p) {
-  var me = adminChk_(p), id = String(p.id || '').replace(/[^\w-]/g, ''); if (!id) throw new Error('ข้อมูลไม่ถูกต้อง');
+  var me = adminW_(p), id = String(p.id || '').replace(/[^\w-]/g, ''); if (!id) throw new Error('ข้อมูลไม่ถูกต้อง');
   var lock = LockService.getScriptLock(); lock.waitLock(25000);
   try {
     var it = DriveApp.getFolderById(prop_('FOLDER_ID')).getFilesByName(FILE); if (!it.hasNext()) throw new Error('ไม่พบข้อมูล');

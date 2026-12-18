@@ -277,6 +277,8 @@ th{font-size:12px;letter-spacing:.2px}
 .mdr{display:grid;grid-template-columns:minmax(0,1fr) 780px;gap:14px;margin-bottom:14px}.mdr>*{min-width:0}.mdr{align-items:stretch}.mdr .mmap{height:auto;min-height:480px;position:relative}.mdr>.c{display:flex;flex-direction:column}.mdr>.c .t{flex:1;max-height:none!important;overflow:visible}.mdmsg{position:absolute;left:12px;bottom:12px;z-index:3;padding:6px 12px;border-radius:999px;background:rgba(12,22,48,.85);color:var(--sub);font-size:12px}.mdmsg:empty{display:none}
 .mpt .pvr td{background:rgba(53,208,255,.07);font-weight:700}.mpt .dtr td:first-child{padding-left:28px}.mpt td.num,.mpt th.num{text-align:right;font-variant-numeric:tabular-nums}.mpt tfoot td{position:sticky;bottom:0;background:#0B1530;font-weight:700;border-top:1px solid var(--line)}.mpt tr.on td{background:rgba(53,208,255,.16)}.mpt .ch{display:inline-flex;align-items:center;gap:4px;margin:0 6px 3px 0;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.07);font-size:11.5px;color:var(--ink)}.mpt .ch img{width:14px;height:14px;border-radius:4px;background:#fff}
 #mdk{grid-template-columns:repeat(7,1fr)}#mdk b{font-size:24px}.mdr .t{overflow-x:auto}.mdr .mpt td,.mdr .mpt th{padding:8px 6px}.mdr .mpt th{white-space:normal;line-height:1.25;vertical-align:bottom}@media(max-width:1400px){.mdr{grid-template-columns:1fr}}@media(max-width:1100px){#mdk{grid-template-columns:repeat(4,1fr)}}
+/* [r254] ผู้ดูแบบจำกัด: ไม่มี Team map · ไม่มีปุ่มแก้ไข/ลบ (เซิร์ฟเวอร์บังคับซ้ำ) */
+.lim [data-tab="map"],.lim [data-pane="map"],.lim #bch,.lim #eb,.lim #db,.lim #ef,.lim [data-del],.lim [data-e]{display:none!important}
 /* [r248] ขัดเกลาแท็บมีสื่อ */
 .mdf{padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.015))}
 .mdc{height:36px;transition:background .15s,border-color .15s,box-shadow .15s,opacity .15s}.mdc.on{box-shadow:0 0 0 3px rgba(53,208,255,.14)}
@@ -363,7 +365,7 @@ th{font-size:12px;letter-spacing:.2px}
 <div class="md" id="md"><div id="mdc"></div></div><div class="cf" id="cf"><div class="cfc"><b id="cft">Delete this pin?</b><p id="cfp"></p><div><button type="button" class="bt" id="cfn">Cancel</button><button type="button" class="bt dg2" id="cfy">Delete</button></div></div></div><div class="zm" id="zm"><img alt=""><button type="button" class="zx" id="zx" aria-label="Close">&#10005;</button><button type="button" class="zn zp" id="zp" aria-label="Previous">&#8249;</button><button type="button" class="zn zq" id="zq" aria-label="Next">&#8250;</button><span class="zc" id="zc"></span></div>
 <script>
 // [r229] บังคับเวอร์ชันปัจจุบันเสมอ: ตรวจรหัสเวอร์ชัน (v.json) ทุกครั้งที่เปิดหน้า · ทุก 60 วิ · และทุกครั้งที่กลับมาเปิดแอป → ไม่ตรง = รีเฟรชเป็นเวอร์ชันใหม่ทันที (กำลังส่งข้อมูลอยู่จะรอให้เสร็จก่อน ไม่ทำข้อมูลหาย)
-var BUILD = 'b20261218171940', BCK = 0;
+var BUILD = 'b20261218172823', BCK = 0;
 function vChk() {
   if (BUILD.indexOf('__') === 0 || BCK) return; BCK = 1;
   fetch('../v.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
@@ -450,7 +452,7 @@ function load() {
   msg(esc(L('Loading…')));
   fetch(API, { method: 'POST', body: JSON.stringify({ act: 'admin', sess: s }) }).then(function (r) { return r.json(); }).then(function (x) {
     if (!x || !x.ok) { msg(esc(String(x && x.error || L('Load failed')).replace(/^AUTH:\s*/, '')), true); return; }
-    x.pins = noHide(x.pins); x.on = noHide(x.on); x.teams = (x.teams || []).filter(function (t) { return HIDE.indexOf(t) < 0; }); D = x; msg(''); $('dash').hidden = false; init(); draw(); drawOn(x.on); myLocStart(); if (!window._t) { window._t = setInterval(poll, 20000); setInterval(adminSync, 20000); setInterval(function () { if (TAB === 'map' && !document.hidden) mapFetch(true); }, 3000); }
+    x.pins = noHide(x.pins); x.on = noHide(x.on); x.teams = (x.teams || []).filter(function (t) { return HIDE.indexOf(t) < 0; }); D = x; document.body.classList.toggle('lim', !!x.lim); msg(''); $('dash').hidden = false; init(); draw(); drawOn(x.on); myLocStart(); if (!window._t) { window._t = setInterval(poll, 20000); setInterval(adminSync, 20000); setInterval(function () { if (TAB === 'map' && !document.hidden) mapFetch(true); }, 3000); }
   }).catch(function () { msg(esc(L('Connection failed — try Refresh')), true); });
 }
 // [r213] ดึงข้อมูลหมุด/รีวิว/สถิติใหม่เงียบๆ ทุก 20 วิ (และทันทีที่กลับมาเปิดหน้า) · วาดใหม่เมื่อข้อมูลเปลี่ยนจริงเท่านั้น · ไม่รบกวนตอนเปิดรูป/หน้าต่างรายละเอียด
@@ -464,7 +466,7 @@ function adminSync() {
     SYN.busy = 0; if (!x || !x.ok) return;
     x.pins = noHide(x.pins); x.on = noHide(x.on); x.teams = (x.teams || []).filter(function (t) { return HIDE.indexOf(t) < 0; });
     var g = sigD(x); if (!SYN.sig) { SYN.sig = sigD(D); } if (g === SYN.sig) { D.on = x.on; drawOn(D.on); return; }
-    SYN.sig = g; var tw = $('tb').closest('.t'), st = tw ? tw.scrollTop : 0; D = x; init(); draw(); drawOn(x.on); if (tw) tw.scrollTop = st;
+    SYN.sig = g; var tw = $('tb').closest('.t'), st = tw ? tw.scrollTop : 0; D = x; document.body.classList.toggle('lim', !!x.lim); init(); draw(); drawOn(x.on); if (tw) tw.scrollTop = st;
   }).catch(function () { SYN.busy = 0; });
 }
 document.addEventListener('visibilitychange', function () { if (!document.hidden) { adminSync(); if (TAB === 'map') mapFetch(true); } });
@@ -494,6 +496,7 @@ function init() {
   var t0 = ''; try { t0 = sessionStorage.getItem('vsa_tab') || ''; } catch (e) {} if (t0 && t0 !== 'ov') setTab(t0);
 }
 function setTab(t) {
+  if (t === 'map' && D && D.lim) t = 'ov';   // [r254] ผู้ดูแบบจำกัดไม่มี Team map
   TAB = t; $('gf').hidden = t === 'map' || t === 'md'; $('bch').hidden = t !== 'map'; if (t === 'map') brandLoad(); [].forEach.call(document.querySelectorAll('[data-pane]'), function (p) { p.hidden = p.getAttribute('data-pane') !== t; });
   [].forEach.call($('tabs').children, function (b) { b.className = b.getAttribute('data-tab') === t ? 'on' : ''; });
   try { sessionStorage.setItem('vsa_tab', t); } catch (e) {}
