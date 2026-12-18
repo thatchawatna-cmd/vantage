@@ -272,7 +272,11 @@ th{font-size:12px;letter-spacing:.2px}
 .vsum .vb{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.vsum .vb small{display:block;color:var(--sub);font-size:11px;margin-bottom:6px}
 .vsum .vc{display:flex;flex-wrap:wrap;gap:6px}.vsum .vc span{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 3px;border-radius:999px;background:rgba(255,255,255,.07)}.vsum .vc img{width:18px;height:18px;border-radius:50%;background:#fff;object-fit:cover}
 /* [r244] ปุ่ม/Popup สาขาที่มีสื่อ */
-.kp .lk{cursor:pointer;border-color:rgba(53,208,255,.4);transition:border-color .15s,background .15s}.kp .lk:hover,.kp .lk:focus-visible{border-color:var(--cy);background:linear-gradient(160deg,rgba(53,208,255,.14),rgba(255,255,255,.02));outline:none}.kp .lk em{display:block;margin-top:3px;font-style:normal;font-size:11px;color:var(--cy)}
+.mdf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}.mdc{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 12px 0 8px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:600 12.5px Anuphan,Montserrat,sans-serif;cursor:pointer;opacity:.7}.mdc img{width:22px;height:22px;border-radius:6px;background:#fff;object-fit:cover}.mdc b{font:700 12px Montserrat,sans-serif;color:var(--cy)}.mdc:hover{opacity:1}.mdc.on{opacity:1;border-color:var(--cy);background:rgba(53,208,255,.14)}
+.mdx{height:38px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,107,139,.5);background:rgba(255,107,139,.1);color:#FFB3C3;font:600 12.5px Anuphan,sans-serif;cursor:pointer}.mdx[hidden]{display:none}
+.mdr{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-bottom:14px}.mdr>*{min-width:0}.mdr .mmap{height:520px}.mdmsg{position:absolute;left:12px;bottom:12px;z-index:3;padding:6px 12px;border-radius:999px;background:rgba(12,22,48,.85);color:var(--sub);font-size:12px}.mdmsg:empty{display:none}
+.mpt .pvr td{background:rgba(53,208,255,.07);font-weight:700}.mpt .dtr td:first-child{padding-left:28px}.mpt td.num,.mpt th.num{text-align:right;font-variant-numeric:tabular-nums}.mpt tfoot td{position:sticky;bottom:0;background:#0B1530;font-weight:700;border-top:1px solid var(--line)}.mpt tr.on td{background:rgba(53,208,255,.16)}.mpt .ch{display:inline-flex;align-items:center;gap:4px;margin:0 6px 3px 0;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.07);font-size:11.5px;color:var(--ink)}.mpt .ch img{width:14px;height:14px;border-radius:4px;background:#fff}
+@media(max-width:1100px){.mdr{grid-template-columns:1fr}}
 .mpt{width:100%;border-collapse:collapse;font-size:13px}.mpt th{position:sticky;top:0;background:#0B1530;text-align:left;color:var(--sub);font-weight:600;font-size:11.5px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}.mpt td{padding:9px 10px;border-bottom:1px solid rgba(234,241,255,.07);vertical-align:top}
 .mpt tbody tr{cursor:pointer}.mpt tbody tr:hover{background:rgba(53,208,255,.07)}.mpt td b{display:block;font-weight:600}.mpt td span{color:var(--sub);font-size:12px}.mpt td img{width:20px;height:20px;border-radius:6px;background:#fff;vertical-align:middle;margin-right:6px;object-fit:cover}
 .mph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.mph h2{margin:0;font-size:17px}.mph .x{margin-left:auto;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);cursor:pointer;font-size:16px}
@@ -289,7 +293,7 @@ th{font-size:12px;letter-spacing:.2px}
 <div class="olp" id="olp" hidden></div></header>
 <div class="c" id="msg"><span class="m">กำลังโหลด…</span></div>
 <div id="dash" hidden>
- <div class="trow"><nav class="tabs" id="tabs"><button type="button" data-tab="ov" class="on">Overview</button><button type="button" data-tab="map">Team map</button><button type="button" data-tab="an">Analytics</button><button type="button" data-tab="pins">Pins</button></nav><div class="bch" id="bch" hidden></div></div>
+ <div class="trow"><nav class="tabs" id="tabs"><button type="button" data-tab="ov" class="on">Overview</button><button type="button" data-tab="map">Team map</button><button type="button" data-tab="an">Analytics</button><button type="button" data-tab="pins">Pins</button><button type="button" data-tab="md">With media</button></nav><div class="bch" id="bch" hidden></div></div>
  <div class="gf" id="gf"><div class="sg" id="rg"><button type="button" data-r="0" class="on">All</button><button type="button" data-r="1">Today</button><button type="button" data-r="7">7 days</button><button type="button" data-r="30">30 days</button></div><select id="fb"></select><select id="ft"></select><input id="fd" type="date" title="From date"><input id="fe" type="date" title="To date"><label class="m"><input type="checkbox" id="fx"> Include test data</label></div>
  <section data-pane="ov">
   <div class="kp" id="kp"></div>
@@ -327,6 +331,16 @@ th{font-size:12px;letter-spacing:.2px}
   <div class="c"><h2>Brand × team <span class="m">pins</span></h2><div class="t" style="max-height:none"><table class="tt2" id="anX"></table></div></div>
   <div class="c"><h2>Contributors <span class="m">click a row to see their pins</span></h2><div class="t" style="max-height:none"><table class="tt2"><thead><tr><th>User</th><th>Team</th><th class="num">Pins</th><th class="num">With media</th><th class="num">Photos</th><th class="num">Points</th><th class="num">Screens</th><th class="num">Active days</th><th class="num">Avg / day</th><th>First pin</th><th>Last pin</th><th>Status</th></tr></thead><tbody id="anU"></tbody></table></div></div>
  </section>
+ <section data-pane="md" hidden>
+  <div class="mdf" id="mdf"></div>
+  <div class="kp" id="mdk"></div>
+  <div class="mdr">
+   <div class="mmap" id="mdmap"><div id="mdmsg" class="mdmsg"></div></div>
+   <div class="c"><h2>By brand <span class="m">click a brand to filter</span></h2><div class="t" style="max-height:520px" id="mdb"></div></div>
+  </div>
+  <div class="c" style="margin-bottom:14px"><h2>By province / district <span class="m">click a province to filter</span></h2><div class="t" style="max-height:560px" id="mdp"></div></div>
+  <div class="c"><h2>Branch details <span class="m">click a row to see it on the map</span></h2><div class="t" style="max-height:600px" id="mdd"></div></div>
+ </section>
  <section data-pane="pins" hidden>
  <div class="c"><h2>All pins <span class="m" id="cn"></span></h2>
   <div class="f"><select id="fpt" title="Team"></select><select id="fm"><option value="">Media: All</option><option value="1">Has media</option><option value="0">No media</option></select><select id="fs"><option value="">Status: All</option><option value="pending">New · pending</option><option value="new">New branch</option><option value="edited">Edited</option></select><input id="fq" type="search" placeholder="Search branch, sender or remark"></div>
@@ -338,7 +352,7 @@ th{font-size:12px;letter-spacing:.2px}
 <div class="md" id="md"><div id="mdc"></div></div><div class="cf" id="cf"><div class="cfc"><b id="cft">Delete this pin?</b><p id="cfp"></p><div><button type="button" class="bt" id="cfn">Cancel</button><button type="button" class="bt dg2" id="cfy">Delete</button></div></div></div><div class="zm" id="zm"><img alt=""><button type="button" class="zx" id="zx" aria-label="Close">&#10005;</button><button type="button" class="zn zp" id="zp" aria-label="Previous">&#8249;</button><button type="button" class="zn zq" id="zq" aria-label="Next">&#8250;</button><span class="zc" id="zc"></span></div>
 <script>
 // [r229] บังคับเวอร์ชันปัจจุบันเสมอ: ตรวจรหัสเวอร์ชัน (v.json) ทุกครั้งที่เปิดหน้า · ทุก 60 วิ · และทุกครั้งที่กลับมาเปิดแอป → ไม่ตรง = รีเฟรชเป็นเวอร์ชันใหม่ทันที (กำลังส่งข้อมูลอยู่จะรอให้เสร็จก่อน ไม่ทำข้อมูลหาย)
-var BUILD = 'b20261217183529', BCK = 0;
+var BUILD = 'b20261218113201', BCK = 0;
 function vChk() {
   if (BUILD.indexOf('__') === 0 || BCK) return; BCK = 1;
   fetch('../v.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
@@ -361,7 +375,7 @@ var LGO = {"lw": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABHCAYAAACk
 var LANG = 'en'; try { LANG = localStorage.getItem('vsa_lang') || 'en'; } catch (e) {}
 var TH = {
   'Overview': 'ภาพรวม', 'Team map': 'แผนที่ทีม', 'Analytics': 'วิเคราะห์', 'Pins': 'หมุด', 'All': 'ทั้งหมด', 'Today': 'วันนี้', '7 days': '7 วัน', '30 days': '30 วัน',
-  'Visited': 'เข้าไปแล้วเมื่อ', 'Branches with media': 'สาขาที่มีสื่อ', 'View details': 'ดูรายละเอียด', 'Province': 'จังหวัด', 'District': 'เขต/อำเภอ', 'All provinces': 'ทุกจังหวัด', 'Filling province/district…': 'กำลังเติมจังหวัด/เขต-อำเภอ…', 'Search branch': 'ค้นหาสาขา', 'Last visit': 'เข้าล่าสุด', 'Show on map': 'ดูบนแผนที่', 'No branches with media yet': 'ยังไม่มีสาขาที่พบสื่อ', 'branches visited': 'สาขาที่ตรวจแล้ว', 'Latest visit': 'เข้าล่าสุด', 'Brands visited': 'แบรนด์ที่ตรวจแล้ว', 'Unassigned': 'ไม่ระบุทีม',
+  'Visited': 'เข้าไปแล้วเมื่อ', 'Branches with media': 'สาขาที่มีสื่อ', 'Branches': 'สาขา', 'Provinces': 'จังหวัด', 'Districts': 'เขต/อำเภอ', 'Brands': 'แบรนด์', 'By brand': 'แยกตามแบรนด์', 'click a brand to filter': 'กดแบรนด์เพื่อกรอง', 'By province / district': 'แยกตามจังหวัด / เขต-อำเภอ', 'click a province to filter': 'กดจังหวัดเพื่อกรอง', 'Branch details': 'รายละเอียดรายสาขา', 'click a row to see it on the map': 'กดแถวเพื่อดูบนแผนที่', 'Install point types': 'ประเภทจุดติดตั้ง', 'Clear filter': 'ล้างตัวกรอง', 'Locating…': 'กำลังระบุที่ตั้ง…', 'Total': 'รวม', 'Unknown province': 'ยังไม่ระบุจังหวัด', 'Province': 'จังหวัด', 'District': 'เขต/อำเภอ', 'All provinces': 'ทุกจังหวัด', 'Filling province/district…': 'กำลังเติมจังหวัด/เขต-อำเภอ…', 'Search branch': 'ค้นหาสาขา', 'Last visit': 'เข้าล่าสุด', 'Show on map': 'ดูบนแผนที่', 'No branches with media yet': 'ยังไม่มีสาขาที่พบสื่อ', 'branches visited': 'สาขาที่ตรวจแล้ว', 'Latest visit': 'เข้าล่าสุด', 'Brands visited': 'แบรนด์ที่ตรวจแล้ว', 'Unassigned': 'ไม่ระบุทีม',
   'Brand: All': 'แบรนด์: ทั้งหมด', 'Team: All': 'ทีม: ทั้งหมด', 'All teams': 'ทุกทีม', 'Actual route': 'เส้นที่ขับจริง', 'dashed = no signal': 'เส้นประ = ช่วงไม่มีสัญญาณ (ประมาณจากถนน)', 'Possible route': 'เส้นทางที่เป็นไปได้', 'Today': 'วันนี้', 'points': 'จุด', 'No route on this day': 'ไม่มีเส้นทางในวันนี้', 'Start': 'จุดเริ่มต้น', 'Latest': 'ล่าสุด', 'Route': 'เส้นทาง', 'teams': 'ทีม', 'Unassigned': 'ไม่ระบุทีม', 'Include test data': 'รวมข้อมูลจำลอง', 'From date': 'ตั้งแต่วันที่', 'To date': 'ถึงวันที่',
   'Total pins': 'หมุดทั้งหมด', 'With media': 'มีสื่อ', 'No media': 'ไม่มีสื่อ', 'Install points': 'จุดติดตั้ง', 'Screens': 'จอ', 'Contributors': 'ผู้ส่งหมุด', 'Photos': 'รูปภาพ', 'Pending approval': 'รออนุมัติ', 'Approved': 'อนุมัติแล้ว', 'Rejected': 'ไม่อนุมัติ', 'Edited': 'แก้ไขแล้ว',
   'Pins per day': 'หมุดต่อวัน', 'last 14 days': '14 วันล่าสุด', 'By brand': 'แยกตามแบรนด์', 'By install point · media type': 'แยกตามจุดติดตั้ง · ประเภทสื่อ', 'Team summary': 'สรุปรายทีม', 'follows the filters above': 'ตามตัวกรองด้านบน',
@@ -469,10 +483,10 @@ function init() {
   var t0 = ''; try { t0 = sessionStorage.getItem('vsa_tab') || ''; } catch (e) {} if (t0 && t0 !== 'ov') setTab(t0);
 }
 function setTab(t) {
-  TAB = t; $('gf').hidden = t === 'map'; $('bch').hidden = t !== 'map'; if (t === 'map') brandLoad(); [].forEach.call(document.querySelectorAll('[data-pane]'), function (p) { p.hidden = p.getAttribute('data-pane') !== t; });
+  TAB = t; $('gf').hidden = t === 'map' || t === 'md'; $('bch').hidden = t !== 'map'; if (t === 'map') brandLoad(); [].forEach.call(document.querySelectorAll('[data-pane]'), function (p) { p.hidden = p.getAttribute('data-pane') !== t; });
   [].forEach.call($('tabs').children, function (b) { b.className = b.getAttribute('data-tab') === t ? 'on' : ''; });
   try { sessionStorage.setItem('vsa_tab', t); } catch (e) {}
-  if (t === 'map') mapOpen(); if (t === 'pins') fitPins(); window.scrollTo(0, 0);
+  if (t === 'map') mapOpen(); if (t === 'md') mdOpen(); if (t === 'pins') fitPins(); window.scrollTo(0, 0);
 }
 function setLang(l) {
   LANG = l; try { localStorage.setItem('vsa_lang', l); } catch (e) {} document.documentElement.lang = l;
@@ -507,9 +521,7 @@ function draw() {
   var today = day(Date.now());
   var pnd = all.filter(function (p) { return p.nw && !p.test && !(D.rv && D.rv[p.id]); }).length, tp = 0, ts = 0; all.forEach(function (p) { var c = cnt2(p); if (c) { tp += c[0]; ts += c[1]; } });
   var KT = [[all.length, 'Total pins', ''], [all.filter(function (p) { return day(p.at) === today; }).length, 'Today', ''], [all.filter(function (p) { return p.media === true; }).length, 'With media', ''], [all.filter(function (p) { return p.media === false; }).length, 'No media', ''], [tp, 'Install points', ''], [ts, 'Screens', ''], [new Set(all.map(function (p) { return p.by; })).size, 'Contributors', ''], [all.reduce(function (a, p) { return a + (p.nph || 0); }, 0), 'Photos', ''], [pnd, 'Pending approval', 'am'], [rvN('ok'), 'Approved', 'ok'], [rvN('bad'), 'Rejected', 'er2'], [all.filter(function (p) { return p.ed; }).length, 'Edited', '']];
-  MP.all = all;
-  $('kp').innerHTML = KT.map(function (k) { var lk = k[1] === 'With media'; return '<div class="' + k[2] + (lk ? ' lk' : '') + '"' + (lk ? ' id="kpm" role="button" tabindex="0"' : '') + '><b>' + k[0].toLocaleString('en-US') + '</b><span>' + k[1] + (lk ? ' <em>' + L('View details') + ' ›</em>' : '') + '</span></div>'; }).join('');
-  if ($('kpm')) { $('kpm').onclick = mpOpen; $('kpm').onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mpOpen(); } }; }
+  $('kp').innerHTML = KT.map(function (k) { return '<div class="' + k[2] + '"><b>' + k[0].toLocaleString('en-US') + '</b><span>' + k[1] + '</span></div>'; }).join('');
   var days = []; for (var i = 13; i >= 0; i--) days.push(day(Date.now() - i * 86400000));
   var dc = {}; all.forEach(function (p) { var d = day(p.at); dc[d] = (dc[d] || 0) + 1; });
   var mxd = Math.max.apply(null, days.map(function (d) { return dc[d] || 0; }).concat([1]));
@@ -1185,44 +1197,131 @@ $('rf').onclick = function () { $('rf').classList.add('sp1'); load(); if (TAB ==
   document.addEventListener('click', closeCal); document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCal(); }); window.addEventListener('resize', closeCal);
 })();
 
-// [r244] Popup "สาขาที่มีสื่อ": ที่ไหน · จังหวัด · เขต/อำเภอ · รายละเอียดสื่อ · กรองจังหวัด/ค้นหา · กดแถว = ไปที่ร้านบนแผนที่ · จังหวัด/เขตเติมอัตโนมัติจากพิกัด (เซิร์ฟเวอร์ ฟรี)
-var MP = { on: false, geoBusy: false, pv: '', q: '' };
-function mpRows() {
+// [r246] แท็บ "มีสื่อ" (สำหรับผู้บริหาร): แผนที่เฉพาะสาขาที่ทีมสำรวจแล้วพบสื่อ + สรุปตามแบรนด์ / จังหวัด / เขต-อำเภอ (จำนวนสาขา · จอ · จุดติดตั้ง) + รายละเอียดรายสาขา
+// นับ 1 สาขา = แบรนด์ + พิกัดเดียวกัน ใช้ข้อมูลครั้งล่าสุด · จังหวัด/เขต-อำเภอเติมจากพิกัดโดยเซิร์ฟเวอร์ (OSM ฟรี) ครั้งเดียวต่อหมุด
+var MD = { k: {}, pv: '', m: null, ready: false, loading: false, geoBusy: false, fit: 1, vsig: '', pop: null };
+function mdRows() {
   var g = {};
-  (MP.all || D.pins || []).forEach(function (p) {
-    if (p.test || p.lat == null || !BN[p.k]) return;
+  (D && D.pins || []).forEach(function (p) {
+    if (p.test || p.lat == null || p.lng == null || !BN[p.k]) return;
     var key = p.k + '|' + Number(p.lat).toFixed(4) + '|' + Number(p.lng).toFixed(4), o = g[key];
-    if (!o || new Date(p.at) > new Date(o.at)) { var n = o ? o.n + 1 : 1; g[key] = p; p.n = n; } else o.n++;
+    if (!o) g[key] = { p: p, n: 1 }; else { o.n++; if (new Date(p.at) > new Date(o.p.at)) o.p = p; }
   });
-  return Object.keys(g).map(function (k) { return g[k]; }).filter(function (p) { return p.media === true; }).sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
+  return Object.keys(g).map(function (k) { var o = g[k]; o.p.n = o.n; return o.p; }).filter(function (p) { return p.media === true; });
 }
-function mpDraw() {
-  var rows = mpRows(), pvs = {}; rows.forEach(function (p) { if (p.pv) pvs[p.pv] = (pvs[p.pv] || 0) + 1; });
-  var q = MP.q.trim().toLowerCase(), vis = rows.filter(function (p) { return (!MP.pv || p.pv === MP.pv) && (!q || (p.name + ' ' + (p.pv || '') + ' ' + (p.dt || '') + ' ' + (p.team || '')).toLowerCase().indexOf(q) >= 0); });
-  var miss = rows.filter(function (p) { return !p.pv; }).length, tf = function (t) { return new Date(t).toLocaleString('en-GB', { timeZone: 'Asia/Bangkok', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).replace(',', ''); };
-  var keep = $('mpq') ? $('mpq').value : MP.q, h = '<div class="mph"><h2>' + L('Branches with media') + ' <span class="m">' + vis.length + (vis.length !== rows.length ? ' / ' + rows.length : '') + '</span></h2>' +
-    '<select id="mpp"><option value="">' + L('All provinces') + '</option>' + Object.keys(pvs).sort(function (a, b) { return pvs[b] - pvs[a] || a.localeCompare(b); }).map(function (k) { return '<option value="' + esc(k) + '"' + (k === MP.pv ? ' selected' : '') + '>' + esc(k) + ' (' + pvs[k] + ')</option>'; }).join('') + '</select>' +
-    '<input id="mpq" type="search" placeholder="' + L('Search branch') + '" value="' + esc(keep) + '" style="min-width:200px">' + (miss ? '<span class="m" id="mpg">' + L('Filling province/district…') + ' ' + miss + '</span>' : '') + '<button type="button" class="x" id="mpx" aria-label="Close">✕</button></div>';
-  h += '<div class="t" style="max-height:68vh"><table class="mpt"><thead><tr><th>' + L('Branch / Team') + '</th><th>' + L('Brand') + '</th><th>' + L('Province') + '</th><th>' + L('District') + '</th><th>' + L('Details') + '</th><th>' + L('Last visit') + '</th></tr></thead><tbody>' +
-    (vis.length ? vis.map(function (p) { return '<tr data-id="' + esc(p.id) + '"><td><b>' + esc(p.name || '-') + '</b><span>' + esc(p.team || L('Unassigned')) + '</span></td><td>' + (LGO[p.k] ? '<img src="' + LGO[p.k] + '" alt="">' : '') + esc(BN[p.k]) + '</td><td>' + (p.pv ? esc(p.pv) : '<span>…</span>') + '</td><td>' + (p.dt ? esc(p.dt) : '<span>' + (p.pv ? '-' : '…') + '</span>') + '</td><td>' + esc(detailOf(p)) + '</td><td>' + tf(p.at) + (p.n > 1 ? '<span> (' + p.n + 'x)</span>' : '') + '</td></tr>'; }).join('') : '<tr><td colspan="6"><span>' + L('No branches with media yet') + '</span></td></tr>') + '</tbody></table></div>';
-  $('mpc').innerHTML = h; var inp = $('mpq'); inp.oninput = function () { MP.q = inp.value; var pos = inp.selectionStart; mpDraw(); var n = $('mpq'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} };
-  $('mpp').onchange = function () { MP.pv = $('mpp').value; mpDraw(); }; $('mpx').onclick = mpClose;
-  [].forEach.call($('mpc').querySelectorAll('tbody tr[data-id]'), function (r) { r.onclick = function () { var p = pinById(r.getAttribute('data-id')); if (!p) return; mpClose(); if (AM.m && AM.ready) AM.m.flyTo({ center: [Number(p.lng), Number(p.lat)], zoom: 15, duration: 900 }); }; });
+function mdSum(rows) { var n = rows.length, p = 0, s = 0; rows.forEach(function (r) { var c = cnt2(r) || [0, 0]; p += c[0]; s += c[1]; }); return { n: n, p: p, s: s }; }
+function mdTypes(rows) {   // รวมจุด/จอ แยกตามประเภทจุดติดตั้ง
+  var t = {}; rows.forEach(function (r) { Object.keys(r.ptc || {}).forEach(function (k) { var c = r.ptc[k] || {}; t[k] = t[k] || { p: 0, s: 0 }; t[k].p += Number(c.p) || 0; t[k].s += Number(c.s) || 0; }); });
+  return t;
 }
-function mpGeo() {
-  if (!MP.on || MP.geoBusy) return; if (!mpRows().some(function (p) { return !p.pv; })) return; MP.geoBusy = true;
+function mdLogo(k) { return LGO[k] ? '<img src="' + LGO[k] + '" alt="">' : ''; }
+function mdKeys() { return Object.keys(MD.k).filter(function (k) { return MD.k[k]; }); }
+function mdDraw() {
+  if (!window.D || !D.pins) return;
+  var all = mdRows(), ks = mdKeys(), nf = function (r) { return !ks.length || ks.indexOf(r.k) >= 0; }, pf = function (r) { return !MD.pv || r.pv === MD.pv; };
+  var rB = all.filter(nf), rP = all.filter(pf), rBP = all.filter(function (r) { return nf(r) && pf(r); });
+  if (MD.pv && !all.some(function (r) { return r.pv === MD.pv; })) { MD.pv = ''; return mdDraw(); }
+  var miss = all.filter(function (r) { return !r.pv; }).length, tot = mdSum(rBP);
+  // ตัวกรอง
+  var pvc = {}; all.forEach(function (r) { if (r.pv) pvc[r.pv] = (pvc[r.pv] || 0) + 1; });
+  var bc = {}; rP.forEach(function (r) { bc[r.k] = (bc[r.k] || 0) + 1; });
+  var fh = Object.keys(BN).map(function (k) { return '<button type="button" class="mdc' + (MD.k[k] ? ' on' : '') + '" data-k="' + k + '">' + mdLogo(k) + esc(BN[k]) + ' <b>' + (bc[k] || 0) + '</b></button>'; }).join('') +
+    '<select id="mdps"><option value="">' + L('All provinces') + '</option>' + Object.keys(pvc).sort(function (a, b) { return pvc[b] - pvc[a] || a.localeCompare(b); }).map(function (k) { return '<option value="' + esc(k) + '"' + (k === MD.pv ? ' selected' : '') + '>' + esc(k) + ' (' + pvc[k] + ')</option>'; }).join('') + '</select>' +
+    '<button type="button" class="mdx" id="mdcl"' + (ks.length || MD.pv ? '' : ' hidden') + '>' + L('Clear filter') + '</button>';
+  var fe = $('mdf'); if (fe.getAttribute('data-s') !== fh) { fe.setAttribute('data-s', fh); fe.innerHTML = fh; }
+  var pvN = {}, dtN = {}; rBP.forEach(function (r) { if (r.pv) { pvN[r.pv] = 1; if (r.dt) dtN[r.pv + '|' + r.dt] = 1; } });
+  var KT = [[tot.n, 'Branches with media'], [tot.s, 'Screens'], [tot.p, 'Install points'], [Object.keys(pvN).length, 'Provinces'], [Object.keys(dtN).length, 'Districts'], [(function () { var b = {}; rBP.forEach(function (r) { b[r.k] = 1; }); return Object.keys(b).length; })() + '/' + Object.keys(BN).length, 'Brands']];
+  $('mdk').innerHTML = KT.map(function (k) { return '<div><b>' + (typeof k[0] === 'number' ? k[0].toLocaleString('en-US') : k[0]) + '</b><span>' + L(k[1]) + '</span></div>'; }).join('');
+  // ตารางแบรนด์ (ตามตัวกรองจังหวัด)
+  var th = function (a, num) { return '<th' + (num ? ' class="num"' : '') + '>' + L(a) + '</th>'; };
+  var bh = '<table class="mpt"><thead><tr>' + th('Brand') + th('Branches', 1) + th('Screens', 1) + th('Install points', 1) + '</tr></thead><tbody>';
+  Object.keys(BN).map(function (k) { return { k: k, rows: rP.filter(function (r) { return r.k === k; }) }; }).sort(function (a, b) { return b.rows.length - a.rows.length; }).forEach(function (o) {
+    var m = mdSum(o.rows), ty = mdTypes(o.rows);
+    bh += '<tr data-k="' + o.k + '"' + (MD.k[o.k] ? ' class="on"' : '') + '><td>' + mdLogo(o.k) + esc(BN[o.k]) + '<div style="margin-top:5px">' +
+      (Object.keys(ty).length ? Object.keys(ty).sort(function (a, b) { return ty[b].s - ty[a].s; }).map(function (t) { return '<span class="ch">' + esc(L(PTE[t] || t)) + ' · ' + (t === 'POS' ? ty[t].s + ' ' + L('scr') : ty[t].p + ' ' + L('pt') + ' / ' + ty[t].s + ' ' + L('scr')) + '</span>'; }).join('') : '') + '</div></td><td class="num">' + m.n + '</td><td class="num">' + m.s + '</td><td class="num">' + m.p + '</td></tr>';
+  });
+  var mp = mdSum(rP), mt = mdTypes(rP);
+  bh += '</tbody><tfoot><tr><td>' + L('Total') + '</td><td class="num">' + mp.n + '</td><td class="num">' + mp.s + '</td><td class="num">' + mp.p + '</td></tr></tfoot></table>';
+  $('mdb').innerHTML = bh;
+  // ตารางจังหวัด > เขต/อำเภอ (ตามตัวกรองแบรนด์)
+  var pg = {}; rB.forEach(function (r) { var pv = r.pv || ''; (pg[pv] = pg[pv] || []).push(r); });
+  var chips = function (rows) { var c = {}; rows.forEach(function (r) { c[r.k] = (c[r.k] || 0) + 1; }); return Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }).map(function (k) { return '<span class="ch">' + mdLogo(k) + c[k] + '</span>'; }).join(''); };
+  var ph = '<table class="mpt"><thead><tr>' + th('Province') + th('Branches', 1) + th('Screens', 1) + th('Install points', 1) + th('Brands') + '</tr></thead><tbody>';
+  Object.keys(pg).sort(function (a, b) { return !a ? 1 : !b ? -1 : pg[b].length - pg[a].length || a.localeCompare(b); }).forEach(function (pv) {
+    var rows = pg[pv], m = mdSum(rows);
+    ph += '<tr class="pvr' + (pv && pv === MD.pv ? ' on' : '') + '"' + (pv ? ' data-pv="' + esc(pv) + '" style="cursor:pointer"' : '') + '><td>' + (pv ? esc(pv) : '<span style="color:var(--sub)">' + L('Unknown province') + '</span>') + '</td><td class="num">' + m.n + '</td><td class="num">' + m.s + '</td><td class="num">' + m.p + '</td><td>' + chips(rows) + '</td></tr>';
+    if (!pv) return;
+    var dg = {}; rows.forEach(function (r) { (dg[r.dt || '-'] = dg[r.dt || '-'] || []).push(r); });
+    Object.keys(dg).sort(function (a, b) { return dg[b].length - dg[a].length || a.localeCompare(b); }).forEach(function (dt) { var d = dg[dt], dm = mdSum(d); ph += '<tr class="dtr"><td>' + esc(dt) + '</td><td class="num">' + dm.n + '</td><td class="num">' + dm.s + '</td><td class="num">' + dm.p + '</td><td>' + chips(d) + '</td></tr>'; });
+  });
+  var mb = mdSum(rB); ph += '</tbody><tfoot><tr><td>' + L('Total') + '</td><td class="num">' + mb.n + '</td><td class="num">' + mb.s + '</td><td class="num">' + mb.p + '</td><td></td></tr></tfoot></table>';
+  $('mdp').innerHTML = ph;
+  // รายละเอียดรายสาขา
+  var tf = function (t) { return new Date(t).toLocaleString('en-GB', { timeZone: 'Asia/Bangkok', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).replace(',', ''); };
+  var dr = rBP.slice().sort(function (a, b) { return new Date(b.at) - new Date(a.at); });
+  $('mdd').innerHTML = '<table class="mpt"><thead><tr>' + th('Branch / Team') + th('Brand') + th('Province') + th('District') + th('Screens', 1) + th('Install points', 1) + th('Details') + th('Last visit') + '</tr></thead><tbody>' +
+    (dr.length ? dr.map(function (p) { var c = cnt2(p) || [0, 0]; return '<tr data-id="' + esc(p.id) + '" style="cursor:pointer"><td><b>' + esc(p.name || '-') + '</b><span>' + esc(p.team || L('Unassigned')) + '</span></td><td>' + mdLogo(p.k) + esc(BN[p.k]) + '</td><td>' + (p.pv ? esc(p.pv) : '<span>…</span>') + '</td><td>' + (p.dt ? esc(p.dt) : '<span>' + (p.pv ? '-' : '…') + '</span>') + '</td><td class="num">' + c[1] + '</td><td class="num">' + c[0] + '</td><td>' + esc(detailOf(p)) + '</td><td>' + tf(p.at) + (p.n > 1 ? '<span> (' + p.n + 'x)</span>' : '') + '</td></tr>'; }).join('') : '<tr><td colspan="8"><span>' + L('No branches with media yet') + '</span></td></tr>') + '</tbody></table>';
+  $('mdmsg').textContent = miss ? L('Filling province/district…') + ' ' + miss : '';
+  mdBind(); mdMapDraw(rBP);
+}
+function mdBind() {
+  [].forEach.call($('mdf').querySelectorAll('.mdc'), function (b) { b.onclick = function () { var k = b.getAttribute('data-k'); MD.k[k] = !MD.k[k]; MD.fit = 1; mdDraw(); }; });
+  var sel = $('mdps'); if (sel) sel.onchange = function () { MD.pv = sel.value; MD.fit = 1; mdDraw(); };
+  var cl = $('mdcl'); if (cl) cl.onclick = function () { MD.k = {}; MD.pv = ''; MD.fit = 1; mdDraw(); };
+  [].forEach.call($('mdb').querySelectorAll('tbody tr[data-k]'), function (r) { r.style.cursor = 'pointer'; r.onclick = function () { var k = r.getAttribute('data-k'); MD.k[k] = !MD.k[k]; MD.fit = 1; mdDraw(); }; });
+  [].forEach.call($('mdp').querySelectorAll('tr[data-pv]'), function (r) { r.onclick = function () { var v = r.getAttribute('data-pv'); MD.pv = MD.pv === v ? '' : v; MD.fit = 1; mdDraw(); }; });
+  [].forEach.call($('mdd').querySelectorAll('tbody tr[data-id]'), function (r) { r.onclick = function () { var p = pinById(r.getAttribute('data-id')); if (p && MD.m && MD.ready) { MD.m.flyTo({ center: [Number(p.lng), Number(p.lat)], zoom: 15, duration: 900 }); $('mdmap').scrollIntoView({ behavior: 'smooth', block: 'center' }); } }; });
+}
+function mdOpen() {
+  mdDraw(); mdGeo();
+  if (MD.m) { MD.m.resize(); return; } if (MD.loading) return; MD.loading = true;
+  mapLib(function () {
+    fetch('../mapstyle.json?v=r174r').then(function (r) { return r.json(); }).then(function (st) {
+      var style = { version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf', sources: { osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' }, th: { type: 'geojson', data: st.mask }, th2: { type: 'geojson', data: st.line } }, layers: st.layers.filter(function (l) { return !/^o-(building|path|hn|rail-dash|waterway-name|road-name2|bridge-case|transit|ferry)$/.test(l.id); }) };
+      var m = new maplibregl.Map({ container: 'mdmap', style: style, center: [100.9, 13.2], zoom: 5.2, attributionControl: false, maxPitch: 0, pitchWithRotate: false, dragRotate: false, minZoom: 5, maxZoom: 18, maxBounds: [[94, 4], [107, 22]], renderWorldCopies: false });
+      m.touchZoomRotate.disableRotation(); m.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right'); m.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-right');
+      m.once('idle', function () { var c = document.querySelector('#mdmap .maplibregl-ctrl-attrib'); if (c) { c.classList.remove('maplibregl-compact-show'); c.removeAttribute('open'); } });
+      MD.m = m;
+      m.on('load', function () {
+        m.addSource('md', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+        var ks = Object.keys(BN), left = ks.length;
+        ks.forEach(function (k) { brandImg(k, function (img, R) {
+          m.addImage('bx-' + k, img, { pixelRatio: R });
+          if (--left > 0) return;
+          m.addLayer({ id: 'md-ic', type: 'symbol', source: 'md', layout: { 'icon-image': ['concat', 'bx-', ['get', 'k']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 5, 0.55, 9, 0.75, 13, 0.95, 16, 1.08], 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
+          var show = function (e) {
+            var ft = e.features && e.features[0]; if (!ft) return; var p = ft.properties; if (MD.pop) MD.pop.remove();
+            MD.pop = new maplibregl.Popup({ closeButton: false, offset: 20, maxWidth: '300px' }).setLngLat(ft.geometry.coordinates).setHTML('<b></b><span></span>').addTo(m);
+            var el = MD.pop.getElement(); el.querySelector('b').textContent = p.nm || BN[p.k];
+            el.querySelector('span').textContent = (BN[p.k] || '') + ' · ' + [p.pv, p.dt].filter(Boolean).join(' / ') + ' · ' + p.s + ' ' + L('scr') + ' · ' + p.p + ' ' + L('pt') + (p.d ? ' · ' + p.d : '');
+          };
+          m.on('click', 'md-ic', show); m.on('mouseenter', 'md-ic', function (e) { m.getCanvas().style.cursor = 'pointer'; show(e); });
+          m.on('mouseleave', 'md-ic', function () { m.getCanvas().style.cursor = ''; if (MD.pop) { MD.pop.remove(); MD.pop = null; } });
+          MD.ready = true; MD.vsig = ''; mdDraw();
+        }); });
+      });
+    }).catch(function () { MD.loading = false; $('mdmsg').textContent = L('Map failed to load'); });
+  });
+}
+function mdMapDraw(rows) {
+  var m = MD.m; if (!m || !MD.ready || !m.getSource('md')) return;
+  var feats = rows.map(function (r) { var c = cnt2(r) || [0, 0]; return { type: 'Feature', properties: { id: r.id, k: r.k, nm: r.name || '', pv: r.pv || '', dt: r.dt || '', s: c[1], p: c[0], d: detailOf(r) }, geometry: { type: 'Point', coordinates: [Number(r.lng), Number(r.lat)] } }; });
+  var sig = feats.map(function (f) { return f.properties.id + f.properties.pv + f.properties.dt + f.properties.s + f.properties.p; }).join(',');
+  if (sig !== MD.vsig) { MD.vsig = sig; m.getSource('md').setData({ type: 'FeatureCollection', features: feats }); }
+  if (MD.fit && feats.length) {   // ซูมให้เห็นครบทุกหมุดที่กรองอยู่ (เฉพาะเมื่อเปลี่ยนตัวกรอง ไม่กระโดดทุกรอบซิงก์)
+    MD.fit = 0; var b = new maplibregl.LngLatBounds(); feats.forEach(function (f) { b.extend(f.geometry.coordinates); });
+    try { if (feats.length === 1) m.flyTo({ center: feats[0].geometry.coordinates, zoom: 13, duration: 600 }); else m.fitBounds(b, { padding: 60, maxZoom: 13, duration: 700 }); } catch (e) {}
+  }
+}
+// เติมจังหวัด/เขต-อำเภอ (เซิร์ฟเวอร์แปลงพิกัดให้ ≤4 หมุดต่อรอบ แล้วเรียกซ้ำจนครบ)
+function mdGeo() {
+  if (MD.geoBusy || !mdRows().some(function (p) { return !p.pv; })) return; MD.geoBusy = true;
   post({ act: 'geo' }).then(function (x) {
-    MP.geoBusy = false; if (!x || !x.ok) return; var ch = false;
+    MD.geoBusy = false; if (!x || !x.ok) return; var ch = false;
     Object.keys(x.done || {}).forEach(function (id) { var p = pinById(id), v = x.done[id]; if (p && v) { p.pv = v[0]; p.dt = v[1]; ch = true; } });
-    if (MP.on && ch) mpDraw(); if (MP.on && (x.left > 0 || ch)) setTimeout(mpGeo, 400);
-  }).catch(function () { MP.geoBusy = false; });
+    if (ch && TAB === 'md') mdDraw(); if (TAB === 'md' && (x.left > 0 || ch)) setTimeout(mdGeo, 400);
+  }).catch(function () { MD.geoBusy = false; });
 }
-function mpOpen() { MP.on = true; MP.q = ''; MP.pv = ''; mpDraw(); $('mpm').classList.add('on'); mpGeo(); }
-function mpClose() { MP.on = false; $('mpm').classList.remove('on'); }
-document.addEventListener('DOMContentLoaded', function () {   // กล่อง #mpm อยู่หลังสคริปต์ → ผูกหลังโหลดหน้าเสร็จ
-  $('mpm').onclick = function (e) { if (e.target === $('mpm')) mpClose(); };
-});
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && MP.on) mpClose(); });
+(function () { var d0 = draw; draw = function () { d0.apply(this, arguments); if (TAB === 'md') { try { mdDraw(); mdGeo(); } catch (e) {} } }; })();
 </script>
-<div class="md" id="mpm"><div id="mpc" style="max-width:min(1180px,96vw)"></div></div>
 </body></html>
