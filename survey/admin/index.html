@@ -287,7 +287,7 @@ th{font-size:12px;letter-spacing:.2px}
 .mpt .dtr td{color:var(--sub);font-size:12.5px}.mpt .dtr td:first-child:before{content:"";display:inline-block;width:9px;height:1px;background:rgba(234,241,255,.3);margin-right:8px;vertical-align:middle}
 .mpt .bar{display:block;height:4px;margin-top:7px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}.mpt .bar u{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--bl),var(--cy))}
 .mpt tfoot td{background:#0D1938;color:var(--cy)}
-#mdb .mpt tfoot td,#mdb .mpt thead th{position:static}#mdb .mpt tbody td{padding-top:7px;padding-bottom:7px}.mpb th small{display:block;font-weight:500;color:var(--sub);opacity:.8;font-size:10.5px;margin-top:1px}.mpb td{vertical-align:middle!important}.mpb td.bn{white-space:nowrap;min-width:132px}.mpb td.bn .bar{margin-top:6px}.mpb td i{font-style:normal;color:var(--sub);font-size:11.5px}.mpt.mpb td b{display:inline;font-weight:700;color:var(--ink)}.mpb td.z{color:rgba(234,241,255,.25)}.mpb .num{padding-left:4px;padding-right:4px}.mpt .pend{color:var(--sub);font-style:italic;font-weight:500}
+#mdb .mpt tfoot td,#mdb .mpt thead th{position:static}#mdb .mpt tbody td{padding-top:7px;padding-bottom:7px}.mpb th small{display:block;font-weight:500;color:var(--sub);opacity:.8;font-size:10.5px;margin-top:1px}.mpb td{vertical-align:middle!important}.mpb td.bn{white-space:nowrap;width:1%;min-width:0}.mpb th:first-child{width:1%}.mpb td.bn .bar{min-width:84px}.mpb td.bn .bar{margin-top:6px}.mpb td i{font-style:normal;color:var(--sub);font-size:11.5px}.mpt.mpb td b{display:inline;font-weight:700;color:var(--ink)}.mpb td.z{color:rgba(234,241,255,.25)}.mpb .num{padding-left:4px;padding-right:4px}.mpt .pend{color:var(--sub);font-style:italic;font-weight:500}
 .mpt{width:100%;border-collapse:collapse;font-size:13px}.mpt th{position:sticky;top:0;background:#0B1530;text-align:left;color:var(--sub);font-weight:600;font-size:11.5px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}.mpt td{padding:9px 10px;border-bottom:1px solid rgba(234,241,255,.07);vertical-align:top}
 .mpt tbody tr{cursor:pointer}.mpt tbody tr:hover{background:rgba(53,208,255,.07)}.mpt td b{display:block;font-weight:600}.mpt td span{color:var(--sub);font-size:12px}.mpt td img{width:20px;height:20px;border-radius:6px;background:#fff;vertical-align:middle;margin-right:6px;object-fit:cover}
 .mph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.mph h2{margin:0;font-size:17px}.mph .x{margin-left:auto;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);cursor:pointer;font-size:16px}
@@ -363,7 +363,7 @@ th{font-size:12px;letter-spacing:.2px}
 <div class="md" id="md"><div id="mdc"></div></div><div class="cf" id="cf"><div class="cfc"><b id="cft">Delete this pin?</b><p id="cfp"></p><div><button type="button" class="bt" id="cfn">Cancel</button><button type="button" class="bt dg2" id="cfy">Delete</button></div></div></div><div class="zm" id="zm"><img alt=""><button type="button" class="zx" id="zx" aria-label="Close">&#10005;</button><button type="button" class="zn zp" id="zp" aria-label="Previous">&#8249;</button><button type="button" class="zn zq" id="zq" aria-label="Next">&#8250;</button><span class="zc" id="zc"></span></div>
 <script>
 // [r229] บังคับเวอร์ชันปัจจุบันเสมอ: ตรวจรหัสเวอร์ชัน (v.json) ทุกครั้งที่เปิดหน้า · ทุก 60 วิ · และทุกครั้งที่กลับมาเปิดแอป → ไม่ตรง = รีเฟรชเป็นเวอร์ชันใหม่ทันที (กำลังส่งข้อมูลอยู่จะรอให้เสร็จก่อน ไม่ทำข้อมูลหาย)
-var BUILD = 'b20261218170117', BCK = 0;
+var BUILD = 'b20261218170558', BCK = 0;
 function vChk() {
   if (BUILD.indexOf('__') === 0 || BCK) return; BCK = 1;
   fetch('../v.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
@@ -1248,15 +1248,15 @@ function mdDraw() {
   // ตารางแบรนด์ (ตามตัวกรองจังหวัด)
   var th = function (a, num) { return '<th' + (num ? ' class="num"' : '') + '>' + L(a) + '</th>'; };
   // [r251] ตารางแบรนด์: ประเภทจุดติดตั้งเป็นคอลัมน์ (จุด / จอ) · POS แสดงเป็นจอ
-  var TY = PTS.slice(), cell = function (ty, k) { var c = ty[k]; if (!c || (!c.p && !c.s)) return '<td class="num z">–</td>'; return '<td class="num">' + (k === 'POS' ? c.s : '<b>' + c.p + '</b><i>/' + c.s + '</i>') + '</td>'; };
-  var bh = '<table class="mpt mpb"><thead><tr>' + th('Brand') + th('Branches', 1) + th('Screens', 1) + TY.map(function (k) { return '<th class="num">' + esc(L(PTE[k] || k)) + (k === 'POS' ? '<small>' + L('scr') + '</small>' : '<small>' + L('pt') + ' / ' + L('scr') + '</small>') + '</th>'; }).join('') + '</tr></thead><tbody>';
+  var TY = PTS.slice(), cell = function (ty, k) { var c = ty[k]; if (!c || (!c.p && !c.s)) return '<td class="num z">–</td>'; return '<td class="num">' + (k === 'POS' ? c.s : '<b>' + c.s + '</b><i>/' + c.p + '</i>') + '</td>'; };
+  var bh = '<table class="mpt mpb"><thead><tr>' + th('Brand') + th('Branches', 1) + th('Screens', 1) + TY.map(function (k) { return '<th class="num">' + esc(L(PTE[k] || k)) + (k === 'POS' ? '<small>' + L('scr') + '</small>' : '<small>' + L('scr') + ' / ' + L('pt') + '</small>') + '</th>'; }).join('') + '</tr></thead><tbody>';
   var bl = Object.keys(BN).map(function (k) { return { k: k, rows: rP.filter(function (r) { return r.k === k; }) }; }).sort(function (a, b) { return b.rows.length - a.rows.length; }), bmax = bl.length ? bl[0].rows.length : 0;
   bl.forEach(function (o) {
     var m = mdSum(o.rows), ty = mdTypes(o.rows);
     bh += '<tr data-k="' + o.k + '"' + (MD.k[o.k] ? ' class="on"' : '') + '><td class="bn">' + mdLogo(o.k) + esc(BN[o.k]) + (bmax ? '<i class="bar"><u style="width:' + Math.round(o.rows.length / bmax * 100) + '%"></u></i>' : '') + '</td><td class="num">' + m.n + '</td><td class="num">' + m.s + '</td>' + TY.map(function (k) { return cell(ty, k); }).join('') + '</tr>';
   });
   var mp = mdSum(rP), mt = mdTypes(rP);
-  bh += '</tbody><tfoot><tr><td>' + L('Total') + '</td><td class="num">' + mp.n + '</td><td class="num">' + mp.s + '</td>' + TY.map(function (k) { var c = mt[k]; return '<td class="num">' + (c ? (k === 'POS' ? c.s : c.p + '<i>/' + c.s + '</i>') : '–') + '</td>'; }).join('') + '</tr></tfoot></table>';
+  bh += '</tbody><tfoot><tr><td>' + L('Total') + '</td><td class="num">' + mp.n + '</td><td class="num">' + mp.s + '</td>' + TY.map(function (k) { var c = mt[k]; return '<td class="num">' + (c ? (k === 'POS' ? c.s : c.s + '<i>/' + c.p + '</i>') : '–') + '</td>'; }).join('') + '</tr></tfoot></table>';
   $('mdb').innerHTML = bh;
   // ตารางจังหวัด > เขต/อำเภอ (ตามตัวกรองแบรนด์)
   var pg = {}; rB.forEach(function (r) { var pv = r.pv || ''; (pg[pv] = pg[pv] || []).push(r); });
