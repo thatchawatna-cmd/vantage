@@ -320,7 +320,7 @@ function geoName_(lat, lng) {
   if (!pv && bkk) pv = 'กรุงเทพมหานคร'; if (!pv) return null;
   var c = [a.suburb, a.city_district, a.district, a.county], re = bkk ? /^เขต/ : /^อำเภอ/, dt = '', i;
   for (i = 0; i < c.length; i++) if (c[i] && re.test(c[i])) { dt = c[i]; break; }
-  if (!dt) dt = String(a.county || a.city_district || a.suburb || '').trim();
+  // [r249] เขต/อำเภอเท่านั้น · ไม่ใช้ตำบล/แขวง/อบต. มาแทน (ไม่เจอ = เว้นว่าง ไม่เดา)
   return { pv: pv.slice(0, 60), dt: dt.slice(0, 60) };
 }
 // [r248] ตัวสำรอง: BigDataCloud (ฟรี ไม่ใช้คีย์) เมื่อ OSM ตอบไม่ได้ · ได้จังหวัดครบทุกพิกัดในไทย
@@ -337,12 +337,14 @@ function geo_(p) {
   var it = DriveApp.getFolderById(prop_('FOLDER_ID')).getFilesByName(FILE); if (!it.hasNext()) return { ok: true, done: {}, left: 0 };
   var db = JSON.parse(it.next().getBlob().getDataAsString('UTF-8')), pins = db.pins || [], now = Date.now(), known = {}, done = {}, n = 0, left = 0, fail = {};
   var key = function (x) { return Number(x.lat).toFixed(4) + ',' + Number(x.lng).toFixed(4); };
-  pins.forEach(function (x) { if (x.pv) known[key(x)] = [x.pv, x.dt || '']; });
-  pins.filter(function (x) { return x.media === true && !x.test && !x.pv && x.lat != null && x.lng != null && !(x.gz && now - x.gz < 300000); }).forEach(function (x) {
+  var okDt = function (d) { return !d || /^(เขต|อำเภอ)/.test(d); };   // [r249] ค่าเดิมที่เป็นตำบล/อบต. ถือว่าผิด → เติมใหม่
+  pins.forEach(function (x) { if (x.pv && okDt(x.dt)) known[key(x)] = [x.pv, x.dt || '']; });
+  pins.filter(function (x) { return x.media === true && !x.test && (!x.pv || !okDt(x.dt)) && x.lat != null && x.lng != null && !(x.gz && now - x.gz < 300000); }).forEach(function (x) {
     var k = key(x); if (known[k]) { done[x.id] = known[k]; return; }
     if (n >= 4) { left++; return; }
     if (n > 0) Utilities.sleep(1100); n++;
     var g = null; try { g = geoName_(x.lat, x.lng); } catch (e) {} if (!g) { try { g = geoBdc_(x.lat, x.lng); } catch (e) {} }
+    if (g && !g.dt) { try { var g2 = geoBdc_(x.lat, x.lng); if (g2 && g2.dt) g.dt = g2.dt; } catch (e) {} }   // [r249] OSM ไม่มีเขต/อำเภอ → ถามแหล่งที่ 2
     if (g) { known[k] = [g.pv, g.dt]; done[x.id] = known[k]; } else fail[x.id] = 1;
   });
   if (Object.keys(done).length || Object.keys(fail).length) {

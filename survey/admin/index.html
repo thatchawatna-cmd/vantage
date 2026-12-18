@@ -363,7 +363,7 @@ th{font-size:12px;letter-spacing:.2px}
 <div class="md" id="md"><div id="mdc"></div></div><div class="cf" id="cf"><div class="cfc"><b id="cft">Delete this pin?</b><p id="cfp"></p><div><button type="button" class="bt" id="cfn">Cancel</button><button type="button" class="bt dg2" id="cfy">Delete</button></div></div></div><div class="zm" id="zm"><img alt=""><button type="button" class="zx" id="zx" aria-label="Close">&#10005;</button><button type="button" class="zn zp" id="zp" aria-label="Previous">&#8249;</button><button type="button" class="zn zq" id="zq" aria-label="Next">&#8250;</button><span class="zc" id="zc"></span></div>
 <script>
 // [r229] บังคับเวอร์ชันปัจจุบันเสมอ: ตรวจรหัสเวอร์ชัน (v.json) ทุกครั้งที่เปิดหน้า · ทุก 60 วิ · และทุกครั้งที่กลับมาเปิดแอป → ไม่ตรง = รีเฟรชเป็นเวอร์ชันใหม่ทันที (กำลังส่งข้อมูลอยู่จะรอให้เสร็จก่อน ไม่ทำข้อมูลหาย)
-var BUILD = 'b20261218132404', BCK = 0;
+var BUILD = 'b20261218134100', BCK = 0;
 function vChk() {
   if (BUILD.indexOf('__') === 0 || BCK) return; BCK = 1;
   fetch('../v.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
@@ -1218,8 +1218,9 @@ function mdRows() {
     var key = p.k + '|' + Number(p.lat).toFixed(4) + '|' + Number(p.lng).toFixed(4), o = g[key];
     if (!o) g[key] = { p: p, n: 1 }; else { o.n++; if (new Date(p.at) > new Date(o.p.at)) o.p = p; }
   });
-  return Object.keys(g).map(function (k) { var o = g[k]; o.p.n = o.n; return o.p; }).filter(function (p) { return p.media === true; });
+  return Object.keys(g).map(function (k) { var o = g[k]; o.p.n = o.n; if (mdBadDt(o.p.dt)) { o.p.dt = ''; o.p.bd = 1; } return o.p; }).filter(function (p) { return p.media === true; });
 }
+function mdBadDt(d) { return !!d && !/^(เขต|อำเภอ)/.test(d); }   // [r249] เขต/อำเภอเท่านั้น
 function mdCnt(r) { var p = 0, s = 0, o = 0; Object.keys(r.ptc || {}).forEach(function (k) { var c = r.ptc[k] || {}, sc = Number(c.s) || 0; s += sc; if (k === 'POS') o += sc; else p += Number(c.p) || 0; }); return { p: p, s: s, pos: o }; }   // [r247] จุดติดตั้งไม่นับ POS · POS นับเป็นจอแยกอีกคอลัมน์
 function mdSum(rows) { var n = rows.length, p = 0, s = 0, o = 0; rows.forEach(function (r) { var c = mdCnt(r); p += c.p; s += c.s; o += c.pos; }); return { n: n, p: p, s: s, pos: o }; }
 function mdTypes(rows) {   // รวมจุด/จอ แยกตามประเภทจุดติดตั้ง
@@ -1328,10 +1329,10 @@ function mdMapDraw(rows) {
 }
 // เติมจังหวัด/เขต-อำเภอ (เซิร์ฟเวอร์แปลงพิกัดให้ ≤4 หมุดต่อรอบ แล้วเรียกซ้ำจนครบ)
 function mdGeo() {
-  if (MD.geoBusy || !mdRows().some(function (p) { return !p.pv; })) return; MD.geoBusy = true;
+  if (MD.geoBusy || !mdRows().some(function (p) { return !p.pv || p.bd; })) return; MD.geoBusy = true;
   post({ act: 'geo' }).then(function (x) {
     MD.geoBusy = false; if (!x || !x.ok) return; var ch = false;
-    Object.keys(x.done || {}).forEach(function (id) { var p = pinById(id), v = x.done[id]; if (p && v) { p.pv = v[0]; p.dt = v[1]; ch = true; } });
+    Object.keys(x.done || {}).forEach(function (id) { var p = pinById(id), v = x.done[id]; if (p && v) { p.pv = v[0]; p.dt = mdBadDt(v[1]) ? '' : v[1]; p.bd = 0; ch = true; } });
     if (ch && TAB === 'md') mdDraw(); if (TAB === 'md' && (x.left > 0 || ch)) setTimeout(mdGeo, 400); else if (TAB === 'md') mdGeoWeb();
   }).catch(function () { MD.geoBusy = false; mdGeoWeb(); });
 }
@@ -1339,12 +1340,12 @@ function mdGeo() {
 var GW = { busy: false, c: (function () { try { return JSON.parse(localStorage.getItem('vgeo') || '{}'); } catch (e) { return {}; } })(), bad: {} };
 function mdGeoWeb() {
   if (GW.busy) return; var key = function (p) { return Number(p.lat).toFixed(4) + ',' + Number(p.lng).toFixed(4); }, ch = false;
-  var todo = mdRows().filter(function (p) { if (p.pv) return false; var v = GW.c[key(p)]; if (v) { p.pv = v[0]; p.dt = v[1]; ch = true; return false; } return !GW.bad[key(p)]; });
+  var todo = mdRows().filter(function (p) { if (p.pv && !p.bd) return false; var v = GW.c[key(p)]; if (v) { p.pv = v[0]; p.dt = v[1]; p.bd = 0; ch = true; return false; } return !GW.bad[key(p)]; });
   if (ch && TAB === 'md') mdDraw(); if (!todo.length) return; GW.busy = true; var p = todo[0], k = key(p);
   fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=th&latitude=' + encodeURIComponent(p.lat) + '&longitude=' + encodeURIComponent(p.lng)).then(function (r) { return r.json(); }).then(function (j) {
     var pv = String(j.principalSubdivision || '').replace(/^จังหวัด/, '').trim(), dt = '';
     ((j.localityInfo && j.localityInfo.administrative) || []).forEach(function (a) { if (!dt && /^(เขต|อำเภอ)/.test(a.name || '')) dt = a.name; });
-    if (!pv) throw 0; GW.c[k] = [pv, dt]; try { localStorage.setItem('vgeo', JSON.stringify(GW.c)); } catch (e) {} p.pv = pv; p.dt = dt;
+    if (!pv) throw 0; GW.c[k] = [pv, dt]; try { localStorage.setItem('vgeo', JSON.stringify(GW.c)); } catch (e) {} p.pv = pv; p.dt = dt; p.bd = 0;
   }).catch(function () { GW.bad[k] = 1; setTimeout(function () { delete GW.bad[k]; }, 120000); }).then(function () { GW.busy = false; if (TAB === 'md') { mdDraw(); setTimeout(mdGeoWeb, 300); } });
 }
 (function () { var d0 = draw; draw = function () { d0.apply(this, arguments); if (TAB === 'md') { try { mdDraw(); mdGeo(); } catch (e) {} } }; })();
