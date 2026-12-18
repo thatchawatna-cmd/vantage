@@ -323,17 +323,26 @@ function geoName_(lat, lng) {
   if (!dt) dt = String(a.county || a.city_district || a.suburb || '').trim();
   return { pv: pv.slice(0, 60), dt: dt.slice(0, 60) };
 }
+// [r248] ตัวสำรอง: BigDataCloud (ฟรี ไม่ใช้คีย์) เมื่อ OSM ตอบไม่ได้ · ได้จังหวัดครบทุกพิกัดในไทย
+function geoBdc_(lat, lng) {
+  var r = UrlFetchApp.fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=th&latitude=' + encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lng), { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) return null;
+  var j = JSON.parse(r.getContentText()), pv = String(j.principalSubdivision || '').replace(/^จังหวัด/, '').trim(), dt = '';
+  if (!pv) return null;
+  ((j.localityInfo && j.localityInfo.administrative) || []).forEach(function (a) { if (!dt && /^(เขต|อำเภอ)/.test(a.name || '')) dt = a.name; });
+  return { pv: pv.slice(0, 60), dt: dt.slice(0, 60) };
+}
 function geo_(p) {
   adminChk_(p);
   var it = DriveApp.getFolderById(prop_('FOLDER_ID')).getFilesByName(FILE); if (!it.hasNext()) return { ok: true, done: {}, left: 0 };
   var db = JSON.parse(it.next().getBlob().getDataAsString('UTF-8')), pins = db.pins || [], now = Date.now(), known = {}, done = {}, n = 0, left = 0, fail = {};
   var key = function (x) { return Number(x.lat).toFixed(4) + ',' + Number(x.lng).toFixed(4); };
   pins.forEach(function (x) { if (x.pv) known[key(x)] = [x.pv, x.dt || '']; });
-  pins.filter(function (x) { return x.media === true && !x.test && !x.pv && x.lat != null && x.lng != null && !(x.gz && now - x.gz < 3600000); }).forEach(function (x) {
+  pins.filter(function (x) { return x.media === true && !x.test && !x.pv && x.lat != null && x.lng != null && !(x.gz && now - x.gz < 300000); }).forEach(function (x) {
     var k = key(x); if (known[k]) { done[x.id] = known[k]; return; }
     if (n >= 4) { left++; return; }
     if (n > 0) Utilities.sleep(1100); n++;
-    var g = null; try { g = geoName_(x.lat, x.lng); } catch (e) {}
+    var g = null; try { g = geoName_(x.lat, x.lng); } catch (e) {} if (!g) { try { g = geoBdc_(x.lat, x.lng); } catch (e) {} }
     if (g) { known[k] = [g.pv, g.dt]; done[x.id] = known[k]; } else fail[x.id] = 1;
   });
   if (Object.keys(done).length || Object.keys(fail).length) {
