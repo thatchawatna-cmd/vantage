@@ -219,7 +219,47 @@ body.hasmap header{padding-right:84px}
 
 <script>
 // [r229] บังคับเวอร์ชันปัจจุบันเสมอ: ตรวจรหัสเวอร์ชัน (v.json) ทุกครั้งที่เปิดหน้า · ทุก 60 วิ · และทุกครั้งที่กลับมาเปิดแอป → ไม่ตรง = รีเฟรชเป็นเวอร์ชันใหม่ทันที (กำลังส่งข้อมูลอยู่จะรอให้เสร็จก่อน ไม่ทำข้อมูลหาย)
-var BUILD = 'b20261222153020', BCK = 0;
+var BUILD = 'b20261222153828', BCK = 0;
+// [r270] ใช้เวอร์ชันล่าสุดเท่านั้น: เจอเวอร์ชันใหม่ = รีเฟรชทันที แม้กรอกค้างอยู่ (เก็บร่างข้อมูล+รูปไว้ในเครื่องชั่วคราวแล้วเติมคืน) · รอเฉพาะตอนกำลังส่ง/หน้าส่งสำเร็จ
+var VGO = 0;
+function idb(mode, fn) {
+  return new Promise(function (res, rej) {
+    var q = indexedDB.open('vsv', 1);
+    q.onupgradeneeded = function () { q.result.createObjectStore('d'); };
+    q.onerror = function () { rej(q.error); };
+    q.onsuccess = function () { var db = q.result, tx = db.transaction('d', mode), r = fn(tx.objectStore('d')); tx.oncomplete = function () { db.close(); res(r && r.result); }; tx.onerror = tx.onabort = function () { db.close(); rej(tx.error); }; };
+  });
+}
+function verGo(go) {
+  if (VGO) return; VGO = 1;
+  var t = setInterval(step, 3000); step();
+  function step() {
+    var st = 'free'; try { if (S.busy || document.getElementById('dn').style.display === 'block' || (S.pm || []).some(function (m) { return m.st === 'up'; })) st = 'wait'; else if (S.media !== null || S.photos.length || document.getElementById('nm').value) st = 'draft'; } catch (e) {}
+    if (st === 'wait') return;
+    clearInterval(t);
+    if (st === 'free') { go(); return; }
+    var d = { t: Date.now(), k: S.k, nm: $('nm').value, nt: $('nt').value, po: $('po').value, media: S.media, mt: S.mt, pts: S.pts, cnt: S.cnt, spk: S.spk, cid: S.cid, lat: S.lat, lng: S.lng, acc: S.acc, posAt: S.posAt, photos: S.photos, fids: S.pm.map(function (m) { return m.fid || ''; }) };
+    idb('readwrite', function (s) { s.put(d, 'draft'); }).then(go).catch(function () { if (!S.photos.length) { go(); return; } VGO = 0; });   // เก็บร่างไม่ได้และมีรูป = ไม่รีเฟรช (เซิร์ฟเวอร์จะกันตอนส่ง)
+  }
+}
+function draftBack() {
+  var d;
+  idb('readwrite', function (s) { var r = s.get('draft'); r.onsuccess = function () { d = r.result; s.delete('draft'); }; }).then(function () {
+    if (!d || Date.now() - d.t > 600000) return;
+    var i = V.brands.map(function (b) { return b.k; }).indexOf(d.k); if (i >= 0) $('br').children[i].click();
+    $('nm').value = d.nm || ''; $('nt').value = d.nt || '';
+    if (d.media !== null) $('mc').querySelector('[data-m="' + (d.media ? 1 : 0) + '"]').click();
+    if (d.mt && d.mt[0]) $('mt').querySelector('[data-t="' + d.mt[0] + '"]').click();
+    S.pts = d.pts || []; S.cnt = d.cnt || {}; ptDraw(); $('pt').textContent = S.pts.length ? S.pts.join(' · ') : 'เลือกจุดติดตั้ง'; $('po').value = d.po || ''; $('po').hidden = S.pts.indexOf('อื่นๆ') < 0; cntDraw();
+    S.spk = d.spk || 0; $('spk').value = S.spk || '';
+    S.cid = d.cid || S.cid;
+    if (d.lat != null && S.lat == null) { setPos(d.lat, d.lng, d.acc, 'ตำแหน่งที่กดไว้'); S.posAt = d.posAt; }
+    S.photos = d.photos || []; S.pm = S.photos.map(function (x, n) { var f = (d.fids || [])[n] || ''; return { fid: f, st: f ? 'ok' : 'err', cid: S.cid, p: Promise.resolve() }; });
+    draw();
+    var bn = document.createElement('div'); bn.id = 'vbn'; bn.textContent = '✓ อัปเดตเป็นเวอร์ชันล่าสุดแล้ว — ข้อมูลที่กรอกยังอยู่'; bn.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99999;padding:10px 12px;border-radius:12px;background:#0A63E8;color:#fff;font:600 13px Anuphan,sans-serif;text-align:center';
+    document.body.appendChild(bn); setTimeout(function () { bn.remove(); }, 5000);
+  }).catch(function () {});
+}
 function vChk() {
   if (BUILD.indexOf('__') === 0 || BCK) return; BCK = 1;
   fetch('v.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
@@ -227,10 +267,7 @@ function vChk() {
     var n = 0; try { n = Number(sessionStorage.getItem('vsv_rl') || 0); } catch (e) {}
     if (n >= 3) return;   // กันรีเฟรชวนลูปถ้าแคชเครือข่ายยังเป็นของเก่า
     var go = function () { try { sessionStorage.setItem('vsv_rl', String(n + 1)); } catch (e) {} location.replace(location.pathname + '?v=' + j.b + location.hash); };
-    var busy = function () { try { return S.busy || (S.photos && S.photos.length > 0); } catch (e) { return false; } };
-    if (!busy()) { go(); return; }
-    var bn = document.getElementById('vbn'); if (!bn) { bn = document.createElement('div'); bn.id = 'vbn'; bn.textContent = 'มีเวอร์ชันใหม่ — จะอัปเดตให้อัตโนมัติหลังส่งเสร็จ (แตะเพื่ออัปเดตตอนนี้)'; bn.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99999;padding:10px 12px;border-radius:12px;background:#0A63E8;color:#fff;font:600 13px Anuphan,sans-serif;text-align:center'; bn.onclick = go; document.body.appendChild(bn); }
-    var t = setInterval(function () { if (!busy()) { clearInterval(t); go(); } }, 3000);
+    verGo(go);
   }).catch(function () { BCK = 0; });
 }
 try { if (location.search.indexOf('v=') < 0) sessionStorage.removeItem('vsv_rl'); } catch (e) {}
@@ -778,12 +815,13 @@ $('go').onclick = function () {
   Promise.all(S.pm.map(function (m) { return m.p; })).then(function () {
     $('st').textContent = 'กำลังส่ง…';
     var ids = [], fb = []; S.photos.forEach(function (d, i) { var m = S.pm[i]; if (m && m.fid) ids.push(m.fid); else fb.push(d); });
-    return fetch(CFG.API, { method: 'POST', body: JSON.stringify({ vn: VN, dk: IS_DESK ? 1 : 0, sess: S.sess, token: S.sess ? '' : S.tok, cid: S.cid, k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, team: S.team, posAge: Math.round((Date.now() - S.posAt) / 1000), name: $('nm').value, media: S.media, pts: S.media && !isRadio() ? S.pts : [], mt: S.media ? S.mt : [], cnt: S.media && !isRadio() ? S.cnt : {}, spk: S.media ? S.spk : 0, ptother: !isRadio() && S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: $('nt').value, photos: fb, phids: ids }) });
+    return fetch(CFG.API, { method: 'POST', body: JSON.stringify({ vn: VN, bv: BUILD, dk: IS_DESK ? 1 : 0, sess: S.sess, token: S.sess ? '' : S.tok, cid: S.cid, k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, team: S.team, posAge: Math.round((Date.now() - S.posAt) / 1000), name: $('nm').value, media: S.media, pts: S.media && !isRadio() ? S.pts : [], mt: S.media ? S.mt : [], cnt: S.media && !isRadio() ? S.cnt : {}, spk: S.media ? S.spk : 0, ptother: !isRadio() && S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: $('nt').value, photos: fb, phids: ids }) });
   })
     .then(function (r) { return r.json(); }).then(function (r) {
       if (!r || !r.ok) {
         var m = String(r && r.error || 'ไม่ทราบสาเหตุ');
         if (/^AUTH:/.test(m)) { S.tok = ''; S.sess = ''; lsSet('vsv_sess', ''); document.body.classList.add('out'); $('gbtn').style.display = ''; $('alt').style.display = ''; $('who').className = 'm er'; $('who').textContent = m.replace(/^AUTH:\s*/, ''); initG(); }
+        if (/^VER:/.test(m)) { fail('มีเวอร์ชันใหม่ — กำลังอัปเดต ข้อมูลยังอยู่ แล้วกดส่งอีกครั้ง'); BCK = 0; vChk(); return; }
         return fail('ส่งไม่สำเร็จ: ' + m.replace(/^AUTH:\s*/, '') + ' — ข้อมูลยังอยู่');
       }
       if (r.sess) { S.sess = r.sess; lsSet('vsv_sess', r.sess); }
@@ -801,6 +839,7 @@ $('go').onclick = function () {
 $('tmb').onclick = function () { var o = $('tml').hidden; $('tml').hidden = !o; $('tmb').setAttribute('aria-expanded', o ? 'true' : 'false'); };
 $('pb').onclick = function () { var o = $('pl').hidden; $('pl').hidden = !o; $('pb').setAttribute('aria-expanded', o ? 'true' : 'false'); };
 ptDraw();
+setTimeout(draftBack, 0);   // [r270]
 $('und').onclick = function () {
   if (!S.last) return;
   if ($('und').getAttribute('data-c') !== '1') { $('und').setAttribute('data-c', '1'); $('und').textContent = 'ยืนยัน: ยกเลิกหมุดนี้เลย'; setTimeout(function () { $('und').removeAttribute('data-c'); if (S.last) $('und').textContent = 'ส่งผิด? ยกเลิกหมุดนี้'; }, 6000); return; }

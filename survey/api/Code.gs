@@ -79,6 +79,18 @@ function locGuard_(p) {
   if (lcOk_(me) || lcnOk_(me, p.vn)) return;   // [r230] ผ่านถ้าเคยยืนยันตำแหน่ง (6 ชม.) หรือกดการ์ด 2 ในรอบเปิดหน้านี้ · หน้าเก่าไม่โดนบล็อก
   throw new Error('LOC: ต้องกดเชื่อมต่อตำแหน่งก่อนใช้งาน — รีเฟรชหน้านี้แล้วกด “อนุญาตและเชื่อมต่อตำแหน่ง” (ทุกบัญชี รวม Super Admin)');
 }
+// [r270] รับหมุดจากหน้าเวอร์ชันล่าสุดเท่านั้น · เทียบ bv ของหน้ากับ v.json บนเว็บ (แคช 60 วิ) · อ่าน v.json ไม่ได้ = ไม่บล็อกงานหน้างาน
+// หน้าเก่าที่ยังไม่ส่ง bv: ผ่อนผันถึง 23 ธ.ค. 69 00:00 (กันข้อมูลที่กรอกค้างวันติดตั้งกติกาหาย)
+function verGate_(bv) {
+  var C = CacheService.getScriptCache(), cur = C.get('sv_b');
+  if (!cur) {
+    cur = '';
+    try { var r = UrlFetchApp.fetch('https://thatchawatna-cmd.github.io/vantage/survey/v.json?t=' + Date.now(), { muteHttpExceptions: true }); if (r.getResponseCode() === 200) cur = String(JSON.parse(r.getContentText()).b || ''); } catch (e) {}
+    if (cur) C.put('sv_b', cur, 60);
+  }
+  if (!cur || (!bv && Date.now() < Date.parse('2026-12-23T00:00:00+07:00'))) return;
+  if (String(bv || '') < cur) throw new Error('VER: หน้านี้เป็นเวอร์ชันเก่า — ปิดหน้าแล้วเปิดใหม่ จากนั้นส่งอีกครั้ง');
+}
 function doPost(e) {
   try {
     var p = JSON.parse((e && e.postData && e.postData.contents) || '{}');
@@ -104,6 +116,7 @@ function doPost(e) {
     if (p.act === 'upphoto') return out_(upPhoto_(p));
     if (p.act === 'delphoto') return out_(delPhoto_(p));
     if (p.act === 'undo') return out_(undo_(p));
+    verGate_(p.bv);
     return out_(submit_(p));
   } catch (err) { return out_({ ok: false, error: String(err && err.message || err).replace(/^Error: /, '') }); }
 }
