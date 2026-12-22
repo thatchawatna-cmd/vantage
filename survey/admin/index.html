@@ -388,7 +388,7 @@ th{font-size:12px;letter-spacing:.2px}
 <div class="md" id="md"><div id="mdc"></div></div><div class="cf" id="cf"><div class="cfc"><b id="cft">Delete this pin?</b><p id="cfp"></p><div><button type="button" class="bt" id="cfn">Cancel</button><button type="button" class="bt dg2" id="cfy">Delete</button></div></div></div><div class="zm" id="zm"><img alt=""><button type="button" class="zx" id="zx" aria-label="Close">&#10005;</button><button type="button" class="zn zp" id="zp" aria-label="Previous">&#8249;</button><button type="button" class="zn zq" id="zq" aria-label="Next">&#8250;</button><span class="zc" id="zc"></span></div>
 <script>
 // [r229] บังคับเวอร์ชันปัจจุบันเสมอ: ตรวจรหัสเวอร์ชัน (v.json) ทุกครั้งที่เปิดหน้า · ทุก 60 วิ · และทุกครั้งที่กลับมาเปิดแอป → ไม่ตรง = รีเฟรชเป็นเวอร์ชันใหม่ทันที (กำลังส่งข้อมูลอยู่จะรอให้เสร็จก่อน ไม่ทำข้อมูลหาย)
-var BUILD = 'b20261222123516', BCK = 0;
+var BUILD = 'b20261222123819', BCK = 0;
 function vChk() {
   if (BUILD.indexOf('__') === 0 || BCK) return; BCK = 1;
   fetch('../v.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
@@ -422,7 +422,7 @@ var TH = {
   'Verified': 'ยืนยันแล้ว', 'New · approved': 'ใหม่ · อนุมัติแล้ว', 'New · rejected': 'ใหม่ · ไม่อนุมัติ', 'Test': 'ทดสอบ', 'Yes': 'มี', 'No': 'ไม่มี', 'Review': 'ตรวจ',
   'View': 'ดู', 'Edit': 'แก้ไข', 'Open in Maps': 'เปิดแผนที่', 'Refresh': 'รีเฟรช', 'Survey app': 'ไปหน้าสำรวจ',
   'Close': 'ปิด', 'Edit data': 'แก้ไขข้อมูล', 'Approve': 'อนุมัติ', 'Reject': 'ไม่อนุมัติ', 'Clear': 'ล้างผล', 'Note (optional)': 'หมายเหตุ (ไม่บังคับ)', 'Edit data submitted by the team': 'แก้ไขข้อมูลที่ทีมส่งมา',
-  'Branch name': 'ชื่อสาขา', 'Media in store': 'สื่อในร้าน', 'Media type (choose one)': 'ประเภทสื่อ (เลือก 1 อย่าง)', 'Install points · points and screens': 'จุดติดตั้ง · จำนวนจุดและจอ', 'Behind Cashier': 'หลัง Cashier', 'Other': 'อื่นๆ', 'screens only': 'เฉพาะจอ',
+  'Branch name': 'ชื่อสาขา', 'Media in store': 'สื่อในร้าน', 'Media type (choose one)': 'ประเภทสื่อ (เลือก 1 อย่าง)', 'Install points · points and screens': 'จุดติดตั้ง · จำนวนจุดและจอ', 'Behind Cashier': 'หลัง Cashier', 'Behind Cafe': 'หลัง Cafe', 'Other': 'อื่นๆ', 'screens only': 'เฉพาะจอ',
   'Other (specify)': 'อื่นๆ (ระบุ)', 'Remark': 'หมายเหตุ', 'Save changes': 'บันทึกการแก้ไข', 'Cancel': 'ยกเลิก', 'Loading…': 'กำลังโหลด…', 'No photos': 'ไม่มีรูป', 'Unnamed branch': 'ไม่ระบุสาขา',
   'Existing branch — counted automatically from the field visit. No approval needed.': 'สาขาเดิม — นับอัตโนมัติจากการเข้าตรวจหน้างาน ไม่ต้องอนุมัติ',
   'New branch — view only. Only the designated approver can approve or reject.': 'สาขาใหม่ — ดูได้อย่างเดียว เฉพาะผู้อนุมัติที่กำหนดเท่านั้นที่กดอนุมัติ/ไม่อนุมัติได้',
@@ -585,7 +585,7 @@ function fitPins() {
   if (rows.length > 10) { var hh = tw.querySelector('thead').offsetHeight, h10 = 0; for (var ri = 0; ri < 10; ri++) h10 += rows[ri].offsetHeight; tw.style.maxHeight = (hh + h10 + 2) + 'px'; }
 }
 // จำนวนจุด/จอรวมของหมุด (ไม่มีสื่อ = null) · จาก ptc: {จุดติดตั้ง:{p:จุด,s:จอ}}
-var PTS = ['Top Shelf', 'Over Vault', 'Open Type', 'หลัง Cashier', 'POS', 'อื่นๆ'], PTE = { 'หลัง Cashier': 'Behind Cashier', 'อื่นๆ': 'Other' };
+var PTS = ['Top Shelf', 'Over Vault', 'Open Type', 'หลัง Cashier', 'หลัง Cafe', 'POS', 'อื่นๆ'], PTE = { 'หลัง Cashier': 'Behind Cashier', 'หลัง Cafe': 'Behind Cafe', 'อื่นๆ': 'Other' };
 function remarkOf(p) { var n = p.note || '', i = n.indexOf(' · Remark: '); if (i >= 0) return n.slice(i + 11); if (/^(ไม่พบสื่อ|ประเภท:|จุดติดตั้ง:)/.test(n)) return ''; return n; }
 function detailOf(p) {
   var o = [];

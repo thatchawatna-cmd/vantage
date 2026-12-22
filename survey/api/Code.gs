@@ -294,9 +294,9 @@ function undo_(p) {
 
 // จุดติดตั้งที่เลือก (กรองเฉพาะค่าที่อนุญาต)
 function ptsOf_(p) {
-  var ok = ['Top Shelf', 'Over Vault', 'Open Type', 'หลัง Cashier', 'POS', 'อื่นๆ'];
+  var ok = ['Top Shelf', 'Over Vault', 'Open Type', 'หลัง Cashier', 'หลัง Cafe', 'POS', 'อื่นๆ'];
   if (p.media !== true || !Array.isArray(p.pts)) return [];
-  return p.pts.filter(function (x) { return ok.indexOf(x) >= 0; }).slice(0, 6);
+  return p.pts.filter(function (x) { return ok.indexOf(x) >= 0; }).slice(0, 7);
 }
 function ptcOf_(p) {
   var a = ptsOf_(p), c = (p && p.cnt) || {}, o = {};
