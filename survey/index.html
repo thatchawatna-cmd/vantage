@@ -193,6 +193,9 @@ body.hasmap header{padding-right:84px}
 <section class="c" id="mtc"><div class="h"><em id="e5a">5</em>ประเภทสื่อ <span>เลือก 1 อย่าง</span></div>
   <div class="mc" id="mt"><button type="button" data-t="Multimedia" aria-pressed="false">🖥️ Multimedia<small>ภาพและเสียง</small></button><button type="button" data-t="Radio" aria-pressed="false">🔊 Radio<small>เสียงอย่างเดียว</small></button></div></section>
 
+<section class="c" id="spc" style="display:none"><div class="h"><em id="e5s">5</em>จำนวนลำโพง <span>เฉพาะ Radio</span></div>
+  <div class="cr"><b>ลำโพงในร้าน</b><div class="one"><select id="spk" aria-label="จำนวนลำโพง"></select></div></div></section>
+
 <section class="c" id="ptc"><div class="h"><em id="e5">5</em>จุดติดตั้งที่พบ <span>เลือกได้หลายจุด</span></div>
   <button type="button" class="dd" id="pb" aria-expanded="false"><span id="pt">เลือกจุดติดตั้ง</span><i>▾</i></button>
   <div class="pl" id="pl" hidden></div>
@@ -216,7 +219,7 @@ body.hasmap header{padding-right:84px}
 
 <script>
 // [r229] บังคับเวอร์ชันปัจจุบันเสมอ: ตรวจรหัสเวอร์ชัน (v.json) ทุกครั้งที่เปิดหน้า · ทุก 60 วิ · และทุกครั้งที่กลับมาเปิดแอป → ไม่ตรง = รีเฟรชเป็นเวอร์ชันใหม่ทันที (กำลังส่งข้อมูลอยู่จะรอให้เสร็จก่อน ไม่ทำข้อมูลหาย)
-var BUILD = 'b20261222142321', BCK = 0;
+var BUILD = 'b20261222152643', BCK = 0;
 function vChk() {
   if (BUILD.indexOf('__') === 0 || BCK) return; BCK = 1;
   fetch('v.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
@@ -242,8 +245,10 @@ var BCOL = { cj: '#fddb01', lw: '#1c4f9c', td: '#ff1000', bc: '#e0007f', lg: '#3
 });
 var PTS = ['Top Shelf', 'Over Vault', 'Open Type', 'หลัง Cashier', 'หลัง Cafe', 'POS', 'อื่นๆ'];
 // ต้องกรอกจำนวนจุด/จอ ครบทุกจุดติดตั้งที่เลือก (POS ใช้จำนวนจอเท่านั้น เพราะจุด:จอ = 1:1)
+function isRadio() { return S.media === true && S.mt[0] === 'Radio'; }   // [r268] Radio = ลงจำนวนลำโพง ไม่ลงจุดติดตั้ง/จอ
 function ptsOk() {
   if (S.media !== true) return true;
+  if (isRadio()) return S.spk > 0;
   if (!S.pts.length) return false;
   return S.pts.every(function (n) { var c = S.cnt[n] || {}; return c.s && (n === 'POS' || c.p); });
 }
@@ -272,7 +277,7 @@ function ptDraw() {
   });
 }
 var $ = function (i) { return document.getElementById(i); };
-var S = { team: '', mt: [], posAt: 0, cnt: {}, pts: [], media: null, sess: '', tok: '', k: '', lat: null, lng: null, acc: 0, photos: [], pm: [], cid: null, busy: false, last: '' };
+var S = { spk: 0, team: '', mt: [], posAt: 0, cnt: {}, pts: [], media: null, sess: '', tok: '', k: '', lat: null, lng: null, acc: 0, photos: [], pm: [], cid: null, busy: false, last: '' };
 function newCid() { S.cid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 newCid();
 window.addEventListener('load', function () { $('nm').addEventListener('input', chk); });
@@ -321,12 +326,12 @@ function chk() {
   dupCheck();
   var a = !!S.k, b = S.lat != null, m = S.media !== null, nmOk = $('nm').value.trim().length > 0; $('e3').className = nmOk ? 'd' : '';
   var u = !!(S.tok || S.sess); $('e0').className = u ? 'd' : '';
-  $('e1').className = a ? 'd' : ''; $('e2').className = b ? 'd' : ''; $('e4').className = m ? 'd' : ''; $('ptc').style.display = S.media === true ? '' : 'none'; $('mtc').style.display = S.media === true ? '' : 'none'; $('e5a').className = S.mt.length ? 'd' : ''; $('e5').className = ptsOk() ? 'd' : ''; $('e6').className = S.photos.length >= 1 ? 'd' : ''; renum();
+  $('e1').className = a ? 'd' : ''; $('e2').className = b ? 'd' : ''; $('e4').className = m ? 'd' : ''; $('ptc').style.display = S.media === true && !isRadio() ? '' : 'none'; $('spc').style.display = isRadio() ? '' : 'none'; $('e5s').className = S.spk > 0 ? 'd' : ''; $('spk').className = isRadio() && !S.spk ? 'bad' : ''; $('mtc').style.display = S.media === true ? '' : 'none'; $('e5a').className = S.mt.length ? 'd' : ''; $('e5').className = ptsOk() ? 'd' : ''; $('e6').className = S.photos.length >= 1 ? 'd' : ''; renum();
   $('pg').style.width = ((u ? 15 : 0) + (a ? 20 : 0) + (b ? 20 : 0) + (nmOk ? 10 : 0) + (m ? 20 : 0) + (S.photos.length >= 1 ? 15 : 0)) + '%';
   var ready = !S.dup && u && a && b && nmOk && m && S.team && ptsOk() && (S.media !== true || S.mt.length > 0) && S.photos.length >= 1;
   $('go').disabled = S.busy || !ready;
   // บอกว่ายังขาดอะไร (แตะข้อความเพื่อเลื่อนไปช่องนั้น)
-  var st = $('st'), ms = [['เลือกทีม', !S.team, 'tmb'], ['แบรนด์ร้าน', !a, 'br'], ['ตำแหน่งร้าน', !b, 'gps'], ['ชื่อสาขา', !nmOk, 'nm'], ['สื่อในร้าน', !m, 'mc'], ['ประเภทสื่อ', S.media === true && !S.mt.length, 'mt'], ['จุดติดตั้ง', S.media === true && !ptsOk(), 'pb'], ['รูปถ่าย', S.photos.length < 1, 'fb']].filter(function (x) { return x[1]; });
+  var st = $('st'), ms = [['เลือกทีม', !S.team, 'tmb'], ['แบรนด์ร้าน', !a, 'br'], ['ตำแหน่งร้าน', !b, 'gps'], ['ชื่อสาขา', !nmOk, 'nm'], ['สื่อในร้าน', !m, 'mc'], ['ประเภทสื่อ', S.media === true && !S.mt.length, 'mt'], [isRadio() ? 'จำนวนลำโพง' : 'จุดติดตั้ง', S.media === true && !ptsOk(), isRadio() ? 'spk' : 'pb'], ['รูปถ่าย', S.photos.length < 1, 'fb']].filter(function (x) { return x[1]; });
   if (u && !S.busy && (!st.textContent || st.getAttribute('data-miss'))) {
     if (S.dup) { st.className = 'st miss'; st.style.color = ''; st.setAttribute('data-miss', 'dupm'); st.textContent = 'ส่งไม่ได้ — มีทีมเข้าสำรวจสาขานี้แล้ว ›'; }
     else if (ms.length) { st.className = 'st miss'; st.style.color = ''; st.setAttribute('data-miss', ms[0][2]); st.textContent = 'ยังขาด: ' + ms[0][0] + (ms.length > 1 ? ' และอีก ' + (ms.length - 1) + ' รายการ' : '') + ' ›'; }
@@ -773,7 +778,7 @@ $('go').onclick = function () {
   Promise.all(S.pm.map(function (m) { return m.p; })).then(function () {
     $('st').textContent = 'กำลังส่ง…';
     var ids = [], fb = []; S.photos.forEach(function (d, i) { var m = S.pm[i]; if (m && m.fid) ids.push(m.fid); else fb.push(d); });
-    return fetch(CFG.API, { method: 'POST', body: JSON.stringify({ vn: VN, dk: IS_DESK ? 1 : 0, sess: S.sess, token: S.sess ? '' : S.tok, cid: S.cid, k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, team: S.team, posAge: Math.round((Date.now() - S.posAt) / 1000), name: $('nm').value, media: S.media, pts: S.media ? S.pts : [], mt: S.media ? S.mt : [], cnt: S.media ? S.cnt : {}, ptother: S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: $('nt').value, photos: fb, phids: ids }) });
+    return fetch(CFG.API, { method: 'POST', body: JSON.stringify({ vn: VN, dk: IS_DESK ? 1 : 0, sess: S.sess, token: S.sess ? '' : S.tok, cid: S.cid, k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, team: S.team, posAge: Math.round((Date.now() - S.posAt) / 1000), name: $('nm').value, media: S.media, pts: S.media && !isRadio() ? S.pts : [], mt: S.media ? S.mt : [], cnt: S.media && !isRadio() ? S.cnt : {}, spk: isRadio() ? S.spk : 0, ptother: !isRadio() && S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: $('nt').value, photos: fb, phids: ids }) });
   })
     .then(function (r) { return r.json(); }).then(function (r) {
       if (!r || !r.ok) {
@@ -806,8 +811,9 @@ $('und').onclick = function () {
     S.last = ''; $('und').hidden = true; $('dm').textContent = 'ยกเลิกหมุดแล้ว — กด “ส่งหมุดต่อ” เพื่อส่งใหม่'; MP.t = 0; MP.d = null; try { localStorage.removeItem('vsv_mapd'); } catch (e) {}
   }).catch(function () { $('und').disabled = false; $('und').textContent = 'ส่งผิด? ยกเลิกหมุดนี้'; $('dm').textContent = 'ยกเลิกไม่สำเร็จ: เชื่อมต่อไม่ได้ ลองอีกครั้ง'; });
 };
+$('spk').innerHTML = opts(20, 'จำนวนลำโพง'); $('spk').onchange = function () { S.spk = Number(this.value) || 0; chk(); };
 $('again').onclick = function () {
-  S.mt = []; [].forEach.call($('mt').children, function (y) { y.className = ''; y.setAttribute('aria-pressed', 'false'); });
+  S.spk = 0; $('spk').value = ''; S.mt = []; [].forEach.call($('mt').children, function (y) { y.className = ''; y.setAttribute('aria-pressed', 'false'); });
   S.pts = []; S.cnt = {}; $('pc').innerHTML = ''; ptDraw(); $('pt').textContent = 'เลือกจุดติดตั้ง'; $('po').value = ''; $('po').hidden = true; $('pl').hidden = true;
   S.k = ''; S.media = null; S.photos = []; S.pm = []; S.last = ''; S.lat = S.lng = null; newCid(); draw();
   [].forEach.call($('mc').children, function (y) { y.className = ''; y.setAttribute('aria-pressed', 'false'); });

@@ -233,6 +233,7 @@ function submit_(p) {
       pts: ptsOf_(p),
       ptc: ptcOf_(p),
       mt: mtOf_(p),
+      spk: spkOf_(p),
       team: team,
       name: cleanName_(p.name, k).slice(0, 80), note: noteOf_(p),
       test: !!p.test, by: me.email, at: new Date().toISOString(), ph: fids, src: 'ext' });
@@ -292,8 +293,14 @@ function undo_(p) {
   } finally { lock.releaseLock(); }
 }
 
+// [r268] จำนวนลำโพง (เฉพาะประเภท Radio) · 0 = ไม่ได้ลง
+function spkOf_(p) {
+  return mtOf_(p)[0] === 'Radio' ? Math.max(0, Math.min(99, parseInt(p.spk, 10) || 0)) : 0;
+}
+
 // จุดติดตั้งที่เลือก (กรองเฉพาะค่าที่อนุญาต)
 function ptsOf_(p) {
+  if (spkOf_(p)) return [];   // [r268] Radio ที่ลงจำนวนลำโพง = ไม่มีจุดติดตั้ง/จอ
   var ok = ['Top Shelf', 'Over Vault', 'Open Type', 'หลัง Cashier', 'หลัง Cafe', 'POS', 'อื่นๆ'];
   if (p.media !== true || !Array.isArray(p.pts)) return [];
   return p.pts.filter(function (x) { return ok.indexOf(x) >= 0; }).slice(0, 7);
@@ -318,7 +325,7 @@ function ptsTxt_(p) {
 function noteOf_(p) {
   var rm = String(p.note || '').replace(/\s+/g, ' ').trim().slice(0, 400);
   var mt = mtOf_(p);
-  var h = p.media === false ? 'ไม่พบสื่อ' : [mt.length ? 'ประเภท: ' + mt.join(', ') : '', ptsTxt_(p).replace(/ · $/, '')].filter(Boolean).join(' · ');
+  var h = p.media === false ? 'ไม่พบสื่อ' : [mt.length ? 'ประเภท: ' + mt.join(', ') : '', ptsTxt_(p).replace(/ · $/, ''), spkOf_(p) ? 'ลำโพง ' + spkOf_(p) + ' ตัว' : ''].filter(Boolean).join(' · ');
   return h && rm ? h + ' · Remark: ' + rm : (h || rm);
 }
 
@@ -391,7 +398,7 @@ function admin_(p) {
   var db = it.hasNext() ? JSON.parse(it.next().getBlob().getDataAsString('UTF-8')) : { pins: [] };
   var pins = (db.pins || []).map(function (x) {
     return { id: x.id, k: x.k, lat: x.lat, lng: x.lng, acc: x.acc, media: x.media, pts: x.pts || [], ptc: x.ptc || {}, mt: x.mt || [],
-      name: x.name || '', note: x.note || '', test: !!x.test, by: x.by, at: x.at, team: x.team || '', nph: (x.ph || []).length, ph: x.ph || [], ed: x.ed || null, pv: x.pv || '', dt: x.dt || '', dz: x.dz || 0 };
+      spk: x.spk || 0, name: x.name || '', note: x.note || '', test: !!x.test, by: x.by, at: x.at, team: x.team || '', nph: (x.ph || []).length, ph: x.ph || [], ed: x.ed || null, pv: x.pv || '', dt: x.dt || '', dz: x.dz || 0 };
   });
   // [r185] nw (สาขาใหม่?) คำนวณครั้งเดียวต่อหมุดแล้วแคช 1 ชม. → ไม่ต้องอ่าน comp_base.json ก้อนใหญ่ทุกครั้งที่เปิดหน้า
   try {
@@ -637,13 +644,13 @@ function edit_(p) {
     if (!pin) throw new Error('ไม่พบหมุดนี้');
     if (BRANDS[k]) pin.k = k;
     if (TEAMS.indexOf(team) >= 0) pin.team = team;
-    var q = { media: p.media === false ? false : (p.media === true ? true : pin.media), mt: p.mt, pts: p.pts, cnt: p.cnt, ptother: p.ptother, note: p.note };
+    var q = { media: p.media === false ? false : (p.media === true ? true : pin.media), mt: p.mt, pts: p.pts, cnt: p.cnt, spk: p.spk === undefined ? pin.spk : p.spk, ptother: p.ptother, note: p.note };
     if (q.media === true && !mtOf_(q).length) throw new Error('เลือกประเภทสื่อ (Multimedia หรือ Radio) ก่อน');
-    pin.media = q.media; pin.pts = ptsOf_(q); pin.ptc = ptcOf_(q); pin.mt = mtOf_(q); pin.name = cleanName_(name, k); pin.note = noteOf_(q);
+    pin.media = q.media; pin.pts = ptsOf_(q); pin.ptc = ptcOf_(q); pin.mt = mtOf_(q); pin.spk = spkOf_(q); pin.name = cleanName_(name, k); pin.note = noteOf_(q);
     pin.ed = { by: me.email, at: new Date().toISOString() };
     var txt = JSON.stringify({ pins: pins, upd: new Date().toISOString() }); f.setContent(txt);
     try { var C = CacheService.getScriptCache(); C.remove('adm_nw'); } catch (e2) {}
-    return { ok: true, pin: { id: pin.id, k: pin.k, team: pin.team || '', media: pin.media, pts: pin.pts || [], ptc: pin.ptc || {}, mt: pin.mt || [], name: pin.name, note: pin.note || '', ed: pin.ed } };
+    return { ok: true, pin: { id: pin.id, k: pin.k, team: pin.team || '', media: pin.media, pts: pin.pts || [], ptc: pin.ptc || {}, mt: pin.mt || [], spk: pin.spk || 0, name: pin.name, note: pin.note || '', ed: pin.ed } };
   } finally { lock.releaseLock(); }
 }
 
