@@ -293,14 +293,14 @@ function undo_(p) {
   } finally { lock.releaseLock(); }
 }
 
-// [r268] จำนวนลำโพง (เฉพาะประเภท Radio) · 0 = ไม่ได้ลง
+// [r268/r269] จำนวนลำโพง (Radio และ Multimedia) · 0 = ไม่ได้ลง
 function spkOf_(p) {
-  return mtOf_(p)[0] === 'Radio' ? Math.max(0, Math.min(99, parseInt(p.spk, 10) || 0)) : 0;
+  return mtOf_(p).length ? Math.max(0, Math.min(99, parseInt(p.spk, 10) || 0)) : 0;
 }
 
 // จุดติดตั้งที่เลือก (กรองเฉพาะค่าที่อนุญาต)
 function ptsOf_(p) {
-  if (spkOf_(p)) return [];   // [r268] Radio ที่ลงจำนวนลำโพง = ไม่มีจุดติดตั้ง/จอ
+  if (mtOf_(p)[0] === 'Radio' && spkOf_(p)) return [];   // [r268] Radio ที่ลงจำนวนลำโพง = ไม่มีจุดติดตั้ง/จอ
   var ok = ['Top Shelf', 'Over Vault', 'Open Type', 'หลัง Cashier', 'หลัง Cafe', 'POS', 'อื่นๆ'];
   if (p.media !== true || !Array.isArray(p.pts)) return [];
   return p.pts.filter(function (x) { return ok.indexOf(x) >= 0; }).slice(0, 7);

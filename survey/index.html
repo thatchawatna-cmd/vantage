@@ -193,14 +193,14 @@ body.hasmap header{padding-right:84px}
 <section class="c" id="mtc"><div class="h"><em id="e5a">5</em>ประเภทสื่อ <span>เลือก 1 อย่าง</span></div>
   <div class="mc" id="mt"><button type="button" data-t="Multimedia" aria-pressed="false">🖥️ Multimedia<small>ภาพและเสียง</small></button><button type="button" data-t="Radio" aria-pressed="false">🔊 Radio<small>เสียงอย่างเดียว</small></button></div></section>
 
-<section class="c" id="spc" style="display:none"><div class="h"><em id="e5s">5</em>จำนวนลำโพง <span>เฉพาะ Radio</span></div>
-  <div class="cr"><b>ลำโพงในร้าน</b><div class="one"><select id="spk" aria-label="จำนวนลำโพง"></select></div></div></section>
-
 <section class="c" id="ptc"><div class="h"><em id="e5">5</em>จุดติดตั้งที่พบ <span>เลือกได้หลายจุด</span></div>
   <button type="button" class="dd" id="pb" aria-expanded="false"><span id="pt">เลือกจุดติดตั้ง</span><i>▾</i></button>
   <div class="pl" id="pl" hidden></div>
   <input type="text" id="po" maxlength="60" placeholder="ระบุจุดอื่นๆ" aria-label="จุดติดตั้งอื่นๆ" hidden>
   <div id="pc"></div></section>
+
+<section class="c" id="spc" style="display:none"><div class="h"><em id="e5s">5</em>จำนวนลำโพง <span id="sps">ต้องระบุ</span></div>
+  <div class="cr"><b>ลำโพงในร้าน</b><div class="one"><select id="spk" aria-label="จำนวนลำโพง"></select></div></div></section>
 
 <section class="c"><div class="h"><em id="e6">6</em>รูปถ่าย <span id="pcn">ขั้นต่ำ 1 รูป · สูงสุด 10</span></div>
   <input type="file" id="fi" accept="image/*" multiple hidden>
@@ -219,7 +219,7 @@ body.hasmap header{padding-right:84px}
 
 <script>
 // [r229] บังคับเวอร์ชันปัจจุบันเสมอ: ตรวจรหัสเวอร์ชัน (v.json) ทุกครั้งที่เปิดหน้า · ทุก 60 วิ · และทุกครั้งที่กลับมาเปิดแอป → ไม่ตรง = รีเฟรชเป็นเวอร์ชันใหม่ทันที (กำลังส่งข้อมูลอยู่จะรอให้เสร็จก่อน ไม่ทำข้อมูลหาย)
-var BUILD = 'b20261222152643', BCK = 0;
+var BUILD = 'b20261222153020', BCK = 0;
 function vChk() {
   if (BUILD.indexOf('__') === 0 || BCK) return; BCK = 1;
   fetch('v.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
@@ -245,7 +245,7 @@ var BCOL = { cj: '#fddb01', lw: '#1c4f9c', td: '#ff1000', bc: '#e0007f', lg: '#3
 });
 var PTS = ['Top Shelf', 'Over Vault', 'Open Type', 'หลัง Cashier', 'หลัง Cafe', 'POS', 'อื่นๆ'];
 // ต้องกรอกจำนวนจุด/จอ ครบทุกจุดติดตั้งที่เลือก (POS ใช้จำนวนจอเท่านั้น เพราะจุด:จอ = 1:1)
-function isRadio() { return S.media === true && S.mt[0] === 'Radio'; }   // [r268] Radio = ลงจำนวนลำโพง ไม่ลงจุดติดตั้ง/จอ
+function isRadio() { return S.media === true && S.mt[0] === 'Radio'; }   // [r268] Radio = ลงจำนวนลำโพงอย่างเดียว · [r269] Multimedia ลงลำโพงเพิ่มได้ (ไม่บังคับ)
 function ptsOk() {
   if (S.media !== true) return true;
   if (isRadio()) return S.spk > 0;
@@ -326,7 +326,7 @@ function chk() {
   dupCheck();
   var a = !!S.k, b = S.lat != null, m = S.media !== null, nmOk = $('nm').value.trim().length > 0; $('e3').className = nmOk ? 'd' : '';
   var u = !!(S.tok || S.sess); $('e0').className = u ? 'd' : '';
-  $('e1').className = a ? 'd' : ''; $('e2').className = b ? 'd' : ''; $('e4').className = m ? 'd' : ''; $('ptc').style.display = S.media === true && !isRadio() ? '' : 'none'; $('spc').style.display = isRadio() ? '' : 'none'; $('e5s').className = S.spk > 0 ? 'd' : ''; $('spk').className = isRadio() && !S.spk ? 'bad' : ''; $('mtc').style.display = S.media === true ? '' : 'none'; $('e5a').className = S.mt.length ? 'd' : ''; $('e5').className = ptsOk() ? 'd' : ''; $('e6').className = S.photos.length >= 1 ? 'd' : ''; renum();
+  $('e1').className = a ? 'd' : ''; $('e2').className = b ? 'd' : ''; $('e4').className = m ? 'd' : ''; $('ptc').style.display = S.media === true && !isRadio() ? '' : 'none'; $('spc').style.display = S.media === true && S.mt.length ? '' : 'none'; $('sps').textContent = isRadio() ? 'ต้องระบุ' : 'ไม่บังคับ'; $('spk').options[0].text = isRadio() ? 'จำนวนลำโพง' : 'ไม่มี / ไม่ระบุ'; $('e5s').className = S.spk > 0 ? 'd' : ''; $('spk').className = isRadio() && !S.spk ? 'bad' : ''; $('mtc').style.display = S.media === true ? '' : 'none'; $('e5a').className = S.mt.length ? 'd' : ''; $('e5').className = ptsOk() ? 'd' : ''; $('e6').className = S.photos.length >= 1 ? 'd' : ''; renum();
   $('pg').style.width = ((u ? 15 : 0) + (a ? 20 : 0) + (b ? 20 : 0) + (nmOk ? 10 : 0) + (m ? 20 : 0) + (S.photos.length >= 1 ? 15 : 0)) + '%';
   var ready = !S.dup && u && a && b && nmOk && m && S.team && ptsOk() && (S.media !== true || S.mt.length > 0) && S.photos.length >= 1;
   $('go').disabled = S.busy || !ready;
@@ -778,7 +778,7 @@ $('go').onclick = function () {
   Promise.all(S.pm.map(function (m) { return m.p; })).then(function () {
     $('st').textContent = 'กำลังส่ง…';
     var ids = [], fb = []; S.photos.forEach(function (d, i) { var m = S.pm[i]; if (m && m.fid) ids.push(m.fid); else fb.push(d); });
-    return fetch(CFG.API, { method: 'POST', body: JSON.stringify({ vn: VN, dk: IS_DESK ? 1 : 0, sess: S.sess, token: S.sess ? '' : S.tok, cid: S.cid, k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, team: S.team, posAge: Math.round((Date.now() - S.posAt) / 1000), name: $('nm').value, media: S.media, pts: S.media && !isRadio() ? S.pts : [], mt: S.media ? S.mt : [], cnt: S.media && !isRadio() ? S.cnt : {}, spk: isRadio() ? S.spk : 0, ptother: !isRadio() && S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: $('nt').value, photos: fb, phids: ids }) });
+    return fetch(CFG.API, { method: 'POST', body: JSON.stringify({ vn: VN, dk: IS_DESK ? 1 : 0, sess: S.sess, token: S.sess ? '' : S.tok, cid: S.cid, k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, team: S.team, posAge: Math.round((Date.now() - S.posAt) / 1000), name: $('nm').value, media: S.media, pts: S.media && !isRadio() ? S.pts : [], mt: S.media ? S.mt : [], cnt: S.media && !isRadio() ? S.cnt : {}, spk: S.media ? S.spk : 0, ptother: !isRadio() && S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: $('nt').value, photos: fb, phids: ids }) });
   })
     .then(function (r) { return r.json(); }).then(function (r) {
       if (!r || !r.ok) {
