@@ -287,6 +287,8 @@ th{font-size:12px;letter-spacing:.2px}
 .srl>.pv{background:linear-gradient(90deg,rgba(53,208,255,.24) var(--w,0%),rgba(53,208,255,.08) var(--w,0%))}.srl>.pv>.pc{text-align:right;font:600 12px Montserrat,sans-serif;color:var(--cy)}
 .srm.four{grid-template-columns:repeat(4,1fr);gap:8px}.srm.four>div{padding:9px 11px}.srm.four b{font-size:38px}.srm.four span{font-size:12.5px;line-height:1.35}.sr .srbr td{padding:3px 6px}.sr .srbr .bn img{width:21px;height:21px}
 .srk strong{display:block;font:600 13.5px/1.35 Anuphan,Montserrat,sans-serif;color:var(--ink)}.srk small{display:block;font-size:11.5px;line-height:1.35;color:var(--sub)}
+.srbar{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}.srbar span{font-size:13px;color:var(--sub);margin-right:4px}.srbar button{height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--sub);font:600 13px Anuphan,Montserrat,sans-serif;cursor:pointer}.srbar button.on{background:rgba(53,208,255,.18);border-color:rgba(53,208,255,.55);color:#fff}.srbar button.on:before{content:'✓ '}
+.sr .dl{display:block;margin-top:3px;font-style:normal;font:700 12px Montserrat,Anuphan,sans-serif;white-space:nowrap}.dl.up{color:#5CF2A8}.dl.dn{color:#FF8B94}.dl.eq{color:var(--sub)}.srn{margin-top:6px;text-align:right;font-size:11.5px;color:var(--sub)}
 .sr .sp{display:block;flex:1;min-height:0}.sri2{margin:12px 0 0;padding:9px 14px;list-style:none;border-radius:14px;border:1px solid rgba(53,208,255,.35);background:linear-gradient(90deg,rgba(53,208,255,.16),rgba(53,208,255,.03));font-size:14px}.sri2 li{padding:2px 0 2px 16px;position:relative}.sri2 li:before{content:'';position:absolute;left:0;top:10px;width:7px;height:7px;border-radius:2px;background:#35D0FF}.sri2 b{color:var(--cy);font-weight:700}.sr .srbr em{display:inline-block;min-width:38px;font-style:normal;font-size:12px;color:var(--cy)}
 .srp{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-top:4px}.srp>div{padding:7px 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04)}.srp span{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.srp b{display:block;font:700 23px/1.25 Montserrat,sans-serif;color:var(--cy)}.srp small{display:block;font-size:11px;color:var(--sub)}
 .srl{margin-top:8px;column-gap:18px}.srl.two{columns:2}.srl>div{display:grid;grid-template-columns:minmax(0,1fr) auto 46px 46px 46px;align-items:center;gap:8px;padding:4px 6px;min-height:30px;border-bottom:1px solid rgba(234,241,255,.07);break-inside:avoid;font-size:14.5px}.srl.two>div{grid-template-columns:minmax(0,1fr) auto 26px;gap:6px;font-size:13px}.srl.two .x{display:none}
@@ -377,7 +379,7 @@ th{font-size:12px;letter-spacing:.2px}
   <div class="c" style="margin-bottom:14px"><h2>By province / district <span class="m">click a province to filter</span></h2><div class="t" style="max-height:560px" id="mdp"></div></div>
   <div class="c"><h2>Branch details <span class="m">click a row to see it on the map</span></h2><div class="t" style="max-height:600px" id="mdd"></div></div>
  </section>
- <section data-pane="sr" hidden><div class="srw" id="sr"></div></section>
+ <section data-pane="sr" hidden><div class="srbar" id="srbar"><span>Compare with</span><button type="button" data-c="">No comparison</button><button type="button" data-c="d">Yesterday</button><button type="button" data-c="w">7 days ago</button><button type="button" data-c="m">Last month</button></div><div class="srw" id="sr"></div></section>
  <section data-pane="pins" hidden>
  <div class="c"><h2>All pins <span class="m" id="cn"></span></h2>
   <div class="f"><select id="fpt" title="Team"></select><select id="fm"><option value="">Media: All</option><option value="1">Has media</option><option value="0">No media</option></select><select id="fs"><option value="">Status: All</option><option value="pending">New · pending</option><option value="new">New branch</option><option value="edited">Edited</option></select><input id="fq" type="search" placeholder="Search branch, sender or remark"></div>
@@ -389,7 +391,7 @@ th{font-size:12px;letter-spacing:.2px}
 <div class="md" id="md"><div id="mdc"></div></div><div class="cf" id="cf"><div class="cfc"><b id="cft">Delete this pin?</b><p id="cfp"></p><div><button type="button" class="bt" id="cfn">Cancel</button><button type="button" class="bt dg2" id="cfy">Delete</button></div></div></div><div class="zm" id="zm"><img alt=""><button type="button" class="zx" id="zx" aria-label="Close">&#10005;</button><button type="button" class="zn zp" id="zp" aria-label="Previous">&#8249;</button><button type="button" class="zn zq" id="zq" aria-label="Next">&#8250;</button><span class="zc" id="zc"></span></div>
 <script>
 // [r229] บังคับเวอร์ชันปัจจุบันเสมอ: ตรวจรหัสเวอร์ชัน (v.json) ทุกครั้งที่เปิดหน้า · ทุก 60 วิ · และทุกครั้งที่กลับมาเปิดแอป → ไม่ตรง = รีเฟรชเป็นเวอร์ชันใหม่ทันที (กำลังส่งข้อมูลอยู่จะรอให้เสร็จก่อน ไม่ทำข้อมูลหาย)
-var BUILD = 'b20261222141906', BCK = 0;
+var BUILD = 'b20261222142321', BCK = 0;
 function vChk() {
   if (BUILD.indexOf('__') === 0 || BCK) return; BCK = 1;
   fetch('../v.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
@@ -412,7 +414,7 @@ var LGO = {"lw": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABHCAYAAACk
 var LANG = 'en'; try { LANG = localStorage.getItem('vsa_lang') || 'en'; } catch (e) {}
 var TH = {
   'Overview': 'ภาพรวม', 'Team map': 'แผนที่ทีม', 'Analytics': 'วิเคราะห์', 'Pins': 'หมุด', 'All': 'ทั้งหมด', 'Today': 'วันนี้', '7 days': '7 วัน', '30 days': '30 วัน',
-  'Visited': 'เข้าไปแล้วเมื่อ', 'Branches with media': 'สาขาที่มีสื่อ', 'Branches': 'สาขา', 'Provinces': 'จังหวัด', 'Districts': 'เขต/อำเภอ', 'Brands': 'แบรนด์', 'By brand': 'แยกตามแบรนด์', 'click a brand to filter': 'กดแบรนด์เพื่อกรอง', 'By province / district': 'แยกตามจังหวัด / เขต-อำเภอ', 'click a province to filter': 'กดจังหวัดเพื่อกรอง', 'Branch details': 'รายละเอียดรายสาขา', 'click a row to see it on the map': 'กดแถวเพื่อดูบนแผนที่', 'Install point types': 'ประเภทจุดติดตั้ง', 'Clear filter': 'ล้างตัวกรอง', 'Locating…': 'กำลังระบุที่ตั้ง…', 'Total': 'รวม', 'Locating province…': 'กำลังระบุจังหวัด…', 'Screens (excl. POS)': 'จอ (ไม่รวม POS)', 'Competitor survey summary': 'สรุปผลสำรวจสื่อร้านคู่แข่ง', 'As of': 'ข้อมูล ณ', 'Branches surveyed': 'สาขาที่ทีมตรวจแล้ว', 'With media': 'มีสื่อ', 'Without media': 'ไม่มีสื่อ', 'Not specified': 'ไม่ระบุ', 'By team': 'แยกตามทีมที่เข้าตรวจ', 'Brands with media': 'แบรนด์ที่พบสื่อ', 'No survey yet': 'ยังไม่มีผลตรวจ', 'Where competitor media was found': 'พื้นที่ที่พบสื่อคู่แข่ง', 'Province / District': 'จังหวัด / เขต-อำเภอ', 'Locating…': 'กำลังระบุ…', 'No media found yet': 'ยังไม่พบสาขาที่มีสื่อ', 'screens': 'จอ', 'Branches with ad screens': 'สาขาที่มีจอโฆษณาในร้าน', 'Screens at POS only': 'สาขาที่มีแค่จอ POS', 'No ad screen elsewhere in store': 'ไม่มีจอโฆษณาจุดอื่นในร้าน', 'Average per branch with media': 'สาขาที่มีสื่อ มีจอเฉลี่ยสาขาละ', 'Found / surveyed': 'พบสื่อ / ตรวจ', 'Where the screens are installed': 'จอติดตั้งอยู่ตำแหน่งไหน', 'Found the most in': 'พบสื่อมากที่สุด', 'Top areas by branches with media': 'พื้นที่ที่พบสื่อมากที่สุด (จำนวนสาขา)', 'Total surveyed': 'ตรวจแล้ว', 'Unassigned': 'ไม่ระบุทีม', 'Counted as unique branches, latest visit': 'นับสาขาไม่ซ้ำ ใช้ผลการเข้าตรวจครั้งล่าสุด', 'Install points (excl. POS)': 'จุดติดตั้ง (ไม่รวม POS)', 'POS screens': 'จอ POS', 'Province': 'จังหวัด', 'District': 'เขต/อำเภอ', 'All provinces': 'ทุกจังหวัด', 'Filling province/district…': 'กำลังเติมจังหวัด/เขต-อำเภอ…', 'Search branch': 'ค้นหาสาขา', 'Last visit': 'เข้าล่าสุด', 'Show on map': 'ดูบนแผนที่', 'No branches with media yet': 'ยังไม่มีสาขาที่พบสื่อ', 'branches visited': 'สาขาที่ตรวจแล้ว', 'Latest visit': 'เข้าล่าสุด', 'Brands visited': 'แบรนด์ที่ตรวจแล้ว', 'Unassigned': 'ไม่ระบุทีม',
+  'Visited': 'เข้าไปแล้วเมื่อ', 'Branches with media': 'สาขาที่มีสื่อ', 'Branches': 'สาขา', 'Provinces': 'จังหวัด', 'Districts': 'เขต/อำเภอ', 'Brands': 'แบรนด์', 'By brand': 'แยกตามแบรนด์', 'click a brand to filter': 'กดแบรนด์เพื่อกรอง', 'By province / district': 'แยกตามจังหวัด / เขต-อำเภอ', 'click a province to filter': 'กดจังหวัดเพื่อกรอง', 'Branch details': 'รายละเอียดรายสาขา', 'click a row to see it on the map': 'กดแถวเพื่อดูบนแผนที่', 'Install point types': 'ประเภทจุดติดตั้ง', 'Clear filter': 'ล้างตัวกรอง', 'Locating…': 'กำลังระบุที่ตั้ง…', 'Total': 'รวม', 'Locating province…': 'กำลังระบุจังหวัด…', 'Screens (excl. POS)': 'จอ (ไม่รวม POS)', 'Competitor survey summary': 'สรุปผลสำรวจสื่อร้านคู่แข่ง', 'As of': 'ข้อมูล ณ', 'Branches surveyed': 'สาขาที่ทีมตรวจแล้ว', 'With media': 'มีสื่อ', 'Without media': 'ไม่มีสื่อ', 'Not specified': 'ไม่ระบุ', 'By team': 'แยกตามทีมที่เข้าตรวจ', 'Brands with media': 'แบรนด์ที่พบสื่อ', 'No survey yet': 'ยังไม่มีผลตรวจ', 'Where competitor media was found': 'พื้นที่ที่พบสื่อคู่แข่ง', 'Province / District': 'จังหวัด / เขต-อำเภอ', 'Locating…': 'กำลังระบุ…', 'No media found yet': 'ยังไม่พบสาขาที่มีสื่อ', 'Compare with': 'เปรียบเทียบกับ', 'No comparison': 'ไม่เปรียบเทียบ', 'Yesterday': 'วันก่อน', '7 days ago': '7 วันที่แล้ว', 'Last month': 'เดือนที่แล้ว', 'Compared with data as of end of': 'เทียบกับยอดสะสม ณ สิ้นวัน', 'No data yet as of': 'ยังไม่มีข้อมูล ณ สิ้นวัน', 'screens': 'จอ', 'Branches with ad screens': 'สาขาที่มีจอโฆษณาในร้าน', 'Screens at POS only': 'สาขาที่มีแค่จอ POS', 'No ad screen elsewhere in store': 'ไม่มีจอโฆษณาจุดอื่นในร้าน', 'Average per branch with media': 'สาขาที่มีสื่อ มีจอเฉลี่ยสาขาละ', 'Found / surveyed': 'พบสื่อ / ตรวจ', 'Where the screens are installed': 'จอติดตั้งอยู่ตำแหน่งไหน', 'Found the most in': 'พบสื่อมากที่สุด', 'Top areas by branches with media': 'พื้นที่ที่พบสื่อมากที่สุด (จำนวนสาขา)', 'Total surveyed': 'ตรวจแล้ว', 'Unassigned': 'ไม่ระบุทีม', 'Counted as unique branches, latest visit': 'นับสาขาไม่ซ้ำ ใช้ผลการเข้าตรวจครั้งล่าสุด', 'Install points (excl. POS)': 'จุดติดตั้ง (ไม่รวม POS)', 'POS screens': 'จอ POS', 'Province': 'จังหวัด', 'District': 'เขต/อำเภอ', 'All provinces': 'ทุกจังหวัด', 'Filling province/district…': 'กำลังเติมจังหวัด/เขต-อำเภอ…', 'Search branch': 'ค้นหาสาขา', 'Last visit': 'เข้าล่าสุด', 'Show on map': 'ดูบนแผนที่', 'No branches with media yet': 'ยังไม่มีสาขาที่พบสื่อ', 'branches visited': 'สาขาที่ตรวจแล้ว', 'Latest visit': 'เข้าล่าสุด', 'Brands visited': 'แบรนด์ที่ตรวจแล้ว', 'Unassigned': 'ไม่ระบุทีม',
   'Brand: All': 'แบรนด์: ทั้งหมด', 'Team: All': 'ทีม: ทั้งหมด', 'All teams': 'ทุกทีม', 'Actual route': 'เส้นที่ขับจริง', 'dashed = no signal': 'เส้นประ = ช่วงไม่มีสัญญาณ (ประมาณจากถนน)', 'Possible route': 'เส้นทางที่เป็นไปได้', 'Today': 'วันนี้', 'points': 'จุด', 'No route on this day': 'ไม่มีเส้นทางในวันนี้', 'Start': 'จุดเริ่มต้น', 'Latest': 'ล่าสุด', 'Route': 'เส้นทาง', 'teams': 'ทีม', 'Unassigned': 'ไม่ระบุทีม', 'Include test data': 'รวมข้อมูลจำลอง', 'From date': 'ตั้งแต่วันที่', 'To date': 'ถึงวันที่',
   'Total pins': 'หมุดทั้งหมด', 'With media': 'มีสื่อ', 'No media': 'ไม่มีสื่อ', 'Install points': 'จุดติดตั้ง', 'Screens': 'จอ', 'Contributors': 'ผู้ส่งหมุด', 'Photos': 'รูปภาพ', 'Pending approval': 'รออนุมัติ', 'Approved': 'อนุมัติแล้ว', 'Rejected': 'ไม่อนุมัติ', 'Edited': 'แก้ไขแล้ว',
   'Pins per day': 'หมุดต่อวัน', 'last 14 days': '14 วันล่าสุด', 'By brand': 'แยกตามแบรนด์', 'By install point · media type': 'แยกตามจุดติดตั้ง · ประเภทสื่อ', 'Team summary': 'สรุปรายทีม', 'follows the filters above': 'ตามตัวกรองด้านบน',
@@ -1277,10 +1279,11 @@ function ampSet(p) {
   if (!AMP) return; var a = ampFind(p.lat, p.lng); if (!a) return;
   p.pv = a.pv; p.dt = /^(เขต|อำเภอ|กิ่งอำเภอ)/.test(a.am) ? a.am : (a.pv === 'กรุงเทพมหานคร' ? 'เขต' : 'อำเภอ') + a.am; p.bd = 0;
 }
-function mdAll() {   // ทุกสาขาที่สำรวจแล้ว (มี/ไม่มีสื่อ) ไม่ซ้ำ
+function mdAll(cut) {   // cut = เวลา (ms) → นับเฉพาะที่ส่งมาแล้วถึงตอนนั้น
+  // ทุกสาขาที่สำรวจแล้ว (มี/ไม่มีสื่อ) ไม่ซ้ำ
   var g = {};
   (D && D.pins || []).forEach(function (p) {
-    if (p.test || p.lat == null || p.lng == null || !BN[p.k]) return;
+    if (p.test || p.lat == null || p.lng == null || !BN[p.k] || (cut && +new Date(p.at) > cut)) return;
     var key = p.k + '|' + Number(p.lat).toFixed(4) + '|' + Number(p.lng).toFixed(4), o = g[key];
     if (!o) g[key] = { p: p, n: 1 }; else { o.n++; if (new Date(p.at) > new Date(o.p.at)) o.p = p; }
   });
@@ -1355,8 +1358,15 @@ function mdBind() {
 }
 // [r258] Special Report: สรุปยอดสะสมให้ผู้บริหาร · นับสาขาแบบเดียวกับแท็บมีสื่อ (แบรนด์+พิกัด ใช้ครั้งล่าสุด · ไม่นับข้อมูลจำลอง · จอไม่รวม POS)
 function srDraw() {
-  var e = $('sr'); if (!e || !window.D || !D.pins) return;
+  var e = $('sr'); if (!e || !window.D || !D.pins) return; srBar();
   var all = mdAll(), yes = all.filter(function (r) { return r.media === true; }), no = all.filter(function (r) { return r.media === false; }), unk = all.length - yes.length - no.length, m = mdSum(yes);
+  var cut = srCut(), old = null, note = '';
+  if (cut) {
+    var pa = mdAll(cut), py = pa.filter(function (r) { return r.media === true; });
+    if (pa.length) { var pm = mdSum(py), pg = srGeo(py); old = { all: pa.length, yes: py.length, s: pm.s, pos: pm.pos, pv: pg.pv, dt: pg.dt }; }
+    all = mdAll(); yes = all.filter(function (r) { return r.media === true; }); no = all.filter(function (r) { return r.media === false; }); m = mdSum(yes);
+  }
+  var od = function (k, v) { return old ? srDl(v, old[k]) : ''; };
   var pct = function (a, b) { return b ? Math.round(a / b * 100) : 0; }, num = function (n) { return n.toLocaleString('en-US'); };
   var bar = function (y, z, q, tot) { return '<div class="srb"><u class="y" style="width:' + (tot ? y / tot * 100 : 0) + '%"></u><u class="z" style="width:' + (tot ? z / tot * 100 : 0) + '%"></u><u class="q" style="width:' + (tot ? q / tot * 100 : 0) + '%"></u></div>'; };
   var tm = {}; (D.teams || []).forEach(function (n) { tm[n] = []; }); all.forEach(function (r) { var n = r.team || ''; (tm[n] = tm[n] || []).push(r); });
@@ -1366,7 +1376,8 @@ function srDraw() {
   var logo = document.querySelector('header .mk svg'), now = fd(Date.now(), 1);
   var head = function (pre, title, sub) { return '<div class="srh">' + (logo ? logo.outerHTML.replace(/ id="([^"]+)"/g, ' id="' + pre + '$1"').replace(/url\(#/g, 'url(#' + pre) : '') + '<div><b>' + title + '</b><span>' + sub + '</span></div><em>' + L('As of') + '<strong>' + now + '</strong></em></div>'; };
   var h = head('sr-', 'SPECIAL REPORT', L('Competitor survey summary'));
-  h += '<div class="srm four"><div><b>' + num(all.length) + '</b><span>' + L('Branches surveyed') + '</span></div><div class="hi"><b>' + num(yes.length) + '</b><span>' + L('Branches with media') + '</span></div><div><b>' + num(m.s) + '</b><span>' + L('Screens (excl. POS)') + '</span></div><div><b>' + num(m.pos) + '</b><span>' + L('POS screens') + '</span></div></div>' + bar(yes.length, no.length, unk, all.length);
+  if (cut) note = '<div class="srn">' + (old ? L('Compared with data as of end of') + ' ' + fd(cut) : L('No data yet as of') + ' ' + fd(cut)) + '</div>';
+  h += '<div class="srm four"><div><b>' + num(all.length) + '</b><span>' + L('Branches surveyed') + '</span>' + od('all', all.length) + '</div><div class="hi"><b>' + num(yes.length) + '</b><span>' + L('Branches with media') + '</span>' + od('yes', yes.length) + '</div><div><b>' + num(m.s) + '</b><span>' + L('Screens (excl. POS)') + '</span>' + od('s', m.s) + '</div><div><b>' + num(m.pos) + '</b><span>' + L('POS screens') + '</span>' + od('pos', m.pos) + '</div></div>' + note + bar(yes.length, no.length, unk, all.length);
   h += '<div class="srg"><span>' + L('With media') + ' ' + num(yes.length) + ' (' + pct(yes.length, all.length) + '%)</span>' + (unk ? '<span>' + L('Not specified') + ' ' + num(unk) + '</span>' : '') + '<span>' + L('Without media') + ' ' + num(no.length) + ' (' + pct(no.length, all.length) + '%)</span></div>';
   // [r259/r262] ไฮไลต์ + แบรนด์ที่พบสื่อ (พบ/ตรวจ) + ตำแหน่งที่ติดตั้งสื่อ · .sp = ช่องยืดให้เต็มความสูงการ์ด
   var br = {}; yes.forEach(function (r) { (br[r.k] = br[r.k] || []).push(r); });
@@ -1388,11 +1399,28 @@ function srDraw() {
     '</tbody><tfoot><tr><td>' + L('Total') + '</td><td>' + num(all.length) + '</td><td>' + num(yes.length) + '</td><td>' + num(no.length) + '</td>' + (unk ? '<td>' + num(unk) + '</td>' : '') + '</tr></tfoot></table>';
   if (idle.length) h += '<div class="sri">' + L('No survey yet') + ': ' + idle.map(esc).join(', ') + '</div>';
   var foot = '<div class="srf">' + L('Counted as unique branches, latest visit') + ' · VANTAGE</div>';
-  h = '<div class="sr">' + h + foot + '</div><div class="sr">' + head('sr2-', 'MEDIA LOCATIONS', L('Where competitor media was found')) + srAreas(yes, m) + foot + '</div>';
+  h = '<div class="sr">' + h + foot + '</div><div class="sr">' + head('sr2-', 'MEDIA LOCATIONS', L('Where competitor media was found')) + srAreas(yes, m, od, note) + foot + '</div>';
   var sig = h.split(now).join('');
   if (e._sig !== sig) { e._sig = sig; e.innerHTML = h; } else [].forEach.call(e.querySelectorAll('.srh em strong'), function (x) { if (x.textContent !== now) x.textContent = now; });
 }
 // [r260/r261] การ์ดที่ 2: สาขาที่พบสื่ออยู่จังหวัด + เขต/อำเภอไหน · ไฮไลต์พื้นที่มากสุด + กราฟเรดาร์ Top 8 + รายการ
+// [r267] เปรียบเทียบยอดสะสมกับ ณ สิ้นวันก่อน / 7 วันก่อน / เดือนก่อน (เวลาไทย · คำนวณจากหมุดที่มีอยู่ตอนนี้ตามเวลาส่ง)
+var SRC = ''; try { SRC = localStorage.getItem('vsa_cmp') || ''; } catch (e) {}
+function srBar() { [].forEach.call($('srbar').querySelectorAll('button'), function (b) { var on = b.getAttribute('data-c') === SRC; b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on); }); }
+$('srbar').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; SRC = b.getAttribute('data-c'); try { localStorage.setItem('vsa_cmp', SRC); } catch (x) {} srDraw(); };
+function srCut() {
+  if (!SRC) return 0;
+  var n = new Date(Date.now() + 7 * 36e5), y = n.getUTCFullYear(), mo = n.getUTCMonth(), d = n.getUTCDate();
+  if (SRC === 'm') { var last = new Date(Date.UTC(y, mo, 0)).getUTCDate(); mo -= 1; d = Math.min(d, last); } else d -= SRC === 'w' ? 7 : 1;
+  return Date.UTC(y, mo, d + 1) - 7 * 36e5 - 1;
+}
+function srDl(cur, old) {   // ป้าย ▲▼ % (+ส่วนต่าง) · ไม่มีข้อมูลวันนั้น = ไม่แสดง
+  if (old === null || old === undefined) return '';
+  var x = cur - old; if (!x) return '<em class="dl eq">= 0%</em>';
+  var s = (x > 0 ? '+' : '−') + Math.abs(x).toLocaleString('en-US');
+  return '<em class="dl ' + (x > 0 ? 'up' : 'dn') + '">' + (x > 0 ? '▲ ' : '▼ ') + (old ? Math.round(Math.abs(x) / old * 100) + '% (' + s + ')' : s) + '</em>';
+}
+function srGeo(rows) { var pv = {}, dt = {}; rows.forEach(function (r) { if (r.pv) { pv[r.pv] = 1; if (r.dt) dt[r.pv + '|' + r.dt] = 1; } }); return { pv: Object.keys(pv).length, dt: Object.keys(dt).length }; }
 function srShort(d) { return String(d).replace(/^(กิ่งอำเภอ|อำเภอ|เขต)/, ''); }
 function srRadar(items) {   // items = [[ชื่อ, จำนวนสาขา]] 3–8 แกน · ค่ายิ่งมากยิ่งไกลจากกลาง
   var W = 592, H = 290, cx = W / 2, cy = H / 2, R = 108, n = items.length, max = items[0][1], step = Math.max(1, Math.ceil(max / 4)), top = Math.ceil(max / step) * step;
@@ -1408,7 +1436,7 @@ function srRadar(items) {   // items = [[ชื่อ, จำนวนสาข�
   });
   return s + '</svg>';
 }
-function srAreas(yes, m) {
+function srAreas(yes, m, od, note) {
   if (!yes.length) return '<div class="sri">' + L('No media found yet') + '</div>';
   var g = {}; yes.forEach(function (r) { var pv = r.pv || '', dt = r.dt ? srShort(r.dt) : L('Locating…'); var P = g[pv] = g[pv] || { rows: [], d: {} }; P.rows.push(r); (P.d[dt] = P.d[dt] || []).push(r); });
   var num = function (n) { return n.toLocaleString('en-US'); };
@@ -1423,8 +1451,8 @@ function srAreas(yes, m) {
   });
   var real = pvs.filter(function (x) { return x; }), top = real[0];
   all.sort(function (a, b) { return b[1] - a[1] || b[2] - a[2] || a[0].localeCompare(b[0], 'th'); });
-  var h = '<div class="srt"><div><b>' + num(real.length) + '</b><span>' + L('Provinces') + '</span></div><div><b>' + num(nd) + '</b><span>' + L('Districts') + '</span></div>' +
-    (top ? '<div class="hi"><span>' + L('Found the most in') + '</span><b>' + esc(top) + '</b><span>' + num(g[top].rows.length) + ' ' + L('Branches') + ' · ' + Math.round(g[top].rows.length / yes.length * 100) + '%</span></div>' : '') + '</div>';
+  var h = '<div class="srt"><div><b>' + num(real.length) + '</b><span>' + L('Provinces') + '</span>' + od('pv', srGeo(yes).pv) + '</div><div><b>' + num(nd) + '</b><span>' + L('Districts') + '</span>' + od('dt', srGeo(yes).dt) + '</div>' +
+    (top ? '<div class="hi"><span>' + L('Found the most in') + '</span><b>' + esc(top) + '</b><span>' + num(g[top].rows.length) + ' ' + L('Branches') + ' · ' + Math.round(g[top].rows.length / yes.length * 100) + '%</span></div>' : '') + '</div>' + note;
   if (all.length >= 3) h += '<h3>' + L('Top areas by branches with media') + '</h3>' + srRadar(all.slice(0, 8));
   return h + '<div class="srl' + (nd + pvs.length > 12 ? ' two' : '') + '"><div class="hd"><span>' + L('Province / District') + '</span><div class="lg">' + L('Brand') + '</div><b>' + L('Branches') + '</b><i class="x">' + L('Screens') + '</i><i class="x">POS</i></div>' + body +
     line('pv tot', L('Total'), '<div></div>', yes) + '</div>';
