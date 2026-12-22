@@ -389,7 +389,7 @@ th{font-size:12px;letter-spacing:.2px}
 <div class="md" id="md"><div id="mdc"></div></div><div class="cf" id="cf"><div class="cfc"><b id="cft">Delete this pin?</b><p id="cfp"></p><div><button type="button" class="bt" id="cfn">Cancel</button><button type="button" class="bt dg2" id="cfy">Delete</button></div></div></div><div class="zm" id="zm"><img alt=""><button type="button" class="zx" id="zx" aria-label="Close">&#10005;</button><button type="button" class="zn zp" id="zp" aria-label="Previous">&#8249;</button><button type="button" class="zn zq" id="zq" aria-label="Next">&#8250;</button><span class="zc" id="zc"></span></div>
 <script>
 // [r229] บังคับเวอร์ชันปัจจุบันเสมอ: ตรวจรหัสเวอร์ชัน (v.json) ทุกครั้งที่เปิดหน้า · ทุก 60 วิ · และทุกครั้งที่กลับมาเปิดแอป → ไม่ตรง = รีเฟรชเป็นเวอร์ชันใหม่ทันที (กำลังส่งข้อมูลอยู่จะรอให้เสร็จก่อน ไม่ทำข้อมูลหาย)
-var BUILD = 'b20261222141557', BCK = 0;
+var BUILD = 'b20261222141906', BCK = 0;
 function vChk() {
   if (BUILD.indexOf('__') === 0 || BCK) return; BCK = 1;
   fetch('../v.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
@@ -1374,7 +1374,7 @@ function srDraw() {
   var bks = Object.keys(br).sort(function (a, b) { return br[b].length - br[a].length || mdSum(br[b]).s - mdSum(br[a]).s || BN[a].localeCompare(BN[b]); });
   if (yes.length) {
     var ad = yes.filter(function (r) { return mdCnt(r).s > 0; }).length, po = yes.filter(function (r) { var c = mdCnt(r); return !c.s && c.pos > 0; }).length;   // [r263] รูปแบบสื่อในสาขาที่พบ
-    var ty0 = mdTypes(yes), at = PTS.filter(function (k) { return k !== 'POS' && k !== 'อื่นๆ' && ty0[k] && ty0[k].s > 0; }).map(function (k) { return L(PTE[k] || k); }).join(' · ');   // [r265] จุดที่พบจอจริง
+    var ty0 = mdTypes(yes), at = PTS.filter(function (k) { return k !== 'POS' && k !== 'อื่นๆ' && ty0[k] && ty0[k].s > 0; }).sort(function (a, b) { return ty0[b].s - ty0[a].s; }).map(function (k) { return L(PTE[k] || k); }).join(' · ');   // [r265/r266] จุดที่พบจอจริง เรียงจำนวนจอ มาก→น้อย
     h += '<i class="sp"></i><ul class="sri2"><li>' + L('Average per branch with media') + ' <b>' + (m.s / yes.length).toFixed(1) + '</b> ' + L('screens') + ' · POS <b>' + (m.pos / yes.length).toFixed(1) + '</b> ' + L('screens') + '</li></ul>' +
       '<div class="srk"><div><b>' + num(ad) + '</b><span><strong>' + L('Branches with ad screens') + ' (' + pct(ad, yes.length) + '%)</strong><small>' + esc(at) + '</small></span></div><div><b>' + num(po) + '</b><span><strong>' + L('Screens at POS only') + ' (' + pct(po, yes.length) + '%)</strong><small>' + L('No ad screen elsewhere in store') + '</small></span></div></div>';
   }
