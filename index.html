@@ -24,6 +24,7 @@
 <meta name="twitter:image" content="https://thatchawatna-cmd.github.io/vantage/og.png">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Anuphan:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -42,7 +43,7 @@
     background: linear-gradient(90deg, #35D0FF, #0A63E8); color: #fff; font: 700 15px Anuphan, Montserrat, sans-serif; box-shadow: 0 12px 30px -10px rgba(10,99,232,.8); }
   .go:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   .bar { height: 3px; margin: 18px auto 0; width: 140px; border-radius: 2px; background: rgba(255,255,255,.12); overflow: hidden; }
-  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #35D0FF, #0A63E8); animation: fill 1.4s ease forwards; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #35D0FF, #0A63E8); animation: fill 5s cubic-bezier(.15,.7,.3,1) forwards; }
   @keyframes fill { to { width: 100%; } }
   .note { margin-top: 12px; font-family: Anuphan, sans-serif; font-size: 12px; color: #7F92BB; }
   @media (prefers-reduced-motion: reduce) { .bar i { animation: none; width: 100%; } }
@@ -60,7 +61,7 @@
 </main>
 <script>
   /* พาเข้าระบบเอง (ตัวดึงตัวอย่างลิงก์ของ LINE ไม่รันสคริปต์ = เห็นชื่อ/โลโก้ของหน้านี้) */
-  setTimeout(function () { location.replace(document.getElementById('go').href); }, 1400);
+  setTimeout(function () { location.replace(document.getElementById('go').href); }, 30);   /* เดิมรอ 1.4 วิ → ไปทันที (โลโก้ยังค้างให้เห็นระหว่างรอหน้าระบบตอบ) */
 </script>
 </body>
 </html>
