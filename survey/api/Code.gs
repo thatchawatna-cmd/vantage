@@ -53,14 +53,14 @@ var TEAMS = ['MA GBKK', 'MA UPC 1', 'MA UPC 2', 'QC Onsite', 'Photo Report', 'St
 function doGet() { return out_({ ok: true, svc: 'vantage-survey' }); }
 
 // act ที่ไม่ต้องผ่านด่านตำแหน่ง (ล็อกอิน/สถานะ/หน้า Admin) · ที่เหลือทั้งหมด (map, mine, ส่งหมุด, รูป, undo) ต้องผ่าน
-var ACTS_ = { login: 1, photo: 1, review: 1, edit: 1, loc: 1, del: 1, track: 1, ping: 1, online: 1, isadmin: 1, admin: 1, geo: 1, otp_send: 1, otp_check: 1 };
+var ACTS_ = { login: 1, photo: 1, review: 1, edit: 1, qok: 1, loc: 1, del: 1, track: 1, ping: 1, online: 1, isadmin: 1, admin: 1, geo: 1, otp_send: 1, otp_check: 1 };
 function lcKey_(email) { return 'lc_' + Utilities.base64EncodeWebSafe(email).slice(0, 60); }
 function lcMark_(email) {
   var C = CacheService.getScriptCache(), now = Date.now(); C.put(lcKey_(email), String(now), 21600);
   var reg = regGet_(), o = reg[email];
   if (o && o.lc && now - o.lc < 36e5) return;   // บันทึกลงไฟล์ไม่เกินชั่วโมงละครั้ง
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
-  try { var r = jread_(REGF, {}), x = r[email] || { f: now }; x.lc = now; x.l = x.l || now; r[email] = x; jwrite_(REGF, r); C.put('REG', JSON.stringify(r), 21600); } finally { lock.releaseLock(); }
+  try { var r = jreadW_(REGF, {}), x = r[email] || { f: now }; x.lc = now; x.l = x.l || now; r[email] = x; jwrite_(REGF, r); C.put('REG', JSON.stringify(r), 21600); } finally { lock.releaseLock(); }
 }
 function lcOk_(email) {
   var v = CacheService.getScriptCache().get(lcKey_(email)); if (v) return true;
@@ -105,6 +105,7 @@ function doPost(e) {
     if (p.act === 'edit') return out_(edit_(p));
     if (p.act === 'loc') return out_(loc_(p));
     if (p.act === 'del') return out_(del_(p));
+    if (p.act === 'qok') return out_(qok_(p));
     if (p.act === 'track') return out_(track_(p));
     if (p.act === 'ping') return out_(ping_(p));
     if (p.act === 'online') { var oa = chkSess_(p.sess).email; if (admins_().indexOf(oa) < 0) throw new Error('บัญชีนี้ไม่มีสิทธิ์ Super Admin'); return out_({ ok: true, on: presence_() }); }
@@ -118,7 +119,11 @@ function doPost(e) {
     if (p.act === 'undo') return out_(undo_(p));
     verGate_(p.bv);
     return out_(submit_(p));
-  } catch (err) { return out_({ ok: false, error: String(err && err.message || err).replace(/^Error: /, '') }); }
+  } catch (err) {
+    var em = String(err && err.message || err).replace(/^Error: /, ''), o = { ok: false, error: em };
+    if (!/[\u0E00-\u0E7F]/.test(em) || (err && err.name && err.name !== 'Error')) o.sys = 1;   // [r272] ระบบสะดุดชั่วคราว (คิวเต็ม/Drive) ไม่ใช่ข้อมูลผิด → หน้าเว็บเก็บไว้ส่งใหม่เอง
+    return out_(o);
+  }
 }
 
 // ตรวจ Google ID token → { email, name } (ไม่ผ่าน = throw)
@@ -146,12 +151,14 @@ function mkSess_(email) {
   var body = Utilities.base64EncodeWebSafe(email + '|' + (Date.now() + SESS_DAYS * 86400000)).replace(/=+$/, '');
   return body + '.' + sig_(body);
 }
+function blocked_(email) { return prop_('BLOCKED').toLowerCase().split(',').map(function (x) { return x.trim(); }).indexOf(email) >= 0; }
 function chkSess_(s) {
   var a = String(s || '').split('.');
   if (a.length !== 2 || a[0].length > 300 || sig_(a[0]) !== a[1]) throw new Error('AUTH: เข้าสู่ระบบหมดอายุ — กรุณาเข้าสู่ระบบใหม่');
   var pad = a[0] + '===='.slice(a[0].length % 4 || 4);
   var d = Utilities.newBlob(Utilities.base64DecodeWebSafe(pad)).getDataAsString().split('|');
   if (d.length !== 2 || Number(d[1]) < Date.now()) throw new Error('AUTH: เข้าสู่ระบบหมดอายุ — กรุณาเข้าสู่ระบบใหม่');
+  if (blocked_(d[0].toLowerCase())) throw new Error('บัญชีนี้ถูกระงับการใช้งาน');   // [r272] เดิมกันแค่ตอนส่ง แผนที่/รายการยังเปิดได้
   return { email: d[0].toLowerCase(), name: '' };
 }
 
@@ -192,13 +199,13 @@ function otpCheck_(email, code) {
 }
 
 // [r255] กันส่งซ้ำ: แบรนด์เดียวกัน + ห่างกัน ≤ 50 ม. (หมุดจริง ไม่นับหมุดทดสอบ) = ถือว่ามีทีมเข้าสำรวจสาขานี้แล้ว · ใช้ทั้งตอนเช็กหน้า Survey (act near) และตอนส่งจริง (กันข้ามหน้าเว็บ)
-var DUP_M = 50;   // [r256] วัดจากฐานร้านจริง ~5,350 ร้าน: คู่แบรนด์เดียวกันที่ใกล้สุด ≈76 ม. (CJ) · GPS ≤30 ม. ต่อครั้ง → ซ้ำร้านเดียวกันห่างจริงส่วนใหญ่ <30 ม. · 50 ม. = กันซ้ำได้ ไม่บล็อกร้านข้างเคียง
+var DUPS_M = 50;   // [r272] แยกชื่อจาก DUP_M (80 ม. · จับคู่กับฐานสาขา) เดิมชื่อซ้ำกันทำให้กันซ้ำที่ 80 ม. แทน 50 ม. · [r256] วัดจากฐานร้านจริง ~5,350 ร้าน: คู่แบรนด์เดียวกันที่ใกล้สุด ≈76 ม. (CJ) · GPS ≤30 ม. ต่อครั้ง → ซ้ำร้านเดียวกันห่างจริงส่วนใหญ่ <30 ม. · 50 ม. = กันซ้ำได้ ไม่บล็อกร้านข้างเคียง
 function dupNear_(pins, k, lat, lng) {
   var best = null;
   (pins || []).forEach(function (x) {
     if (x.k !== k || x.test || x.lat == null || x.lng == null) return;
     if (Math.abs(x.lat - lat) > 0.0006 || Math.abs(x.lng - lng) > 0.0006) return;
-    var d = distM_(x.lat, x.lng, lat, lng); if (d <= DUP_M && (!best || d < best.d)) best = { d: Math.round(d), team: x.team || '', at: x.at || '' };
+    var d = distM_(x.lat, x.lng, lat, lng); if (d <= DUPS_M && (!best || d < best.d)) best = { d: Math.round(d), team: x.team || '', at: x.at || '' };
   });
   return best;
 }
@@ -207,6 +214,11 @@ function near_(p) {
   if (!BRANDS[k] || !isFinite(lat) || !isFinite(lng)) return { ok: true, dup: null };
   var it = DriveApp.getFolderById(prop_('FOLDER_ID')).getFilesByName(FILE); if (!it.hasNext()) return { ok: true, dup: null };
   return { ok: true, dup: dupNear_((JSON.parse(it.next().getBlob().getDataAsString('UTF-8')).pins || []), k, lat, lng) };
+}
+// [r272] ลบตัวนับรายวันเก่า (เดิมสะสมไม่มีวันลบ พื้นที่ Script Properties มีจำกัด ~500 KB) · ครั้งละไม่เกิน 30 รายการ
+function propClean_(P, day) {
+  try { var y = Utilities.formatDate(new Date(Date.now() - 864e5), TZ, 'yyyyMMdd'), n = 0;
+    P.getKeys().forEach(function (k) { var m = /^(?:SVN|SVG|otpday)_(\d{8})/.exec(k); if (m && m[1] < y && n < 30) { P.deleteProperty(k); n++; } }); } catch (e) {}
 }
 function submit_(p) {
   var me = p.sess ? chkSess_(p.sess) : verify_(p.token);
@@ -218,9 +230,12 @@ function submit_(p) {
   if (!(acc > 0 && acc <= 30)) throw new Error('ต้องใช้ตำแหน่งจาก GPS ที่แม่นยำ (±30 ม. หรือดีกว่า)');
   var age = Number(p.posAge); // อายุของตำแหน่ง (วินาที) นับจากที่กดใช้ตำแหน่ง — ห้ามเกิน 10 นาที
   if (!(age >= 0 && age <= 600)) throw new Error('ตำแหน่งหมดอายุ — ต้องยืนอยู่หน้าสาขาแล้วกดใช้ตำแหน่งใหม่ก่อนส่ง');
+  // [r272] หมุดที่กดส่งตอนไม่มีเน็ต: หน้าเว็บเก็บไว้แล้วส่งเองภายหลัง · qs = วินาทีที่รอ (posAge นับถึงตอนกดส่ง) → เวลาสำรวจ = ตอนกดส่ง ไม่ใช่ตอนเน็ตกลับมา
+  var qs = Math.max(0, Math.round(Number(p.qs) || 0)); if (qs > 259200) throw new Error('หมุดค้างส่งเกิน 3 วัน — ต้องสำรวจใหม่');
   var cid = String(p.cid || '').replace(/[^\w-]/g, '').slice(0, 40); if (!cid) throw new Error('ไม่มีรหัสส่ง');
   var photos = (p.photos || []).slice(0, MAX_PHOTO);
   var phids = (p.phids || []).map(String).filter(function (x) { return /^[\w-]{20,80}$/.test(x); }).slice(0, MAX_PHOTO);
+  if (!phids.every(function (x) { return phOk_(cid, x); })) throw new Error('รูปไม่ถูกต้อง — แนบรูปใหม่');
   if (photos.length + phids.length < MIN_PHOTO) throw new Error('ต้องแนบรูปอย่างน้อย ' + MIN_PHOTO + ' รูป');
   if (photos.length + phids.length > MAX_PHOTO) photos = photos.slice(0, Math.max(0, MAX_PHOTO - phids.length));
   if (!String(p.name || '').trim()) throw new Error('กรุณากรอกชื่อสาขา');
@@ -241,7 +256,7 @@ function submit_(p) {
       var pf = folder.getFoldersByName('Survey_Photos'), fo = pf.hasNext() ? pf.next() : folder.createFolder('Survey_Photos');
       photos.forEach(function (d, i) { fids.push(fo.createFile(Utilities.newBlob(Utilities.base64Decode(d.split(',')[1]), 'image/jpeg', id + '_' + (phids.length + i + 1) + '.jpg')).getId()); });
     }
-    pins.push({ id: id, cid: cid, k: k, lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6, acc: Math.round(acc),
+    var pin = { id: id, cid: cid, k: k, lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6, acc: Math.round(acc),
       media: p.media === false ? false : (p.media === true ? true : null),
       pts: ptsOf_(p),
       ptc: ptcOf_(p),
@@ -249,10 +264,13 @@ function submit_(p) {
       spk: spkOf_(p),
       team: team,
       name: cleanName_(p.name, k).slice(0, 80), note: noteOf_(p),
-      test: !!p.test, by: me.email, at: new Date().toISOString(), ph: fids, src: 'ext' });
+      test: !!p.test, by: me.email, at: new Date(Date.now() - qs * 1000).toISOString(), ph: fids, src: 'ext' };
+    if (qs > 60) pin.rc = new Date().toISOString();   // เวลาที่ระบบได้รับจริง
+    pins.push(pin);
     var txt = JSON.stringify({ pins: pins, upd: new Date().toISOString() });
     if (f) f.setContent(txt); else folder.createFile(FILE, txt, 'application/json');
     P.setProperty(uk, String(nu + 1)); P.setProperty(gk, String(ng + 1));
+    if (ng < 5) propClean_(P, day);
     return { ok: true, id: id, sess: mkSess_(me.email) };
   } finally { lock.releaseLock(); }
 }
@@ -267,6 +285,12 @@ function meOf_(p) {
   if (prop_('BLOCKED').toLowerCase().split(',').map(function (x) { return x.trim(); }).indexOf(me.email) >= 0) throw new Error('บัญชีนี้ถูกระงับการส่ง');
   return me;
 }
+// [r272] รูปที่แนบต้องอยู่ในโฟลเดอร์ Survey_Photos และเป็นของรหัสส่งนี้เท่านั้น (เดิมแนบรหัสไฟล์ Drive อะไรก็ได้ แล้วกดยกเลิกหมุด = ไฟล์นั้นถูกย้ายลงถังขยะ)
+function inPhotos_(f) { var pa = f.getParents(); return pa.hasNext() && pa.next().getName() === 'Survey_Photos'; }
+function phOk_(cid, fid) {
+  if (CacheService.getScriptCache().get('uf_' + fid) === cid) return true;
+  try { var f = DriveApp.getFileById(fid); return f.getName().indexOf(cid + '_') === 0 && inPhotos_(f); } catch (e) { return false; }
+}
 function upPhoto_(p) {
   var me = meOf_(p), cid = String(p.cid || '').replace(/[^\w-]/g, '').slice(0, 40); if (!cid) throw new Error('ไม่มีรหัสส่ง');
   var d = p.d; if (typeof d !== 'string' || !/^data:image\/jpeg;base64,/.test(d) || d.length > MAX_B64) throw new Error('รูปไม่ถูกต้องหรือใหญ่เกินไป');
@@ -274,13 +298,14 @@ function upPhoto_(p) {
   if (n >= MAX_PHOTO + 6) throw new Error('อัปโหลดรูปเกินจำนวน');
   C.put(ck, String(n + 1), 3600);
   var f = photoFolder_().createFile(Utilities.newBlob(Utilities.base64Decode(d.split(',')[1]), 'image/jpeg', cid + '_' + Date.now().toString(36) + Math.floor(Math.random() * 1e3) + '.jpg'));
+  C.put('uf_' + f.getId(), cid, 21600);
   return { ok: true, fid: f.getId(), sess: p.sess ? '' : mkSess_(me.email) };
 }
 function delPhoto_(p) {
   var me = meOf_(p), cid = String(p.cid || '').replace(/[^\w-]/g, '').slice(0, 40), fid = String(p.fid || '');
   if (!cid || !/^[\w-]{20,80}$/.test(fid)) throw new Error('ข้อมูลไม่ถูกต้อง');
   var f = DriveApp.getFileById(fid);
-  if (f.getName().indexOf(cid + '_') === 0) f.setTrashed(true);
+  if (f.getName().indexOf(cid + '_') === 0 && inPhotos_(f)) f.setTrashed(true);
   return { ok: true };
 }
 // ยกเลิกหมุดของตัวเอง: ภายใน 60 นาที และยังไม่ถูกตรวจ → ลบหมุด+รูป · คืนโควตา
@@ -298,8 +323,8 @@ function undo_(p) {
     var rv = reviewMap_(); if (rv.ok[id] || rv.no[id]) throw new Error('หมุดนี้ถูกตรวจแล้ว ยกเลิกเองไม่ได้ — แจ้งหัวหน้าทีม');
     pins.splice(i, 1);
     f.setContent(JSON.stringify({ pins: pins, upd: new Date().toISOString() }));
-    (pin.ph || []).forEach(function (fid) { try { DriveApp.getFileById(fid).setTrashed(true); } catch (e) {} });
-    var P = PropertiesService.getScriptProperties(), day = Utilities.formatDate(new Date(pin.at), TZ, 'yyyyMMdd'),
+    (pin.ph || []).forEach(function (fid) { try { var pf = DriveApp.getFileById(fid); if (inPhotos_(pf)) pf.setTrashed(true); } catch (e) {} });
+    var P = PropertiesService.getScriptProperties(), day = Utilities.formatDate(new Date(pin.rc || pin.at), TZ, 'yyyyMMdd'),
       uk = 'SVN_' + day + '_' + Utilities.base64EncodeWebSafe(me.email).slice(0, 30), gk = 'SVG_' + day;
     P.setProperty(uk, String(Math.max(0, Number(P.getProperty(uk) || 0) - 1))); P.setProperty(gk, String(Math.max(0, Number(P.getProperty(gk) || 0) - 1)));
     return { ok: true };
@@ -411,7 +436,7 @@ function admin_(p) {
   var db = it.hasNext() ? JSON.parse(it.next().getBlob().getDataAsString('UTF-8')) : { pins: [] };
   var pins = (db.pins || []).map(function (x) {
     return { id: x.id, k: x.k, lat: x.lat, lng: x.lng, acc: x.acc, media: x.media, pts: x.pts || [], ptc: x.ptc || {}, mt: x.mt || [],
-      spk: x.spk || 0, name: x.name || '', note: x.note || '', test: !!x.test, by: x.by, at: x.at, team: x.team || '', nph: (x.ph || []).length, ph: x.ph || [], ed: x.ed || null, pv: x.pv || '', dt: x.dt || '', dz: x.dz || 0 };
+      spk: x.spk || 0, name: x.name || '', note: x.note || '', test: !!x.test, by: x.by, at: x.at, team: x.team || '', nph: (x.ph || []).length, ph: x.ph || [], ed: x.ed || null, qk: x.qk ? x.qk.c : '', rc: x.rc || '', pv: x.pv || '', dt: x.dt || '', dz: x.dz || 0 };
   });
   // [r185] nw (สาขาใหม่?) คำนวณครั้งเดียวต่อหมุดแล้วแคช 1 ชม. → ไม่ต้องอ่าน comp_base.json ก้อนใหญ่ทุกครั้งที่เปิดหน้า
   try {
@@ -444,6 +469,7 @@ function ping_(p) {
     var now = Date.now(); Object.keys(m).forEach(function (k) { if (now - m[k][0] > 21600000) delete m[k]; });
     var old = m[me.email] || []; m[me.email] = [now, team || old[1] || '', pic || old[2] || ''];
     c.put('PRES', JSON.stringify(m), 21600);
+    try { trkFlush_(trkBuf_()); } catch (e9) {}   // [r272] เก็บจุดที่ค้างในแคชลงไฟล์ แม้คนนั้นหยุดเดินแล้ว
   } finally { lock.releaseLock(); }
   try { regTouch_(me.email, team, pic); } catch (e8) {}
   return { ok: true };
@@ -536,11 +562,16 @@ function presence_() {
 var REGF = 'comp_survey_users.json', TRKF = 'comp_survey_track.json';
 function jfile_(name) { var it = DriveApp.getFolderById(prop_('FOLDER_ID')).getFilesByName(name); return it.hasNext() ? it.next() : null; }
 function jread_(name, dflt) { var f = jfile_(name); if (!f) return dflt; try { return JSON.parse(f.getBlob().getDataAsString('UTF-8')); } catch (e) { return dflt; } }
+// [r272] ใช้ก่อน "เขียนทับ" เสมอ: ไฟล์มีอยู่แต่อ่านไม่ได้ (Drive สะดุดชั่วคราว) = หยุด ไม่เขียนข้อมูลว่างทับของเดิม
+function jreadW_(name, dflt) {
+  var f = jfile_(name); if (!f) return dflt; var s = f.getBlob().getDataAsString('UTF-8'); if (!s) return dflt;
+  try { return JSON.parse(s); } catch (e) { throw new Error('อ่านข้อมูลไม่สำเร็จ — ลองใหม่อีกครั้ง'); }
+}
 function jwrite_(name, obj) { var txt = JSON.stringify(obj), f = jfile_(name); if (f) f.setContent(txt); else DriveApp.getFolderById(prop_('FOLDER_ID')).createFile(name, txt, 'application/json'); }
 function regGet_() {
   var c = CacheService.getScriptCache(), s = c.get('REG'); if (s) { try { return JSON.parse(s); } catch (e) {} }
   var r = null, f = jfile_(REGF);
-  if (f) { try { r = JSON.parse(f.getBlob().getDataAsString('UTF-8')); } catch (e1) { r = {}; } }
+  if (f) { try { r = JSON.parse(f.getBlob().getDataAsString('UTF-8')); } catch (e1) { return {}; } }   // [r272] อ่านพลาด = ไม่แคชค่าว่าง 6 ชม.
   else {   // ครั้งแรก: ตั้งต้นจากอีเมลผู้ส่งหมุดที่มีอยู่แล้ว
     r = {}; try { var db = jread_(FILE, { pins: [] }); (db.pins || []).forEach(function (x) { var e2 = String(x.by || '').toLowerCase(); if (!e2) return; var t = new Date(x.at).getTime() || 0, o = r[e2] || { f: t, l: t }; if (t && (!o.f || t < o.f)) o.f = t; if (t > (o.l || 0)) { o.l = t; if (x.team) o.team = x.team; } r[e2] = o; }); } catch (e3) {}
     try { jwrite_(REGF, r); } catch (e4) {}
@@ -554,7 +585,7 @@ function regTouch_(email, team, pic) {
   regGet_();
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
-    var r = jread_(REGF, {}), now = Date.now(), o = r[email] || { f: now };
+    var r = jreadW_(REGF, {}), now = Date.now(), o = r[email] || { f: now };
     o.l = now; if (team) o.team = team; if (pic) o.pic = pic; r[email] = o; jwrite_(REGF, r); c.put('REG', JSON.stringify(r), 21600);
   } finally { lock.releaseLock(); }
 }
@@ -564,6 +595,24 @@ function lastAll_() {
   var C = CacheService.getScriptCache(), s = C.get('LASTALL'); if (s) { try { return JSON.parse(s); } catch (e) {} }
   var db = jread_(TRKF, {}), o = {}; Object.keys(db).forEach(function (k) { var a = db[k] || []; if (a.length) o[k] = a[a.length - 1]; });
   try { C.put('LASTALL', JSON.stringify(o), 21600); } catch (e2) {} return o;
+}
+// [r272] จุดใหม่พักในแคชกลาง (TRB) แล้วเขียนลงไฟล์รวมทุกคนนาทีละครั้ง · เดิมทุกจุดของทุกคนเขียนไฟล์ทั้งก้อนและล็อกระบบ → ตอนทีมลงพร้อมกันหลายคน การส่งหมุดต้องรอคิว
+function trkBuf_() { try { return JSON.parse(CacheService.getScriptCache().get('TRB') || '{}'); } catch (e) { return {}; } }
+function trkFlush_(b) {   // ต้องถือ lock อยู่ก่อนเรียก
+  var ks = Object.keys(b), now = Date.now(), t0 = now, n = 0, cut = now - 14 * 864e5; if (!ks.length) return;
+  ks.forEach(function (k) { n += b[k].length; if (b[k][0] && b[k][0][0] < t0) t0 = b[k][0][0]; });
+  if (now - t0 < 60000 && n < 600) return;
+  var db = jreadW_(TRKF, {}), ad = []; try { ad = admins_(); } catch (e) {}
+  ks.forEach(function (k) {
+    var a = (db[k] || []).concat(b[k]).filter(function (x) { return x[0] >= cut; });
+    db[k] = ad.indexOf(k) >= 0 ? a.slice(-1) : a.slice(-2500);   // [r216] Super Admin: เก็บแค่ตำแหน่งล่าสุด
+  });
+  jwrite_(TRKF, db); CacheService.getScriptCache().remove('TRB');
+}
+function trkAll_() {   // ไฟล์ + จุดที่ยังพักในแคช (ตัดเวลาซ้ำ)
+  var b = trkBuf_(), db = jread_(TRKF, {});
+  Object.keys(b).forEach(function (k) { var a = db[k] || [], h = {}; a.forEach(function (x) { h[x[0]] = 1; }); db[k] = a.concat(b[k].filter(function (x) { return !h[x[0]]; })); });
+  return db;
 }
 function loc_(p) {
   var me = chkSess_(p.sess).email, la = Number(p.lat), lo = Number(p.lng), ac = Math.round(Number(p.acc) || 0);
@@ -576,13 +625,11 @@ function loc_(p) {
   if (last && now - last[0] < 60000 && distM_(last[1], last[2], la, lo) < 10) return { ok: true, skip: 1 };
   var lock = LockService.getScriptLock(); lock.waitLock(15000);
   try {
-    try { var la0 = lastAll_(); la0[me] = [now, Math.round(la * 1e5) / 1e5, Math.round(lo * 1e5) / 1e5, ac]; C.put('LASTALL', JSON.stringify(la0), 21600); } catch (e11) {}
-    var db = jread_(TRKF, {}), a = db[me] || [], cut = now - 14 * 864e5;
-    a.push([now, Math.round(la * 1e5) / 1e5, Math.round(lo * 1e5) / 1e5, ac]);
-    a = a.filter(function (x) { return x[0] >= cut; }); if (a.length > 2500) a = a.slice(-2500);
-    var adm = false; try { adm = admins_().indexOf(me) >= 0; } catch (e8) {}
-    if (adm) a = a.slice(-1);   // [r216] Super Admin: เก็บแค่ตำแหน่งล่าสุด (ให้หมุดขึ้น Team map) ไม่เก็บเส้นเดินทาง · ล้างประวัติเก่าของ Super Admin ทิ้งเมื่อส่งตำแหน่งครั้งถัดไป
-    db[me] = a; jwrite_(TRKF, db); C.put(key, JSON.stringify([now, la, lo]), 21600);
+    var pt = [now, Math.round(la * 1e5) / 1e5, Math.round(lo * 1e5) / 1e5, ac];
+    try { var la0 = lastAll_(); la0[me] = pt; C.put('LASTALL', JSON.stringify(la0), 21600); } catch (e11) {}
+    var b = trkBuf_(); (b[me] = b[me] || []).push(pt); C.put('TRB', JSON.stringify(b), 21600);
+    C.put(key, JSON.stringify([now, la, lo]), 21600);
+    try { trkFlush_(b); } catch (e12) {}
   } finally { lock.releaseLock(); }
   return { ok: true };
 }
@@ -591,7 +638,7 @@ function track_(p) {
   adminW_(p);   // [r254] ข้อมูลตำแหน่งทีม = เฉพาะ Super Admin เต็มสิทธิ์
   // [r214] เส้นวิ่งรายวัน: u = อีเมล · day = YYYY-MM-DD (เวลาไทย) → จุดทั้งหมดของวันนั้นของคนนั้นเท่านั้น (ย้อนหลังได้ 14 วัน)
   if (p.u && /^\d{4}-\d{2}-\d{2}$/.test(String(p.day || ''))) {
-    var s0 = new Date(p.day + 'T00:00:00+07:00').getTime(), e0 = s0 + 864e5, dbr = jread_(TRKF, {}), ue = String(p.u).toLowerCase(), ar = dbr[ue] || dbr[p.u] || [], oo = {};
+    var s0 = new Date(p.day + 'T00:00:00+07:00').getTime(), e0 = s0 + 864e5, dbr = trkAll_(), ue = String(p.u).toLowerCase(), ar = dbr[ue] || dbr[p.u] || [], oo = {};
     var isAd = false; try { isAd = admins_().indexOf(ue) >= 0; } catch (e8) {}   // [r222] Super Admin ไม่มีเส้นวิ่ง (ประวัติเก่าก็ไม่ส่งออก)
     oo[ue] = isAd ? [] : ar.filter(function (x) { return x[0] >= s0 && x[0] < e0; });
     return { ok: true, tr: oo, day: p.day, now: Date.now() };
@@ -601,7 +648,7 @@ function track_(p) {
     Object.keys(al).forEach(function (k) { if (al[k] && al[k][0] >= cl) ol[k] = [al[k]]; });
     return { ok: true, reg: presence_(), tr: ol, now: Date.now() };
   }
-  var days = Math.max(1, Math.min(14, Number(p.days) || 2)), cut = Date.now() - days * 864e5, db = jread_(TRKF, {}), o = {};
+  var days = Math.max(1, Math.min(14, Number(p.days) || 2)), cut = Date.now() - days * 864e5, db = trkAll_(), o = {};
   Object.keys(db).forEach(function (k) { var a = (db[k] || []).filter(function (x) { return x[0] >= cut; }); if (a.length) o[k] = p.last ? [a[a.length - 1]] : a; });
   return { ok: true, reg: presence_(), tr: o, now: Date.now() };
 }
@@ -642,7 +689,8 @@ function photo_(p) {
   var db = it.hasNext() ? JSON.parse(it.next().getBlob().getDataAsString('UTF-8')) : { pins: [] };
   var pin = (db.pins || []).filter(function (x) { return x.id === id; })[0];
   if (!pin || !pin.ph || !pin.ph[i]) throw new Error('ไม่พบรูป');
-  return { ok: true, img: 'data:image/jpeg;base64,' + Utilities.base64Encode(DriveApp.getFileById(pin.ph[i]).getBlob().getBytes()) };
+  var pf = DriveApp.getFileById(pin.ph[i]); if (!inPhotos_(pf)) throw new Error('ไม่พบรูป');
+  return { ok: true, img: 'data:image/jpeg;base64,' + Utilities.base64Encode(pf.getBlob().getBytes()) };
 }
 // [r195] Super Admin (ทั้ง 2 คน) แก้ข้อมูลหมุดที่ทีมส่งมาได้ · ตำแหน่ง/รูป/ผู้ส่ง/เวลาส่ง ไม่เปลี่ยน · บันทึก ed = ผู้แก้+เวลา
 function edit_(p) {
@@ -660,10 +708,21 @@ function edit_(p) {
     var q = { media: p.media === false ? false : (p.media === true ? true : pin.media), mt: p.mt, pts: p.pts, cnt: p.cnt, spk: p.spk === undefined ? pin.spk : p.spk, ptother: p.ptother, note: p.note };
     if (q.media === true && !mtOf_(q).length) throw new Error('เลือกประเภทสื่อ (Multimedia หรือ Radio) ก่อน');
     pin.media = q.media; pin.pts = ptsOf_(q); pin.ptc = ptcOf_(q); pin.mt = mtOf_(q); pin.spk = spkOf_(q); pin.name = cleanName_(name, k); pin.note = noteOf_(q);
-    pin.ed = { by: me.email, at: new Date().toISOString() };
+    pin.ed = { by: me.email, at: new Date().toISOString() }; delete pin.qk;   // แก้ข้อมูลแล้ว = ให้ระบบตรวจใหม่
     var txt = JSON.stringify({ pins: pins, upd: new Date().toISOString() }); f.setContent(txt);
     try { var C = CacheService.getScriptCache(); C.remove('adm_nw'); } catch (e2) {}
     return { ok: true, pin: { id: pin.id, k: pin.k, team: pin.team || '', media: pin.media, pts: pin.pts || [], ptc: pin.ptc || {}, mt: pin.mt || [], spk: pin.spk || 0, name: pin.name, note: pin.note || '', ed: pin.ed } };
+  } finally { lock.releaseLock(); }
+}
+
+// [r272] รายการ "ควรตรวจ": Super Admin กดยืนยันว่าปกติ → จำรหัสข้อสังเกตที่ตรวจแล้วไว้ที่หมุด (มีข้อสังเกตใหม่จะขึ้นอีก)
+function qok_(p) {
+  var me = adminW_(p), id = String(p.id || '').replace(/[^\w-]/g, ''), c = String(p.c || '').replace(/[^a-z,]/g, '').slice(0, 80); if (!id || !c) throw new Error('ข้อมูลไม่ถูกต้อง');
+  var lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    var f = jfile_(FILE), db = jreadW_(FILE, { pins: [] }), pin = (db.pins || []).filter(function (x) { return x.id === id; })[0]; if (!f || !pin) throw new Error('ไม่พบหมุดนี้');
+    pin.qk = { c: c, by: me.email, at: new Date().toISOString() }; db.upd = new Date().toISOString(); f.setContent(JSON.stringify(db));
+    return { ok: true, qk: c };
   } finally { lock.releaseLock(); }
 }
 
@@ -675,7 +734,7 @@ function del_(p) {
     var it = DriveApp.getFolderById(prop_('FOLDER_ID')).getFilesByName(FILE); if (!it.hasNext()) throw new Error('ไม่พบข้อมูล');
     var f = it.next(), db = JSON.parse(f.getBlob().getDataAsString('UTF-8')), pins = db.pins || [], pin = pins.filter(function (x) { return x.id === id; })[0];
     if (!pin) throw new Error('ไม่พบหมุดนี้ (อาจถูกลบไปแล้ว)');
-    var arc = jread_('comp_survey_deleted.json', []); arc.push({ pin: pin, by: me.email, at: new Date().toISOString() }); if (arc.length > 2000) arc = arc.slice(-2000); jwrite_('comp_survey_deleted.json', arc);
+    var arc = jreadW_('comp_survey_deleted.json', []); arc.push({ pin: pin, by: me.email, at: new Date().toISOString() }); if (arc.length > 2000) arc = arc.slice(-2000); jwrite_('comp_survey_deleted.json', arc);
     f.setContent(JSON.stringify({ pins: pins.filter(function (x) { return x.id !== id; }), upd: new Date().toISOString() }));
     try { CacheService.getScriptCache().remove('adm_nw'); } catch (e2) {}
     return { ok: true, id: id };
@@ -688,8 +747,7 @@ function review_(p) {
   if (!id || ['ok', 'bad', ''].indexOf(r) < 0) throw new Error('ข้อมูลไม่ถูกต้อง');
   var note = String(p.note || '').replace(/\s+/g, ' ').trim().slice(0, 200), lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
-    var f = DriveApp.getFolderById(prop_('FOLDER_ID')), it = f.getFilesByName(REVIEW), file = it.hasNext() ? it.next() : null, m = {};
-    if (file) { try { m = JSON.parse(file.getBlob().getDataAsString('UTF-8')); } catch (e) {} }
+    var f = DriveApp.getFolderById(prop_('FOLDER_ID')), it = f.getFilesByName(REVIEW), file = it.hasNext() ? it.next() : null, m = jreadW_(REVIEW, {});
     if (!r) delete m[id]; else m[id] = { r: r, by: me.email, at: new Date().toISOString(), note: note };
     var txt = JSON.stringify(m); if (file) file.setContent(txt); else f.createFile(REVIEW, txt, 'application/json');
     return { ok: true, rv: m[id] || null };

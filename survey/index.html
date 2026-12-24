@@ -161,7 +161,12 @@ body.hasmap header{padding-right:84px}
 .maplibregl-popup .maplibregl-popup-content span em.vk{font-style:normal;font-weight:700;color:#1E9E5A}
 [data-tip]{position:relative}[data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);right:0;padding:6px 12px;border-radius:999px;background:rgba(15,27,61,.92);border:1px solid rgba(234,241,255,.14);box-shadow:0 8px 22px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#E8EEFF;font:500 12px/1.3 Anuphan,sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transform:translateY(-3px);transition:opacity .14s,transform .14s}
 @media(hover:hover){[data-tip]:hover::after{opacity:1;transform:none}}
+.qb[hidden]{display:none}.qb{border-color:rgba(255,210,122,.5);background:rgba(255,210,122,.08)}.qb .h{display:flex;align-items:center;gap:5px}.qb .h button{margin-left:auto;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,210,122,.55);background:rgba(255,210,122,.14);color:#FFD27A;font:600 12.5px Anuphan,sans-serif}.qb .h button:disabled{opacity:.5}
+.qr{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:13px}.qr span{flex:1;min-width:0}.qr small{display:block;color:var(--sub);font-size:11.5px;line-height:1.4}.qr small.er{color:#FFB3C3}.qr button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 12px Anuphan,sans-serif}
+.und[hidden]{display:none}.done.wait .ck{background:linear-gradient(135deg,#FFD27A,#FFB84D);box-shadow:0 0 40px rgba(255,184,77,.35)}
+#wql{margin:0 0 16px;padding:0;list-style:none;text-align:left;font-size:14px;line-height:1.5}#wql li{padding:9px 12px;margin-top:6px;border-radius:12px;border:1px solid rgba(255,210,122,.45);background:rgba(255,210,122,.08)}#wql b{color:#FFD27A}
 </style></head><body class="out noteam"><div class="w">
+<div class="lg" id="wq" hidden role="dialog" aria-modal="true" aria-labelledby="wqt"><div class="lgc"><h2 id="wqt">ตรวจอีกครั้งก่อนส่ง</h2><ul id="wql"></ul><button type="button" class="go" id="wqb">กลับไปแก้ไข</button><button type="button" class="lgk" id="wqg">ข้อมูลถูกต้อง ส่งเลย</button></div></div>
 <div class="lg" id="lg" hidden role="dialog" aria-modal="true" aria-labelledby="lgt"><div class="lgc"><div class="lgi"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
 <h2 id="lgt">เชื่อมต่อตำแหน่งของคุณ</h2><p>ต้องอนุญาตตำแหน่งก่อนเริ่มใช้งาน<small>ส่งตำแหน่งเฉพาะตอนเปิดแอปนี้อยู่เท่านั้น</small></p>
 <button type="button" class="go" id="lgb">อนุญาตและเชื่อมต่อตำแหน่ง</button><button type="button" class="lgk" id="lgk" style="display:none">ข้ามไปก่อน (Super Admin)</button><div id="lgs" role="status"></div></div></div>
@@ -169,6 +174,7 @@ body.hasmap header{padding-right:84px}
 <header><svg width="44" height="44" viewBox="-14 -14 820 748" role="img" aria-label="VANTAGE" style="overflow: visible"><defs><linearGradient id="asv" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="420" y2="720"><stop offset="0" stop-color="#F2FDFF"/><stop offset=".45" stop-color="#8FD6FF"/><stop offset="1" stop-color="#3E8CFF"/></linearGradient><linearGradient id="bsv" gradientUnits="userSpaceOnUse" x1="200" y1="0" x2="460" y2="720"><stop offset="0" stop-color="#6CC4FF"/><stop offset=".55" stop-color="#2F73F5"/><stop offset="1" stop-color="#4F46E5"/></linearGradient><linearGradient id="csv" gradientUnits="userSpaceOnUse" x1="640" y1="0" x2="420" y2="700"><stop offset="0" stop-color="#C6F3FF"/><stop offset="1" stop-color="#3C86FF"/></linearGradient><radialGradient id="osv" cx=".38" cy=".34" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#8FE3FF"/><stop offset="1" stop-color="#2F73F5"/></radialGradient></defs><g fill="none" stroke="#0A2A78" stroke-width="34" stroke-linejoin="miter" stroke-miterlimit="2.5"><path d="M65.2 6.0 154.6 6.0 396.4 720.1Z"/><path d="M154.6 6.0 244.3 6.0 440.7 485.8 396.4 720.1Z"/><path d="M396.4 720.1 440.7 485.8 646.7 3.0 708.3 3.0Z"/><path d="M616.9 72.6Q629.7 42.6 614.1 26.3Q598.5 10.0 578.9 10.0H569.9V0.0H776.3L792.3 10.0H775.3Q753.3 10.0 728.6 24.5Q703.9 39.0 678.0 73.0Z"/><path d="M271.9 72.6 96.0 73.0Q80.4 39.0 55.7 24.5Q31.0 10.0 8.0 10.0L-8.0 10.0 L8.0 0.0H318.5V10.0H309.5Q290.5 10.0 276.0 26.3Q261.5 42.6 271.9 72.6Z"/></g><g fill="none" stroke="#0A2A78" stroke-width="34" stroke-linejoin="round"><circle cx="443" cy="218" r="62"/></g><g fill="none" stroke="#7FD4FF" stroke-width="9" stroke-linejoin="miter" stroke-miterlimit="2"><path d="M65.2 6.0 154.6 6.0 396.4 720.1Z"/><path d="M154.6 6.0 244.3 6.0 440.7 485.8 396.4 720.1Z"/><path d="M396.4 720.1 440.7 485.8 646.7 3.0 708.3 3.0Z"/><path d="M616.9 72.6Q629.7 42.6 614.1 26.3Q598.5 10.0 578.9 10.0H569.9V0.0H776.3L792.3 10.0H775.3Q753.3 10.0 728.6 24.5Q703.9 39.0 678.0 73.0Z"/><path d="M271.9 72.6 96.0 73.0Q80.4 39.0 55.7 24.5Q31.0 10.0 8.0 10.0L-8.0 10.0 L8.0 0.0H318.5V10.0H309.5Q290.5 10.0 276.0 26.3Q261.5 42.6 271.9 72.6Z"/></g><path d="M65.2 6.0 154.6 6.0 396.4 720.1Z" fill="url(#asv)"/><path d="M396.4 720.1 440.7 485.8 646.7 3.0 708.3 3.0Z" fill="url(#csv)"/><path d="M154.6 6.0 244.3 6.0 440.7 485.8 396.4 720.1Z" fill="url(#bsv)"/><path d="M616.9 72.6Q629.7 42.6 614.1 26.3Q598.5 10.0 578.9 10.0H569.9V0.0H776.3L792.3 10.0H775.3Q753.3 10.0 728.6 24.5Q703.9 39.0 678.0 73.0Z" fill="url(#csv)"/><path d="M271.9 72.6 96.0 73.0Q80.4 39.0 55.7 24.5Q31.0 10.0 8.0 10.0L-8.0 10.0 L8.0 0.0H318.5V10.0H309.5Q290.5 10.0 276.0 26.3Q261.5 42.6 271.9 72.6Z" fill="url(#asv)"/><circle cx="443" cy="218" r="62" fill="#0A1A44" fill-opacity=".6" stroke="#CFFAF1" stroke-opacity=".85" stroke-width="7"/><circle cx="443" cy="218" r="36" fill="url(#osv)" stroke="#fff" stroke-opacity=".9" stroke-width="4"/><circle cx="443" cy="218" r="36" fill="none" stroke="#35D0FF" stroke-width="6"><animate attributeName="r" values="36;120" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.7;0" dur="2.4s" repeatCount="indefinite"/></circle></svg><div><b>Competitor In-Store Media Survey</b><small>By VANTAGE</small></div></header>
 <div class="pg"><i id="pg"></i></div>
 
+<section class="c qb" id="qb" hidden><div class="h">รอส่ง <b id="qbn"></b> หมุด<button type="button" id="qbs">ส่งตอนนี้</button></div><div class="m" id="qbm">เก็บไว้ในเครื่องแล้ว · จะส่งเองเมื่อมีสัญญาณและเปิดหน้านี้อยู่</div><div id="qbl"></div></section>
 <div id="fm">
 <section class="c"><div class="h"><em id="e0">0</em>เข้าสู่ระบบ</div>
   <div class="m" style="margin:0 0 8px">เลือกทีมของคุณก่อน แล้วจึงเลือกอีเมลเพื่อเข้าสู่ระบบ</div>
@@ -211,7 +217,7 @@ body.hasmap header{padding-right:84px}
 
 </div>
 
-<section class="c done" id="dn"><div class="ck">✓</div><h2>ส่งหมุดเรียบร้อย</h2><p id="dm">ทีมงานจะเห็นหมุดนี้ใน VANTAGE</p><button class="btn go" id="again" type="button">ส่งหมุดต่อ</button><button class="btn und" id="und" type="button" hidden>ส่งผิด? ยกเลิกหมุดนี้</button></section>
+<section class="c done" id="dn"><div class="ck">✓</div><h2 id="dh">ส่งหมุดเรียบร้อย</h2><p id="dm">ทีมงานจะเห็นหมุดนี้ใน VANTAGE</p><button class="btn go" id="again" type="button">ส่งหมุดต่อ</button><button class="btn und" id="und" type="button" hidden>ส่งผิด? ยกเลิกหมุดนี้</button></section>
 </div>
 
 <div id="mp" hidden><div class="mph"><b>แผนที่คู่แข่ง · VANTAGE</b><button type="button" id="mpx" aria-label="ปิด">✕</button></div><div id="mpm"></div><div id="mps">กำลังโหลดแผนที่…</div><button type="button" id="mpt" aria-label="ชั้นข้อมูล"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3C4043" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></button><div id="mpp"><div id="mpl"></div><div id="mpn"></div></div></div>
@@ -219,7 +225,7 @@ body.hasmap header{padding-right:84px}
 
 <script>
 // [r229] บังคับเวอร์ชันปัจจุบันเสมอ: ตรวจรหัสเวอร์ชัน (v.json) ทุกครั้งที่เปิดหน้า · ทุก 60 วิ · และทุกครั้งที่กลับมาเปิดแอป → ไม่ตรง = รีเฟรชเป็นเวอร์ชันใหม่ทันที (กำลังส่งข้อมูลอยู่จะรอให้เสร็จก่อน ไม่ทำข้อมูลหาย)
-var BUILD = 'b20261223233643', BCK = 0;
+var BUILD = 'b20261224171154', BCK = 0;
 // [r270] ใช้เวอร์ชันล่าสุดเท่านั้น: เจอเวอร์ชันใหม่ = รีเฟรชทันที แม้กรอกค้างอยู่ (เก็บร่างข้อมูล+รูปไว้ในเครื่องชั่วคราวแล้วเติมคืน) · รอเฉพาะตอนกำลังส่ง/หน้าส่งสำเร็จ
 var VGO = 0;
 function idb(mode, fn) {
@@ -238,14 +244,29 @@ function verGo(go) {
     if (st === 'wait') return;
     clearInterval(t);
     if (st === 'free') { go(); return; }
-    var d = { t: Date.now(), k: S.k, nm: $('nm').value, nt: $('nt').value, po: $('po').value, media: S.media, mt: S.mt, pts: S.pts, cnt: S.cnt, spk: S.spk, cid: S.cid, lat: S.lat, lng: S.lng, acc: S.acc, posAt: S.posAt, photos: S.photos, fids: S.pm.map(function (m) { return m.fid || ''; }) };
+    var d = draftObj(1);
     idb('readwrite', function (s) { s.put(d, 'draft'); }).then(go).catch(function () { if (!S.photos.length) { go(); return; } VGO = 0; });   // เก็บร่างไม่ได้และมีรูป = ไม่รีเฟรช (เซิร์ฟเวอร์จะกันตอนส่ง)
   }
+}
+// [r272] ร่างฟอร์ม: เก็บทุกครั้งที่สลับแอป/พับจอ (มือถือมักปิดแท็บเองตอนเปิดกล้องหรือรับสาย) → เปิดกลับมาข้อมูลยังอยู่ · อายุ 30 นาที · ส่งแล้ว/เริ่มใหม่ = ลบ
+var DRF = 1;
+function formHas() { return S.media !== null || S.photos.length > 0 || !!$('nm').value || !!$('nt').value; }
+function draftDel() { idb('readwrite', function (s) { s.delete('draft'); }).catch(function () {}); }
+function draftSave() { if (DRF || VGO || S.busy || $('dn').style.display === 'block' || !formHas()) return; var d = draftObj(0); idb('readwrite', function (s) { s.put(d, 'draft'); }).catch(function () {}); }
+document.addEventListener('visibilitychange', function () { if (document.hidden) draftSave(); });
+window.addEventListener('pagehide', draftSave);
+var DSG = '';
+setInterval(function () {   // บันทึกระหว่างกรอกด้วย (เฉพาะเมื่อมีอะไรเปลี่ยน) เพราะตอนแท็บถูกปิดกะทันหันเบราว์เซอร์ไม่รอให้บันทึกเสร็จ
+  if (DRF || !formHas()) return; var g = [S.k, $('nm').value, $('nt').value, $('po').value, S.media, S.mt, JSON.stringify(S.cnt), S.pts, S.spk, S.photos.length, S.posAt, S.pm.filter(function (m) { return m.fid; }).length, S.cid].join('|');
+  if (g !== DSG) { DSG = g; draftSave(); }
+}, 3000);
+function draftObj(v) {
+  return { v: v, t: Date.now(), k: S.k, nm: $('nm').value, nt: $('nt').value, po: $('po').value, media: S.media, mt: S.mt, pts: S.pts, cnt: S.cnt, spk: S.spk, cid: S.cid, lat: S.lat, lng: S.lng, acc: S.acc, posAt: S.posAt, photos: S.photos, fids: S.pm.map(function (m) { return m.fid || ''; }) };
 }
 function draftBack() {
   var d;
   idb('readwrite', function (s) { var r = s.get('draft'); r.onsuccess = function () { d = r.result; s.delete('draft'); }; }).then(function () {
-    if (!d || Date.now() - d.t > 600000) return;
+    if (!d || Date.now() - d.t > 1800000 || formHas()) return;
     var i = V.brands.map(function (b) { return b.k; }).indexOf(d.k); if (i >= 0) $('br').children[i].click();
     $('nm').value = d.nm || ''; $('nt').value = d.nt || '';
     if (d.media !== null) $('mc').querySelector('[data-m="' + (d.media ? 1 : 0) + '"]').click();
@@ -256,14 +277,14 @@ function draftBack() {
     if (d.lat != null && S.lat == null) { setPos(d.lat, d.lng, d.acc, 'ตำแหน่งที่กดไว้'); S.posAt = d.posAt; }
     S.photos = d.photos || []; S.pm = S.photos.map(function (x, n) { var f = (d.fids || [])[n] || ''; return { fid: f, st: f ? 'ok' : 'err', cid: S.cid, p: Promise.resolve() }; });
     draw();
-    var bn = document.createElement('div'); bn.id = 'vbn'; bn.textContent = '✓ อัปเดตเป็นเวอร์ชันล่าสุดแล้ว — ข้อมูลที่กรอกยังอยู่'; bn.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99999;padding:10px 12px;border-radius:12px;background:#0A63E8;color:#fff;font:600 13px Anuphan,sans-serif;text-align:center';
+    var bn = document.createElement('div'); bn.id = 'vbn'; bn.textContent = d.v ? '✓ อัปเดตเป็นเวอร์ชันล่าสุดแล้ว — ข้อมูลที่กรอกยังอยู่' : '✓ คืนข้อมูลที่กรอกค้างไว้ให้แล้ว'; bn.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99999;padding:10px 12px;border-radius:12px;background:#0A63E8;color:#fff;font:600 13px Anuphan,sans-serif;text-align:center';
     document.body.appendChild(bn); setTimeout(function () { bn.remove(); }, 5000);
-  }).catch(function () {});
+  }).catch(function () {}).then(function () { DRF = 0; });
 }
 function vChk() {
   if (BUILD.indexOf('__') === 0 || BCK) return; BCK = 1;
   fetch('v.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-    BCK = 0; if (!j || !j.b || j.b === BUILD) return;
+    BCK = 0; if (!j || !j.b) return; if (j.b === BUILD) { try { sessionStorage.removeItem('vsv_rl'); } catch (e) {} return; }   // [r272] เป็นรุ่นล่าสุดแล้ว = ล้างตัวนับ (เดิมแท็บที่เปิดค้างเจออัปเดตครบ 3 รอบแล้วจะไม่อัปเดตอีก)
     var n = 0; try { n = Number(sessionStorage.getItem('vsv_rl') || 0); } catch (e) {}
     if (n >= 3) return;   // กันรีเฟรชวนลูปถ้าแคชเครือข่ายยังเป็นของเก่า
     var go = function () { try { sessionStorage.setItem('vsv_rl', String(n + 1)); } catch (e) {} location.replace(location.pathname + '?v=' + j.b + location.hash); };
@@ -347,7 +368,7 @@ function teamUi() {
   document.body.classList.toggle('noteam', !S.team);
   $('tmb').className = 'dd' + (!S.team && (S.sess || S.tok) ? ' bad' : '');
 }
-// [r255] ตำแหน่งนี้ (แบรนด์เดียวกัน ≤40 ม.) มีทีมเข้าสำรวจแล้ว → แจ้งทันทีและส่งซ้ำไม่ได้ (เซิร์ฟเวอร์ปฏิเสธซ้ำตอนส่ง)
+// [r255] ตำแหน่งนี้ (แบรนด์เดียวกัน ≤50 ม.) มีทีมเข้าสำรวจแล้ว → แจ้งทันทีและส่งซ้ำไม่ได้ (เซิร์ฟเวอร์ปฏิเสธซ้ำตอนส่ง)
 var DUP = { key: '', seq: 0 };
 function dupShow() {
   var d = S.dup, e = $('dupm'); if (!e) return; e.hidden = !d; if (!d) { e.textContent = ''; return; }
@@ -419,6 +440,7 @@ function enter(email) {
   document.body.classList.remove('out'); window.scrollTo(0, 0); chk();
   $('mapb').className = 'adm on'; document.body.classList.add('hasmap');
   locGate();   // [r196] ต้องอนุญาตตำแหน่งทุกครั้ง · ผ่านแล้วค่อยเริ่มใช้งาน (quickStart)
+  qLoad().then(function () { setTimeout(qRun, 4000); });   // [r272] มีหมุดค้างส่งจากรอบก่อน → ส่งต่อ
   hb(); if (!window._hb) window._hb = setInterval(hb, 45000);
   api({ act: 'isadmin', sess: S.sess }).then(function (x) { if (x && x.ok && x.admin) { $('adm').className = 'adm on'; $('lgk').style.display = ''; $('lgk').onclick = function () { $('lg').hidden = true; document.body.style.overflow = ''; if (!LC.started) { LC.started = 1; mpWarm(); setTimeout(quickStart, 200); } }; } }).catch(function () {});
 }
@@ -517,7 +539,7 @@ function gStart() {
 // ดึงรูปโปรไฟล์ Google แบบเงียบ (prompt=none) สำหรับคนที่ล็อกอินค้างไว้ก่อนมีฟีเจอร์รูป · ลองไม่เกิน 1 ครั้ง/7 วัน · ไม่ขอรหัสผ่าน/ไม่แตะเซสชันเดิม
 function picSilent(force) {
   var em = lsGet('vsv_em'); if (!em || lsGet('vsv_pic') || !CFG.CLIENT_ID) return;
-  if (!force && Date.now() - Number(lsGet('vsv_picTry') || 0) < 36e5) return;
+  if (!force && (DRF || formHas() || navigator.onLine === false || Date.now() - Number(lsGet('vsv_picTry') || 0) < (lsGet('vsv_picErr') === '1' ? 6048e5 : 36e5))) return;   // [r272] ไม่พาออกจากหน้าตอนกรอกค้าง/ไม่มีเน็ต · เคยไม่สำเร็จ = ลองใหม่ทุก 7 วัน
   lsSet('vsv_picTry', String(Date.now()));
   var n = String(Date.now()) + Math.random(); try { var a = new Uint8Array(16); crypto.getRandomValues(a); n = Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); } catch (e) {}
   try { sessionStorage.setItem('vsv_nonce', n); sessionStorage.setItem('vsv_silent', '1'); } catch (e) { return; }
@@ -807,29 +829,126 @@ function draw() {
   $('fb').disabled = S.photos.length >= 10; $('pcn').textContent = S.photos.length + ' รูป · ขั้นต่ำ 1 · สูงสุด 10'; $('pcn').style.color = S.photos.length >= 1 ? '' : '#ff8a8a'; chk();
 }
 
-// ส่ง · รหัสส่ง (cid) คงเดิมจนกว่าสำเร็จ → เน็ตหลุดแล้วกดส่งใหม่ = ไม่เกิดหมุดซ้ำ
+// [r272] ข้อสังเกตก่อนส่ง (ไม่บังคับแก้) · เกณฑ์ตั้งจากข้อมูลจริง: มากสุดที่เคยพบ 7 จอ/จุด · 11 จอ/สาขา · POS 4 จอ
+function warns() {
+  var o = [], nm = $('nm').value.trim(), tot = 0;
+  if (nm.length < 3 || /^[\d\s.\-\/]+$/.test(nm)) o.push(['ชื่อสาขา', 'สั้นหรือเป็นตัวเลขอย่างเดียว “' + nm + '”']);
+  if (S.media && !isRadio()) {
+    S.pts.forEach(function (n) {
+      var c = S.cnt[n] || {}, s = Number(c.s) || 0, p = Number(c.p) || 0; tot += s;
+      if (n !== 'POS' && s < p) o.push([n, p + ' จุด แต่มีแค่ ' + s + ' จอ (1 จุดต้องมีอย่างน้อย 1 จอ)']);
+      else if (n === 'POS' ? s > 6 : p && s / p > 7) o.push([n, n === 'POS' ? s + ' จอ มากกว่าที่พบทั่วไป' : s + ' จอใน ' + p + ' จุด มากกว่าที่พบทั่วไป']);
+    });
+    if (tot > 14) o.push(['จำนวนจอรวม', tot + ' จอ มากกว่าที่พบทั่วไป']);
+    if (S.pts.indexOf('อื่นๆ') >= 0) { var ot = $('po').value.trim(); if (!ot) o.push(['อื่นๆ', 'ยังไม่ได้ระบุว่าอยู่จุดไหน']); else if (/ลำโพง/.test(ot)) o.push(['อื่นๆ', 'ลำโพงให้ใส่ในช่อง “จำนวนลำโพง” ไม่นับเป็นจอ']); }
+  }
+  if (S.media && S.spk > 12) o.push(['ลำโพง', S.spk + ' ตัว มากกว่าที่พบทั่วไป']);
+  if (S.photos.some(function (x, i) { return S.photos.indexOf(x) !== i; })) o.push(['รูปถ่าย', 'มีรูปซ้ำกัน']);
+  return o;
+}
+$('wqb').onclick = function () { $('wq').hidden = true; };
+$('wqg').onclick = function () { $('wq').hidden = true; doSend(); };
 $('go').onclick = function () {
+  var w = warns(); if (!w.length) { doSend(); return; }
+  $('wql').innerHTML = ''; w.forEach(function (x) { var l = document.createElement('li'), b = document.createElement('b'); b.textContent = x[0]; l.appendChild(b); l.appendChild(document.createTextNode(' — ' + x[1])); $('wql').appendChild(l); });
+  $('wq').hidden = false;
+};
+// ===== [r272] คิวส่งหมุด: เก็บหมุด+รูปลงเครื่อง (IndexedDB) ก่อนส่งเสมอ → เน็ตหลุด/ปิดหน้า ข้อมูลไม่หาย · ส่งเองเมื่อเน็ตกลับมา (หน้าเปิดอยู่) · รหัสส่ง (cid) คงเดิม = ไม่เกิดหมุดซ้ำ
+var QU = { l: [], run: 0, fg: '', dn: '' };
+function qPut(it) { return idb('readwrite', function (s) { s.put(it, 'q:' + it.cid); }); }
+function qDel(cid) { return idb('readwrite', function (s) { s.delete('q:' + cid); }).catch(function () {}).then(qLoad); }
+function qLoad() {
+  var o = [], em = lsGet('vsv_em');
+  return idb('readonly', function (s) { var c = s.openCursor(); c.onsuccess = function () { var r = c.result; if (!r) return; if (String(r.key).indexOf('q:') === 0 && r.value.em === em) o.push(r.value); r.continue(); }; }).then(function () { o.sort(function (a, b) { return a.t - b.t; }); QU.l = o; qDraw(); }).catch(function () {});
+}
+function qDraw() {
+  var l = S.sess ? QU.l.filter(function (x) { return x.cid !== QU.fg; }) : []; $('qb').hidden = !l.length; if (!l.length) return;
+  $('qbm').textContent = l.every(function (x) { return x.bad; }) ? 'ส่งไม่ได้ · อ่านเหตุผลแล้วลบออกได้' : 'เก็บไว้ในเครื่องแล้ว · จะส่งเองเมื่อมีสัญญาณและเปิดหน้านี้อยู่';
+  $('qbn').textContent = l.length; $('qbs').disabled = !!QU.run; $('qbs').textContent = QU.run ? 'กำลังส่ง…' : 'ส่งตอนนี้'; $('qbl').innerHTML = '';
+  l.forEach(function (it) {
+    var r = document.createElement('div'), s = document.createElement('span'), sm = document.createElement('small'), b = document.createElement('button'), br = V.brands.filter(function (x) { return x.k === it.p.k; })[0];
+    r.className = 'qr'; s.textContent = (br ? br.n + ' · ' : '') + it.p.name; sm.className = it.err ? 'er' : ''; sm.textContent = it.err || new Date(it.t).toLocaleString('en-GB', { timeZone: 'Asia/Bangkok', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', '') + ' · ' + it.ph.length + ' รูป'; s.appendChild(sm);
+    b.type = 'button'; b.textContent = 'ลบ'; b.onclick = function () { if (b.textContent === 'ลบ') { b.textContent = 'ยืนยันลบ'; setTimeout(function () { b.textContent = 'ลบ'; }, 5000); } else if (QU.run !== it.cid) qDel(it.cid); };
+    r.appendChild(s); r.appendChild(b); $('qbl').appendChild(r);
+  });
+}
+function post(o, ms) {   // ส่งแบบมีเวลาจำกัด (เดิมเน็ตค้าง = หมุน “กำลังส่ง” ไม่จบ)
+  var c = window.AbortController ? new AbortController() : null, tm = null;
+  o.vn = VN; o.dk = IS_DESK ? 1 : 0; o.sess = S.sess; o.token = S.sess ? '' : S.tok;
+  var cut = new Promise(function (x, no) { tm = setTimeout(function () { if (c) c.abort(); no(new Error('timeout')); }, ms); });
+  return Promise.race([fetch(CFG.API, { method: 'POST', body: JSON.stringify(o), signal: c ? c.signal : undefined }).then(function (r) { return r.json(); }), cut]).then(function (r) { clearTimeout(tm); return r; }, function (e) { clearTimeout(tm); throw e; });
+}
+function qSubmit(it, ms) {
+  var o = { bv: BUILD, qs: Math.max(0, Math.round((Date.now() - it.t) / 1000)), cid: it.cid, phids: it.fid.filter(Boolean), photos: it.ph.filter(function (d, i) { return !it.fid[i]; }) }; for (var k in it.p) o[k] = it.p[k];
+  return post(o, ms);
+}
+function qUp(it) {   // อัปโหลดรูปที่ยังไม่ขึ้นทีละรูป (สำเร็จรูปไหนจำไว้ รอบหน้าไม่ส่งซ้ำ)
+  return it.ph.reduce(function (pr, d, i) {
+    return pr.then(function () { if (it.fid[i]) return; return post({ act: 'upphoto', cid: it.cid, d: d }, 60000).then(function (r) { if (r && r.ok && r.fid) { it.fid[i] = r.fid; return qPut(it).catch(function () {}); } }); });
+  }, Promise.resolve());
+}
+function sentClear() { MP.t = 0; MP.d = null; try { localStorage.removeItem('vsv_mapd'); } catch (e) {} }
+function qRun(manual) {
+  if (QU.run || !S.sess || document.hidden || navigator.onLine === false || S.busy) return;
+  var l = QU.l.filter(function (x) { return x.cid !== QU.fg && (manual || !x.bad); }); if (!l.length) return;
+  QU.run = 1; qDraw();
+  var end = function () { QU.run = 0; qLoad(); };
+  (function next() {
+    var it = l.shift(); if (!it || !S.sess) { end(); return; } QU.run = it.cid;
+    qUp(it).then(function () { return qSubmit(it, 60000); }).then(function (r) {
+      if (r && r.ok) { sentClear(); if (QU.dn === it.cid) doneShow(r); return qDel(it.cid).then(next); }
+      var m = String(r && r.error || ''); if (!r || r.sys || /^LOC:/.test(m)) { end(); return; }
+      if (/^VER:/.test(m)) { end(); BCK = 0; vChk(); return; }
+      if (/^AUTH:/.test(m)) { it.err = 'ต้องเข้าสู่ระบบใหม่ก่อนส่ง'; return qPut(it).then(end); }
+      if (/^รูปไม่ถูกต้อง/.test(m) && !it.rf) { it.rf = 1; it.fid = []; return qPut(it).then(end); }   // รูปบนระบบหายไป → รอบหน้าอัปโหลดจากเครื่องใหม่
+      it.err = 'ส่งไม่ได้: ' + m; it.bad = /^วันนี้/.test(m) ? 0 : 1; return qPut(it).then(next);
+    }).catch(end);   // เน็ตยังไม่ดี → หยุดรอบนี้ รอรอบหน้า
+  })();
+}
+setInterval(function () { if (QU.l.length) qRun(); }, 30000);
+window.addEventListener('online', function () { setTimeout(qRun, 1500); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(qRun, 1500); });
+$('qbs').onclick = function () { if (navigator.onLine === false) { $('qbm').textContent = 'ยังไม่มีสัญญาณอินเทอร์เน็ต · จะส่งเองเมื่อสัญญาณกลับมา'; return; } qRun(1); };
+function doneShow(r, wait) {
+  S.busy = false; $('st').textContent = ''; $('fm').style.display = 'none'; $('bar').style.display = 'none'; $('dn').style.display = 'block'; $('dn').classList.toggle('wait', !!wait); $('dn').querySelector('.ck').textContent = wait ? '⏳' : '✓';
+  $('dh').textContent = wait ? 'เก็บหมุดไว้ในเครื่องแล้ว' : 'ส่งหมุดเรียบร้อย';
+  $('dm').textContent = wait ? 'ยังไม่ได้ส่งขึ้นระบบ เพราะสัญญาณไม่ดี · จะส่งเองเมื่อสัญญาณกลับมาและเปิดหน้านี้อยู่' : r.dup ? 'หมุดนี้เคยส่งแล้ว (ไม่สร้างซ้ำ)' : 'ทีมงานจะเห็นหมุดนี้ใน VANTAGE'; window.scrollTo(0, 0);
+  S.last = wait || r.dup ? '' : (r.id || ''); $('und').hidden = !S.last; $('und').textContent = 'ส่งผิด? ยกเลิกหมุดนี้';
+}
+function doSend() {
+  if (S.busy) return;
   S.busy = true; $('st').removeAttribute('data-miss'); $('st').className = 'st'; chk(); $('st').style.color = 'var(--sub)'; $('st').textContent = 'กำลังส่ง…';
   function fail(m) { S.busy = false; chk(); $('st').style.color = 'var(--er)'; $('st').textContent = m; }
-  if (S.pm.some(function (m) { return m.st === 'up'; })) $('st').textContent = 'กำลังอัปโหลดรูป…';
-  Promise.all(S.pm.map(function (m) { return m.p; })).then(function () {
-    $('st').textContent = 'กำลังส่ง…';
-    var ids = [], fb = []; S.photos.forEach(function (d, i) { var m = S.pm[i]; if (m && m.fid) ids.push(m.fid); else fb.push(d); });
-    return fetch(CFG.API, { method: 'POST', body: JSON.stringify({ vn: VN, bv: BUILD, dk: IS_DESK ? 1 : 0, sess: S.sess, token: S.sess ? '' : S.tok, cid: S.cid, k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, team: S.team, posAge: Math.round((Date.now() - S.posAt) / 1000), name: $('nm').value, media: S.media, pts: S.media && !isRadio() ? S.pts : [], mt: S.media ? S.mt : [], cnt: S.media && !isRadio() ? S.cnt : {}, spk: S.media ? S.spk : 0, ptother: !isRadio() && S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: $('nt').value, photos: fb, phids: ids }) });
-  })
-    .then(function (r) { return r.json(); }).then(function (r) {
-      if (!r || !r.ok) {
-        var m = String(r && r.error || 'ไม่ทราบสาเหตุ');
-        if (/^AUTH:/.test(m)) { S.tok = ''; S.sess = ''; lsSet('vsv_sess', ''); document.body.classList.add('out'); $('gbtn').style.display = ''; $('alt').style.display = ''; $('who').className = 'm er'; $('who').textContent = m.replace(/^AUTH:\s*/, ''); initG(); }
-        if (/^VER:/.test(m)) { fail('มีเวอร์ชันใหม่ — กำลังอัปเดต ข้อมูลยังอยู่ แล้วกดส่งอีกครั้ง'); BCK = 0; vChk(); return; }
-        return fail('ส่งไม่สำเร็จ: ' + m.replace(/^AUTH:\s*/, '') + ' — ข้อมูลยังอยู่');
-      }
-      if (r.sess) { S.sess = r.sess; lsSet('vsv_sess', r.sess); }
-      S.busy = false; $('st').textContent = ''; $('fm').style.display = 'none'; $('bar').style.display = 'none'; $('dn').style.display = 'block'; MP.t = 0; MP.d = null; try { localStorage.removeItem('vsv_mapd'); } catch (e) {}
-      $('dm').textContent = r.dup ? 'หมุดนี้เคยส่งแล้ว (ไม่สร้างซ้ำ)' : 'ทีมงานจะเห็นหมุดนี้ใน VANTAGE'; window.scrollTo(0, 0);
-      S.last = r.dup ? '' : (r.id || ''); $('und').hidden = !S.last; $('und').textContent = 'ส่งผิด? ยกเลิกหมุดนี้';
-    }).catch(function () { fail('ส่งไม่สำเร็จ: เชื่อมต่อไม่ได้ — กดส่งอีกครั้งได้ (ข้อมูลยังอยู่)'); });
-};
+  var rad = isRadio(), saved = false, pm = S.pm.slice(), it = { cid: S.cid, em: lsGet('vsv_em'), t: Date.now(), n: 0, err: '', ph: S.photos.slice(), fid: [],
+    p: { k: S.k, lat: S.lat, lng: S.lng, acc: S.acc, team: S.team, posAge: Math.round((Date.now() - S.posAt) / 1000), name: $('nm').value, media: S.media, pts: S.media && !rad ? S.pts : [], mt: S.media ? S.mt : [], cnt: S.media && !rad ? S.cnt : {}, spk: S.media ? S.spk : 0, ptother: !rad && S.pts.indexOf('อื่นๆ') >= 0 ? $('po').value : '', note: $('nt').value } };
+  var fids = function () { it.fid = it.ph.map(function (d, i) { return (pm[i] && pm[i].fid) || ''; }); };
+  fids(); QU.fg = it.cid;
+  qPut(it).then(function () { saved = true; }).catch(function () {}).then(function () {
+    if (navigator.onLine === false) throw new Error('offline');
+    if (!pm.some(function (m) { return m.st === 'up'; })) return;
+    $('st').textContent = 'กำลังอัปโหลดรูป…';
+    return Promise.race([Promise.all(pm.map(function (m) { return m.p; })), new Promise(function (ok) { setTimeout(ok, 25000); })]);
+  }).then(function () {
+    fids(); $('st').textContent = 'กำลังส่ง…'; return qSubmit(it, it.fid.every(Boolean) ? 30000 : 45000);
+  }).then(function (r) {
+    if (r && !r.ok && r.sys) throw new Error('sys');
+    QU.fg = ''; qDel(it.cid);
+    if (!r || !r.ok) {
+      var m = String(r && r.error || 'ไม่ทราบสาเหตุ');
+      if (/^AUTH:/.test(m)) { S.tok = ''; S.sess = ''; lsSet('vsv_sess', ''); document.body.classList.add('out'); $('gbtn').style.display = ''; $('alt').style.display = ''; $('who').className = 'm er'; $('who').textContent = m.replace(/^AUTH:\s*/, ''); initG(); }
+      if (/^LOC:/.test(m)) { LC.ok = false; try { localStorage.removeItem('vsv_loc2'); } catch (e) {} fail('ต้องยืนยันตำแหน่งอีกครั้ง แล้วกดส่งใหม่ (ข้อมูลยังอยู่)'); locGate(); return; }
+      if (/^VER:/.test(m)) { fail('มีเวอร์ชันใหม่ — กำลังอัปเดต ข้อมูลยังอยู่ แล้วกดส่งอีกครั้ง'); BCK = 0; vChk(); return; }
+      if (/^รูปไม่ถูกต้อง/.test(m)) S.pm = S.photos.map(function (d) { return upPhoto(d); });
+      return fail('ส่งไม่สำเร็จ: ' + m.replace(/^AUTH:\s*/, '') + ' — ข้อมูลยังอยู่');
+    }
+    if (r.sess) { S.sess = r.sess; lsSet('vsv_sess', r.sess); }
+    draftDel(); sentClear(); doneShow(r);
+  }).catch(function () {
+    QU.fg = ''; fids();
+    if (!saved) { fail('ส่งไม่สำเร็จ: เชื่อมต่อไม่ได้ — กดส่งอีกครั้งได้ (ข้อมูลยังอยู่)'); return; }
+    qPut(it).catch(function () {}).then(qLoad); draftDel(); QU.dn = it.cid; doneShow(null, true);
+  });
+}
 [].forEach.call(document.querySelectorAll('#mt button'), function (x) {
   x.onclick = function () {
     S.mt = [x.getAttribute('data-t')];   // [r195] เลือกได้อย่างเดียว
@@ -852,6 +971,7 @@ $('und').onclick = function () {
 };
 $('spk').innerHTML = opts(20, 'จำนวนลำโพง'); $('spk').onchange = function () { S.spk = Number(this.value) || 0; chk(); };
 $('again').onclick = function () {
+  QU.dn = ''; draftDel();
   S.spk = 0; $('spk').value = ''; S.mt = []; [].forEach.call($('mt').children, function (y) { y.className = ''; y.setAttribute('aria-pressed', 'false'); });
   S.pts = []; S.cnt = {}; $('pc').innerHTML = ''; ptDraw(); $('pt').textContent = 'เลือกจุดติดตั้ง'; $('po').value = ''; $('po').hidden = true; $('pl').hidden = true;
   S.k = ''; S.media = null; S.photos = []; S.pm = []; S.last = ''; S.lat = S.lng = null; newCid(); draw();

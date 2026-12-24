@@ -304,6 +304,8 @@ th{font-size:12px;letter-spacing:.2px}
 .sri{margin-top:4px;font-size:12.5px;color:var(--sub)}
 .srf{margin-top:10px;font-size:11.5px;color:var(--sub);text-align:center}
 .lim [data-tab="sr"],.lim [data-pane="sr"]{display:none!important}
+.srbar .gap{width:1px;height:22px;margin:0 6px;background:var(--line)}.srbar .act{display:inline-flex;align-items:center;gap:7px}.srbar .act svg{width:16px;height:16px}.srbar .act b{font-weight:600}.srbar .act:disabled{opacity:.55;cursor:default}
+.qa{max-height:320px;overflow-y:auto}.qa>div>span{min-width:0}.qa .why{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}.qa .why i{font-style:normal;padding:2px 10px;border-radius:999px;border:1px solid rgba(255,210,122,.4);background:rgba(255,210,122,.08);color:#FFD27A;font-size:11.5px}.qa .bx{display:flex;gap:6px;flex:none}.lim .qa [data-ok]{display:none}
 /* [r248] ขัดเกลาแท็บมีสื่อ */
 .mdf{padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.015))}
 .mdc{height:36px;transition:background .15s,border-color .15s,box-shadow .15s,opacity .15s}.mdc.on{box-shadow:0 0 0 3px rgba(53,208,255,.14)}
@@ -335,6 +337,7 @@ th{font-size:12px;letter-spacing:.2px}
  <div class="gf" id="gf"><div class="sg" id="rg"><button type="button" data-r="0" class="on">All</button><button type="button" data-r="1">Today</button><button type="button" data-r="7">7 days</button><button type="button" data-r="30">30 days</button></div><select id="fb"></select><select id="ft"></select><input id="fd" type="date" title="From date"><input id="fe" type="date" title="To date"></div>
  <section data-pane="ov">
   <div class="kp" id="kp"></div>
+  <div class="c" id="qac"><h2>Needs checking <span class="m" id="qan"></span></h2><div class="q qa" id="qaq"></div></div>
   <div class="row3">
    <div class="c"><h2>Pins per day <span class="m">last 14 days</span></h2><div id="chD"></div></div>
    <div class="c"><h2>By brand</h2><div id="chB"></div></div>
@@ -379,10 +382,10 @@ th{font-size:12px;letter-spacing:.2px}
   <div class="c" style="margin-bottom:14px"><h2>By province / district <span class="m">click a province to filter</span></h2><div class="t" style="max-height:560px" id="mdp"></div></div>
   <div class="c"><h2>Branch details <span class="m">click a row to see it on the map</span></h2><div class="t" style="max-height:600px" id="mdd"></div></div>
  </section>
- <section data-pane="sr" hidden><div class="srbar" id="srbar"><span>Compare with</span><button type="button" data-c="">No comparison</button><button type="button" data-c="d">Yesterday</button><button type="button" data-c="w">7 days ago</button><button type="button" data-c="m">Last month</button></div><div class="srw" id="sr"></div></section>
+ <section data-pane="sr" hidden><div class="srbar" id="srbar"><span>Compare with</span><button type="button" data-c="">No comparison</button><button type="button" data-c="d">Yesterday</button><button type="button" data-c="w">7 days ago</button><button type="button" data-c="m">Last month</button><i class="gap"></i><button type="button" id="srsv" class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg><b>Save image</b></button><button type="button" id="srcp" class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg><b>Copy image</b></button></div><div class="srw" id="sr"></div></section>
  <section data-pane="pins" hidden>
  <div class="c"><h2>All pins <span class="m" id="cn"></span></h2>
-  <div class="f"><select id="fpt" title="Team"></select><select id="fm"><option value="">Media: All</option><option value="1">Has media</option><option value="0">No media</option></select><select id="fs"><option value="">Status: All</option><option value="pending">New · pending</option><option value="new">New branch</option><option value="edited">Edited</option></select><input id="fq" type="search" placeholder="Search branch, sender or remark"></div>
+  <div class="f"><select id="fpt" title="Team"></select><select id="fm"><option value="">Media: All</option><option value="1">Has media</option><option value="0">No media</option></select><select id="fs"><option value="">Status: All</option><option value="pending">New · pending</option><option value="new">New branch</option><option value="edited">Edited</option><option value="check">Needs checking</option></select><input id="fq" type="search" placeholder="Search branch, sender or remark"></div>
   <div class="t"><table class="pins"><thead><tr><th>Time</th><th>Brand</th><th>Branch / Team</th><th>Media</th><th>Type</th><th class="num">Points</th><th class="num">Screens</th><th>Details</th><th class="num">Photos</th><th>Submitted by</th><th>Status</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
  </div>
  </section>
@@ -391,11 +394,11 @@ th{font-size:12px;letter-spacing:.2px}
 <div class="md" id="md"><div id="mdc"></div></div><div class="cf" id="cf"><div class="cfc"><b id="cft">Delete this pin?</b><p id="cfp"></p><div><button type="button" class="bt" id="cfn">Cancel</button><button type="button" class="bt dg2" id="cfy">Delete</button></div></div></div><div class="zm" id="zm"><img alt=""><button type="button" class="zx" id="zx" aria-label="Close">&#10005;</button><button type="button" class="zn zp" id="zp" aria-label="Previous">&#8249;</button><button type="button" class="zn zq" id="zq" aria-label="Next">&#8250;</button><span class="zc" id="zc"></span></div>
 <script>
 // [r229] บังคับเวอร์ชันปัจจุบันเสมอ: ตรวจรหัสเวอร์ชัน (v.json) ทุกครั้งที่เปิดหน้า · ทุก 60 วิ · และทุกครั้งที่กลับมาเปิดแอป → ไม่ตรง = รีเฟรชเป็นเวอร์ชันใหม่ทันที (กำลังส่งข้อมูลอยู่จะรอให้เสร็จก่อน ไม่ทำข้อมูลหาย)
-var BUILD = 'b20261223233643', BCK = 0;
+var BUILD = 'b20261224171154', BCK = 0;
 function vChk() {
   if (BUILD.indexOf('__') === 0 || BCK) return; BCK = 1;
   fetch('../v.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-    BCK = 0; if (!j || !j.b || j.b === BUILD) return;
+    BCK = 0; if (!j || !j.b) return; if (j.b === BUILD) { try { sessionStorage.removeItem('vsv_rl'); } catch (e) {} return; }   // [r272] ล้างตัวนับ (เดิมแท็บที่เปิดค้างเจออัปเดตครบ 3 รอบแล้วจะไม่อัปเดตอีก)
     var n = 0; try { n = Number(sessionStorage.getItem('vsv_rl') || 0); } catch (e) {}
     if (n >= 3) return;   // กันรีเฟรชวนลูปถ้าแคชเครือข่ายยังเป็นของเก่า
     var go = function () { try { sessionStorage.setItem('vsv_rl', String(n + 1)); } catch (e) {} location.replace(location.pathname + '?v=' + j.b + location.hash); };
@@ -413,6 +416,7 @@ var LGO = {"lw": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABHCAYAAACk
 // ===== ภาษา TH/EN (ค่าเริ่มต้น EN) =====
 var LANG = 'en'; try { LANG = localStorage.getItem('vsa_lang') || 'en'; } catch (e) {}
 var TH = {
+  'Needs checking': 'ควรตรวจ', 'Looks fine': 'ปกติ', 'pins checked automatically — nothing unusual': 'หมุด ตรวจอัตโนมัติแล้ว ไม่พบข้อมูลผิดปกติ', 'items · found automatically, not confirmed as wrong': 'รายการ · ระบบตรวจพบเอง ยังไม่ได้แปลว่าผิด', 'Save image': 'บันทึกรูป', 'Copy image': 'คัดลอกรูป', 'Preparing…': 'กำลังสร้างรูป…', 'Saved image ✓': 'บันทึกแล้ว ✓', 'Copied ✓': 'คัดลอกแล้ว ✓', 'Could not create image': 'สร้างรูปไม่ได้', 'Sent late (no signal) · received': 'ส่งช้าเพราะไม่มีสัญญาณ · ระบบได้รับ',
   'Overview': 'ภาพรวม', 'Team map': 'แผนที่ทีม', 'Analytics': 'วิเคราะห์', 'Pins': 'หมุด', 'All': 'ทั้งหมด', 'Today': 'วันนี้', '7 days': '7 วัน', '30 days': '30 วัน',
   'Visited': 'เข้าไปแล้วเมื่อ', 'Branches with media': 'สาขาที่มีสื่อ', 'Branches': 'สาขา', 'Provinces': 'จังหวัด', 'Districts': 'เขต/อำเภอ', 'Brands': 'แบรนด์', 'By brand': 'แยกตามแบรนด์', 'click a brand to filter': 'กดแบรนด์เพื่อกรอง', 'By province / district': 'แยกตามจังหวัด / เขต-อำเภอ', 'click a province to filter': 'กดจังหวัดเพื่อกรอง', 'Branch details': 'รายละเอียดรายสาขา', 'click a row to see it on the map': 'กดแถวเพื่อดูบนแผนที่', 'Install point types': 'ประเภทจุดติดตั้ง', 'Clear filter': 'ล้างตัวกรอง', 'Locating…': 'กำลังระบุที่ตั้ง…', 'Total': 'รวม', 'Locating province…': 'กำลังระบุจังหวัด…', 'Screens (excl. POS)': 'จอ (ไม่รวม POS)', 'Competitor survey summary': 'สรุปผลสำรวจสื่อร้านคู่แข่ง', 'As of': 'ข้อมูล ณ', 'Branches surveyed': 'สาขาที่ทีมตรวจแล้ว', 'With media': 'มีสื่อ', 'Without media': 'ไม่มีสื่อ', 'Not specified': 'ไม่ระบุ', 'By team': 'แยกตามทีมที่เข้าตรวจ', 'Brands with media': 'แบรนด์ที่พบสื่อ', 'No survey yet': 'ยังไม่มีผลตรวจ', 'Where competitor media was found': 'พื้นที่ที่พบสื่อคู่แข่ง', 'Province / District': 'จังหวัด / เขต-อำเภอ', 'Locating…': 'กำลังระบุ…', 'No media found yet': 'ยังไม่พบสาขาที่มีสื่อ', 'Speakers': 'ลำโพง', 'Compare with': 'เปรียบเทียบกับ', 'No comparison': 'ไม่เปรียบเทียบ', 'Yesterday': 'วันก่อน', '7 days ago': '7 วันที่แล้ว', 'Last month': 'เดือนที่แล้ว', 'Compared with data as of end of': 'เทียบกับยอดสะสม ณ สิ้นวัน', 'No data yet as of': 'ยังไม่มีข้อมูล ณ สิ้นวัน', 'screens': 'จอ', 'Branches with ad screens': 'สาขาที่มีจอโฆษณาในร้าน', 'Screens at POS only': 'สาขาที่มีแค่จอ POS', 'No ad screen elsewhere in store': 'ไม่มีจอโฆษณาจุดอื่นในร้าน', 'Average per branch with media': 'สาขาที่มีสื่อ มีจอเฉลี่ยสาขาละ', 'Found / surveyed': 'พบสื่อ / ตรวจ', 'Where the screens are installed': 'จอติดตั้งอยู่ตำแหน่งไหน', 'Found the most in': 'พบสื่อมากที่สุด', 'Top areas by branches with media': 'พื้นที่ที่พบสื่อมากที่สุด (จำนวนสาขา)', 'Total surveyed': 'ตรวจแล้ว', 'Unassigned': 'ไม่ระบุทีม', 'Counted as unique branches, latest visit': 'นับสาขาไม่ซ้ำ ใช้ผลการเข้าตรวจครั้งล่าสุด', 'Install points (excl. POS)': 'จุดติดตั้ง (ไม่รวม POS)', 'POS screens': 'จอ POS', 'Province': 'จังหวัด', 'District': 'เขต/อำเภอ', 'All provinces': 'ทุกจังหวัด', 'Filling province/district…': 'กำลังเติมจังหวัด/เขต-อำเภอ…', 'Search branch': 'ค้นหาสาขา', 'Last visit': 'เข้าล่าสุด', 'Show on map': 'ดูบนแผนที่', 'No branches with media yet': 'ยังไม่มีสาขาที่พบสื่อ', 'branches visited': 'สาขาที่ตรวจแล้ว', 'Latest visit': 'เข้าล่าสุด', 'Brands visited': 'แบรนด์ที่ตรวจแล้ว', 'Unassigned': 'ไม่ระบุทีม',
   'Brand: All': 'แบรนด์: ทั้งหมด', 'Team: All': 'ทีม: ทั้งหมด', 'All teams': 'ทุกทีม', 'Actual route': 'เส้นที่ขับจริง', 'dashed = no signal': 'เส้นประ = ช่วงไม่มีสัญญาณ (ประมาณจากถนน)', 'Possible route': 'เส้นทางที่เป็นไปได้', 'Today': 'วันนี้', 'points': 'จุด', 'No route on this day': 'ไม่มีเส้นทางในวันนี้', 'Start': 'จุดเริ่มต้น', 'Latest': 'ล่าสุด', 'Route': 'เส้นทาง', 'teams': 'ทีม', 'Unassigned': 'ไม่ระบุทีม', 'Include test data': 'รวมข้อมูลจำลอง', 'From date': 'ตั้งแต่วันที่', 'To date': 'ถึงวันที่',
@@ -539,6 +543,48 @@ function bars(el, rows, max) {
 }
 function cnt(arr, f) { var o = {}; arr.forEach(function (x) { [].concat(f(x)).forEach(function (kk) { if (kk) o[kk] = (o[kk] || 0) + 1; }); }); return Object.keys(o).map(function (k) { return [k, o[k]]; }).sort(function (a, b) { return b[1] - a[1]; }); }
 function isPend(p) { return !!(p.nw && !p.test && !(D.rv && D.rv[p.id])); }
+// ===== [r272] ควรตรวจ: หาข้อมูลผิดปกติจากหมุดเอง · เกณฑ์ตั้งจากข้อมูลจริง (มากสุดที่เคยพบ 7 จอ/จุด · 11 จอ/สาขา · POS 4 จอ) · กด “ปกติ” = จำไว้ ไม่ขึ้นซ้ำ =====
+var QA = { sig: '', m: {} };
+function qaWhy(p) {   // → [[รหัส, ข้อความ]]
+  var o = [], th = LANG === 'th', T = function (a, b) { return th ? a : b; }, tot = 0, ptc = p.ptc || {}, ks = Object.keys(ptc), rad = (p.mt || [])[0] === 'Radio', nm = String(p.name || '').trim();
+  if (p.media === true) {
+    ks.forEach(function (k) {
+      var c = ptc[k] || {}, s = Number(c.s) || 0, q = Number(c.p) || 0, n = th ? k : (PTE[k] || k); tot += s;
+      if (!s) o.push(['zero', n + ' · ' + T('ไม่มีจำนวนจอ', 'no screen count')]);
+      else if (k !== 'POS' && s < q) o.push(['less', n + ' · ' + T(q + ' จุด แต่มี ' + s + ' จอ', q + ' points but ' + s + ' screens')]);
+      else if (k === 'POS' ? s > 6 : q && s / q > 7) o.push(['many', n + ' · ' + T('จอมากผิดปกติ (' + s + ')', 'unusually many screens (' + s + ')')]);
+    });
+    if (tot > 14) o.push(['total', T('จอรวม ' + tot + ' มากผิดปกติ', tot + ' screens in one store')]);
+    if (rad && tot) o.push(['radio', T('เป็น Radio แต่มีจอ ' + tot, 'Radio but has ' + tot + ' screens')]);
+    if (rad && !tot && !p.spk) o.push(['nospk', T('Radio แต่ไม่มีจำนวนลำโพง', 'Radio without speaker count')]);
+    if (!rad && !ks.length) o.push(['nopt', T('มีสื่อแต่ไม่ระบุจุดติดตั้ง', 'Has media but no install point')]);
+    if (/อื่นๆ: [^)]*ลำโพง/.test(p.note || '')) o.push(['spkoth', T('ลงลำโพงไว้ในช่องจอ', 'Speakers entered as screens')]);
+    if (p.spk > 12) o.push(['spk', T('ลำโพงมากผิดปกติ (' + p.spk + ')', 'unusually many speakers (' + p.spk + ')')]);
+  }
+  if (nm.length < 3 || /^[\d\s.\-\/]+$/.test(nm)) o.push(['name', T('ชื่อสาขาไม่ชัดเจน', 'Unclear branch name')]);
+  if (!p.nph) o.push(['photo', T('ไม่มีรูป', 'No photos')]);
+  return o;
+}
+function qaRun() {   // คำนวณใหม่เมื่อข้อมูลเปลี่ยนเท่านั้น
+  var sg = LANG + '|' + (D.upd || '') + '|' + D.pins.length + '|' + D.pins.map(function (p) { return p.id + (p.qk || '') + (p.ed ? p.ed.at : ''); }).join() + JSON.stringify(D.rv || {}); if (sg === QA.sig) return; QA.sig = sg; QA.m = {};
+  var th = LANG === 'th', P = D.pins.filter(function (p) { return !p.test && p.lat != null && !(D.rv && D.rv[p.id] && D.rv[p.id].r === 'bad'); }), W = {}, km = function (a, b) { return dkm([[0, a.lat, a.lng], [0, b.lat, b.lng]]); };
+  P.forEach(function (p) { W[p.id] = qaWhy(p); });
+  var g = {}, u = {}; P.forEach(function (p) { (g[p.k] = g[p.k] || []).push(p); (u[p.by] = u[p.by] || []).push(p); });
+  Object.keys(g).forEach(function (k) { var a = g[k].sort(function (x, y) { return x.at < y.at ? -1 : 1; }); a.forEach(function (p, i) { for (var j = 0; j < i; j++) { var q = a[j]; if (Math.abs(q.lat - p.lat) < .002 && Math.abs(q.lng - p.lng) < .002) { var m = Math.round(km(q, p) * 1000); if (m <= 80) { W[p.id].push(['near', (th ? 'ห่างจาก “' + q.name + '” แค่ ' + m + ' ม. อาจเป็นสาขาเดียวกัน' : m + ' m from “' + q.name + '” — may be the same store')]); return; } } if (q.name && q.name === p.name) { W[p.id].push(['same', th ? 'ชื่อซ้ำกับอีกสาขาของแบรนด์นี้' : 'Same name as another store of this brand']); return; } } }); });
+  Object.keys(u).forEach(function (k) { var a = u[k].sort(function (x, y) { return x.at < y.at ? -1 : 1; }); for (var i = 1; i < a.length; i++) { var d = km(a[i - 1], a[i]), h = (new Date(a[i].at) - new Date(a[i - 1].at)) / 36e5; if (d > 3 && h >= 0 && d > h * 130) W[a[i].id].push(['fast', th ? 'ห่างจากหมุดก่อนหน้า ' + d.toFixed(0) + ' กม. ใน ' + Math.max(1, Math.round(h * 60)) + ' นาที' : d.toFixed(0) + ' km from the previous pin in ' + Math.max(1, Math.round(h * 60)) + ' min']); } });
+  P.forEach(function (p) { var ok = String(p.qk || '').split(','), w = W[p.id].filter(function (x) { return ok.indexOf(x[0]) < 0; }); if (w.length) QA.m[p.id] = w; });
+}
+function qaDraw(all) {
+  var l = all.filter(function (p) { return QA.m[p.id]; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+  $('qan').textContent = l.length ? l.length + ' ' + L('items · found automatically, not confirmed as wrong') : all.length + ' ' + L('pins checked automatically — nothing unusual'); $('qaq').hidden = !l.length;
+  $('qaq').innerHTML = l.map(function (p) { var id = esc(p.id); return '<div><span><b>' + esc(BN[p.k] || p.k) + '</b> · ' + esc(p.name || '-') + '<small>' + esc(p.team || L('Unassigned')) + ' · ' + esc(String(p.by || '').split('@')[0]) + ' · ' + fmt(p.at) + '</small><span class="why">' + QA.m[p.id].map(function (w) { return '<i>' + esc(w[1]) + '</i>'; }).join('') + '</span></span><span class="bx"><button class="ib ap" type="button" data-id="' + id + '">Review</button><button class="ib ap" type="button" data-id="' + id + '" data-ok="1">Looks fine</button></span></div>'; }).join('');
+}
+$('qaq').onclick = function (e) {
+  var b = e.target.closest('[data-id]'); if (!b) return; var id = b.getAttribute('data-id'), p = pinById(id); if (!p) return;
+  if (!b.getAttribute('data-ok')) { openCard(id); return; }
+  var c = String(p.qk || '').split(',').concat((QA.m[id] || []).map(function (w) { return w[0]; })).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join(','); b.disabled = true; b.textContent = L('Saving…');
+  post({ act: 'qok', id: id, c: c }).then(function (x) { if (!x || !x.ok) { b.disabled = false; b.textContent = (x && x.error) || L('Could not save'); return; } p.qk = x.qk; draw(); }).catch(function () { b.disabled = false; b.textContent = L('Connection failed'); });
+};
 function gpass(p) {
   if (p.test) return false;   // [r248] ตัดช่อง 'รวมข้อมูลจำลอง' ออก · ไม่นับข้อมูลจำลองเสมอ
   if ($('fb').value && p.k !== $('fb').value) return false;
@@ -548,14 +594,14 @@ function gpass(p) {
 }
 function lpass(p) {
   var m = $('fm').value; if (m === '1' && p.media !== true) return false; if (m === '0' && p.media !== false) return false;
-  var st = $('fs').value; if (st === 'pending' && !isPend(p)) return false; if (st === 'new' && !p.nw) return false; if (st === 'edited' && !p.ed) return false;
+  var st = $('fs').value; if (st === 'pending' && !isPend(p)) return false; if (st === 'new' && !p.nw) return false; if (st === 'edited' && !p.ed) return false; if (st === 'check' && !QA.m[p.id]) return false;
   var q = $('fq').value.trim().toLowerCase(); if (q && (p.name + ' ' + p.by + ' ' + p.note).toLowerCase().indexOf(q) < 0) return false;
   return true;
 }
 function fmt(d) { var x = new Date(d); return isNaN(x) ? '' : x.toLocaleString(LC(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Bangkok' }); }
 function day(d) { return new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' }); }
 function draw() {
-  var all = D.pins.filter(gpass);
+  qaRun(); var all = D.pins.filter(gpass); qaDraw(all);
   var rvN = function (r) { return all.filter(function (p) { return D.rv && D.rv[p.id] && D.rv[p.id].r === r; }).length; };
   var LS = all.filter(lpass).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
   var today = day(Date.now());
@@ -632,10 +678,11 @@ function delAsk(id) {
 function pinById(id) { return D.pins.filter(function (p) { return p.id === id; })[0]; }
 function openCard(id, edit) {
   var p = pinById(id); if (!p) return; var rv = (D.rv && D.rv[id]) || {};
-  var h = '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b style="font-size:16px">' + esc(p.name || 'Unnamed branch') + '</b><div class="m" style="margin-top:3px">' + esc(BN[p.k] || p.k) + ' · ' + esc(p.team || 'Unassigned') + ' · ' + esc(p.by) + ' · ' + fmt(p.at) + '</div><div style="margin-top:8px">' + stTag(p) + '</div></div><button class="btn" id="mx" type="button">Close</button></div>';
+  var h = '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b style="font-size:16px">' + esc(p.name || 'Unnamed branch') + '</b><div class="m" style="margin-top:3px">' + esc(BN[p.k] || p.k) + ' · ' + esc(p.team || 'Unassigned') + ' · ' + esc(p.by) + ' · ' + fmt(p.at) + (p.rc ? '<br>' + L('Sent late (no signal) · received') + ' ' + fmt(p.rc) : '') + '</div><div style="margin-top:8px">' + stTag(p) + '</div></div><button class="btn" id="mx" type="button">Close</button></div>';
   h += '<div class="m" style="margin-top:8px">' + (p.media === true ? L('Has media') : p.media === false ? L('No media') : '-') + ' · ' + esc(detailOf(p)) + ' · GPS ±' + (p.acc || '?') + ' m · <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + p.lat + ',' + p.lng + '">Open in Maps</a></div>';
   if (p.spk) h += '<div class="pt"><span>' + L('Speakers') + ' <b>' + p.spk + '</b></span></div>';
   var c2 = p.spk && (p.mt || [])[0] === 'Radio' ? null : cnt2(p); if (c2) h += '<div class="pt"><span>Install points <b>' + c2[0] + '</b></span><span>Screens <b>' + c2[1] + '</b></span>' + Object.keys(p.ptc || {}).map(function (k) { var c = p.ptc[k] || {}; return '<span>' + esc(L(PTE[k] || k)) + ' · ' + (Number(c.p) || 0) + ' ' + L('pt') + ' / ' + (Number(c.s) || 0) + ' ' + L('scr') + '</span>'; }).join('') + '</div>';
+  if (QA.m[id]) h += '<div class="qa" style="margin-top:8px;max-height:none"><span class="why">' + QA.m[id].map(function (w) { return '<i>' + esc(w[1]) + '</i>'; }).join('') + '</span></div>';
   h += '<div class="th" id="th">' + (p.ph || []).map(function () { return '<i>Loading…</i>'; }).join('') + '</div>' + ((p.ph || []).length ? '' : '<div class="m">No photos</div>');
   if (p.nw) {
     if (!D.can) h += '<div class="m" style="margin-top:10px">New branch — view only. Only the designated approver can approve or reject.</div>';
@@ -687,7 +734,7 @@ function wireEdit(p) {
     post({ act: 'edit', id: p.id, name: $('en').value, k: $('ek').value, team: $('et').value, media: media, mt: mt, pts: pts, cnt: cnt, spk: Number($('esp').value) || 0, ptother: $('eo').value, note: $('er').value }).then(function (x) {
       $('es').disabled = false;
       if (!x || !x.ok) { $('est').textContent = (x && x.error) || L('Could not save'); return; }
-      for (var kk in x.pin) p[kk] = x.pin[kk]; draw(); openCard(p.id); $('est') && ($('est').textContent = L('Saved ✓'));
+      for (var kk in x.pin) p[kk] = x.pin[kk]; p.qk = ''; draw(); openCard(p.id); $('est') && ($('est').textContent = L('Saved ✓'));
     }).catch(function () { $('es').disabled = false; $('est').textContent = L('Connection failed'); });
   };
 }
@@ -1409,8 +1456,23 @@ function srDraw() {
 // [r260/r261] การ์ดที่ 2: สาขาที่พบสื่ออยู่จังหวัด + เขต/อำเภอไหน · ไฮไลต์พื้นที่มากสุด + กราฟเรดาร์ Top 8 + รายการ
 // [r267] เปรียบเทียบยอดสะสมกับ ณ สิ้นวันก่อน / 7 วันก่อน / เดือนก่อน (เวลาไทย · คำนวณจากหมุดที่มีอยู่ตอนนี้ตามเวลาส่ง)
 var SRC = ''; try { SRC = localStorage.getItem('vsa_cmp') || ''; } catch (e) {}
-function srBar() { [].forEach.call($('srbar').querySelectorAll('button'), function (b) { var on = b.getAttribute('data-c') === SRC; b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on); }); }
-$('srbar').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; SRC = b.getAttribute('data-c'); try { localStorage.setItem('vsa_cmp', SRC); } catch (x) {} srDraw(); };
+function srBar() { [].forEach.call($('srbar').querySelectorAll('[data-c]'), function (b) { var on = b.getAttribute('data-c') === SRC; b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on); }); }
+$('srbar').onclick = function (e) { var b = e.target.closest('[data-c]'); if (!b) return; SRC = b.getAttribute('data-c'); try { localStorage.setItem('vsa_cmp', SRC); } catch (x) {} srDraw(); };
+// [r272] บันทึก/คัดลอก Special Report เป็นรูป PNG คมชัด 2 เท่า (ทำในเครื่อง ไม่ส่งข้อมูลออก) · โหลดตัวช่วยครั้งแรกที่กด
+function srLib() { return window.htmlToImage ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'h2i.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+function srPng() {
+  return srLib().then(function () { return document.fonts && document.fonts.ready; }).then(function () {
+    [].forEach.call($('sr').querySelectorAll('.srr text, .srr tspan'), function (x) { var s = getComputedStyle(x); x.style.fill = s.fill; x.style.fontFamily = s.fontFamily; x.style.fontSize = s.fontSize; x.style.fontWeight = s.fontWeight; });   // ตัวหนังสือในกราฟ: ฝังสี/ฟอนต์ตรงตัว ไม่งั้นในรูปเป็นสีดำ
+    var e = $('sr'), c = [].map.call(e.children, function (x) { return x.getBoundingClientRect(); }), w = Math.ceil(Math.max.apply(null, c.map(function (r) { return r.right; })) - Math.min.apply(null, c.map(function (r) { return r.left; }))) + 42, h = e.offsetHeight + 40;   // กว้างเท่าการ์ดจริง ไม่ติดขอบว่างของจอ
+    return htmlToImage.toBlob(e, { pixelRatio: 2, width: w, height: h, backgroundColor: '#0A1430', style: { margin: '0', padding: '20px', boxSizing: 'border-box', width: w + 'px', maxWidth: 'none' } });
+  }).then(function (b) { if (!b) throw new Error('empty'); return b; });
+}
+function srAct(b, job, ok) {
+  var t = b.querySelector('b'), k = b.id === 'srsv' ? 'Save image' : 'Copy image'; if (b.disabled) return; b.disabled = true; t.textContent = L('Preparing…');
+  job().then(function () { t.textContent = L(ok); }).catch(function () { t.textContent = L('Could not create image'); }).then(function () { b.disabled = false; setTimeout(function () { t.textContent = L(k); }, 2500); });
+}
+$('srsv').onclick = function () { srAct(this, function () { return srPng().then(function (b) { var a = document.createElement('a'), u = URL.createObjectURL(b); a.href = u; a.download = 'VANTAGE_Special_Report_' + day(Date.now()) + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 10000); }); }, 'Saved image ✓'); };
+$('srcp').onclick = function () { srAct(this, function () { return navigator.clipboard.write([new ClipboardItem({ 'image/png': srPng() })]); }, 'Copied ✓'); };
 function srCut() {
   if (!SRC) return 0;
   var n = new Date(Date.now() + 7 * 36e5), y = n.getUTCFullYear(), mo = n.getUTCMonth(), d = n.getUTCDate();
